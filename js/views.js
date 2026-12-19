@@ -2,15 +2,47 @@
    edit profile, story viewer, menus). Kept clean and simple on purpose:
    Ammar will send screenshots for these sections later and they will be
    redesigned to match, one by one. The 5 main pages live in js/pages/. */
+/* ---- Android back button -------------------------------------------------
+   Tabs are hash entries, so Back already walks back through tabs. Overlays
+   (chat, post detail, comments, create, edit, story, menus) get ONE extra
+   history entry, so Back closes the open screen first instead of leaving
+   the app. Replacing one overlay with another (detail -> comments) reuses
+   that entry. If he closes with the X instead, the entry goes "stale" and
+   the next Back skips straight past it — Back never feels dead. */
+CG._ov = {pushed:false, stale:false};
+CG._hideOverlay = function () {
+  var o = document.getElementById('overlay');
+  o.hidden = true; o.innerHTML = '';
+  clearTimeout(CG._st);
+};
 CG.openOverlay = function (html) {
   var o = document.getElementById('overlay');
   o.innerHTML = html; o.hidden = false;
+  if (!CG._ov.pushed) {
+    if (CG._ov.stale) { CG._ov.stale = false; }        // reuse the entry we are still on
+    else { try { history.pushState({cgOverlay:1}, ''); } catch (e) {} }
+    CG._ov.pushed = true;
+  }
   return o;
 };
 CG.closeOverlay = function () {
-  var o = document.getElementById('overlay');
-  o.hidden = true; o.innerHTML = '';
+  CG._hideOverlay();
+  if (CG._ov.pushed) { CG._ov.pushed = false; CG._ov.stale = true; }
 };
+window.addEventListener('popstate', function (e) {
+  var o = document.getElementById('overlay');
+  if (!o.hidden) {                       // Back with a screen open: close it, stay in the app
+    CG._hideOverlay(); CG._ov.pushed = false; CG._ov.stale = false;
+    if (CG.route) CG.route();
+    return;
+  }
+  if (CG._ov.stale || (e.state && e.state.cgOverlay)) {
+    CG._ov.stale = false; CG._ov.pushed = false;
+    history.back();                      // skip the already-closed overlay entry
+  }
+});
+/* moving to another tab means the stale entry is behind us, not current */
+window.addEventListener('hashchange', function () { CG._ov.stale = false; });
 CG.sheet = function (inner) {
   return CG.openOverlay('<div class="scrim" data-act="close"></div><div class="sheet"><div class="grab"></div>' + inner + '</div>');
 };

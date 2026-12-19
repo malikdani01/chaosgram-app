@@ -1,0 +1,96 @@
+/* Chaosgram service worker — Android PWA.
+ *
+ * Update strategy (important: Ammar does many bug-fix rounds, he must NEVER
+ * get trapped on an old version):
+ *   - App code (navigations, HTML, CSS, JS, manifest) is NETWORK-FIRST:
+ *     every open with internet fetches the newest deploy; the cache is only
+ *     a fallback when offline. So a fix pushed to Render shows up the next
+ *     time he opens the app — no clearing data, no reinstalling.
+ *   - Images/fonts/icons are cache-first (they rarely change, and it makes
+ *     the app open instantly and work offline), refreshed in the background.
+ *   - A new service worker activates immediately (skipWaiting + claim) and
+ *     deletes old caches. Bump VERSION when cached assets change shape.
+ *   - Render already serves everything with Cache-Control: max-age=0,
+ *     must-revalidate (render.yaml), so sw.js itself is never stale either.
+ * His own uploads/likes/messages live in IndexedDB/localStorage, which the
+ * service worker never touches — updates cannot wipe his data. */
+'use strict';
+var VERSION = 'chaosgram-v2';
+var SHELL = [
+  './', 'index.html', 'styles.css', 'manifest.webmanifest',
+  'js/icons.js', 'js/data.js', 'js/store.js', 'js/components.js', 'js/views.js',
+  'js/pages/home.js', 'js/pages/reels.js', 'js/pages/inbox.js',
+  'js/pages/search.js', 'js/pages/profile.js', 'js/app.js', 'js/pwa.js',
+  'icons/icon-144.png', 'icons/icon-192.png', 'icons/icon-512.png',
+  'icons/icon-maskable-512.png', 'icons/favicon-64.png',
+  'assets/font0.ttf', 'assets/font1.ttf', 'assets/font2.ttf',
+  'assets/font3.ttf', 'assets/font4.ttf'
+];
+var PHOTOS = ['a1','a2','a3','a4','a5','a6','a7','a8','home','home2','me','reel',
+  'p1','p2','p3','p4','p5','p6','s1','s2','s3','s4','s5','s6','s7','s8','s9',
+  's10','s11','s12'].map(function (n) { return 'assets/' + n + '.jpg'; });
+
+self.addEventListener('install', function (e) {
+  e.waitUntil(
+    caches.open(VERSION).then(function (c) {
+      /* shell must land; photos are best-effort so one miss can't block install */
+      return c.addAll(SHELL).then(function () {
+        return Promise.all(PHOTOS.map(function (p) { return c.add(p).catch(function () {}); }));
+      });
+    }).then(function () { return self.skipWaiting(); })
+  );
+});
+
+self.addEventListener('activate', function (e) {
+  e.waitUntil(
+    caches.keys().then(function (keys) {
+      return Promise.all(keys.filter(function (k) { return k !== VERSION; })
+                             .map(function (k) { return caches.delete(k); }));
+    }).then(function () { return self.clients.claim(); })
+  );
+});
+
+function isCode(url, req) {
+  return req.mode === 'navigate' ||
+         /\.(html|css|js|webmanifest)$/.test(url.pathname) ||
+         url.pathname.endsWith('/');
+}
+
+self.addEventListener('fetch', function (e) {
+  var req = e.request;
+  if (req.method !== 'GET') return;
+  var url = new URL(req.url);
+  if (url.origin !== self.location.origin) return;   // no CDNs today; leave others alone
+
+  if (isCode(url, req)) {
+    /* NETWORK-FIRST: newest deploy wins, cache only when offline */
+    e.respondWith(
+      fetch(req).then(function (res) {
+        if (res.ok) {
+          var copy = res.clone();
+          caches.open(VERSION).then(function (c) { c.put(req, copy); });
+        }
+        return res;
+      }).catch(function () {
+        return caches.match(req, {ignoreSearch: true}).then(function (hit) {
+          return hit || caches.match('index.html');
+        });
+      })
+    );
+    return;
+  }
+
+  /* images / fonts / icons: cache-first, refresh quietly in the background */
+  e.respondWith(
+    caches.match(req).then(function (hit) {
+      var net = fetch(req).then(function (res) {
+        if (res.ok) {
+          var copy = res.clone();
+          caches.open(VERSION).then(function (c) { c.put(req, copy); });
+        }
+        return res;
+      }).catch(function () { return hit; });
+      return hit || net;
+    })
+  );
+});

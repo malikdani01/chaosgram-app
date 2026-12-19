@@ -10,20 +10,23 @@
   --sat:env(safe-area-inset-top,0px); --sab:env(safe-area-inset-bottom,0px);
 }
 *{margin:0;padding:0;box-sizing:border-box;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
-html,body{height:100%}
+html,body{height:100%;overscroll-behavior:none}  /* no pull-to-refresh fighting feed/reels */
 body{background:#05070a;color:var(--text);font-family:Inter,Roboto,system-ui,sans-serif;overscroll-behavior:none}
 img,video{display:block;object-fit:cover}
-button{font-family:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button{font-family:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 input,textarea{font-family:inherit;color:var(--text)}
 .ic{display:inline-flex;flex:none;pointer-events:none}
 .icon-btn{display:inline-flex;align-items:center;justify-content:center;padding:2px;border-radius:50%}
 .icon-btn:active{opacity:.55}
 .reddot{width:7px;height:7px;border-radius:50%;background:var(--red);flex:none}
 
-#phone{position:relative;width:100%;max-width:430px;height:100dvh;margin:0 auto;background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
+/* Android mobile first. 100dvh tracks Chrome's URL bar; standalone (installed)
+   has no bar, so dvh == the whole screen. Desktop only gets a centred phone
+   column so Ammar can review there — it is not a product target. */
+#phone{position:relative;width:100%;max-width:430px;height:100vh;height:100dvh;margin:0 auto;background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
 @media(min-width:500px){#phone{border-left:.5px solid var(--line);border-right:.5px solid var(--line);box-shadow:0 0 70px rgba(0,0,0,.65)}}
 #main{position:relative;flex:1;min-height:0}
-.page{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;display:none;background:var(--bg)}
+.page{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;display:none;background:var(--bg);overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .page::-webkit-scrollbar,.stories::-webkit-scrollbar,.notes::-webkit-scrollbar,.reel-scroll::-webkit-scrollbar{display:none}
 .page.on{display:block}
 
@@ -63,23 +66,23 @@ input,textarea{font-family:inherit;color:var(--text)}
 .h-head .r{position:absolute;right:8px;top:calc(10px + var(--sat))}
 .h-head .logo{position:absolute;left:50%;top:calc(8px + var(--sat));transform:translateX(-47%);display:flex;align-items:center;gap:6px}
 .word{font-family:'Grand Hotel',cursive;font-size:29px;line-height:1;letter-spacing:.3px}
-.stories{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding:15px 13px 10px;min-height:131px}
+.stories{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding:15px 13px 2px;min-height:131px}
 .story{flex:none;width:93px;text-align:center;padding:0;color:var(--text)}
 .story .ring{width:93px;height:93px}
 .story p{font-size:13px;margin-top:5px;color:#e8ecf1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.story.me{width:82px;padding-top:7px}
-.story.me .plain{width:78px;height:78px;margin:0 auto;position:relative}
+.story.me{width:82px;padding-top:7px;margin-right:3px}
+.story.me .plain{width:78px;height:78px;margin:0;position:relative}
 .story.me .plain>img{width:100%;height:100%;border-radius:50%}
 .story.me p{margin-top:12px}
 .post{position:relative;margin-bottom:14px}
 .post-media{position:relative;width:100%;aspect-ratio:4/5;background:#161a20;overflow:hidden;user-select:none}
 .post-media>img,.post-media>video{width:100%;height:100%}
 .post .shade{position:absolute;top:0;left:0;right:0;height:92px;background:linear-gradient(rgba(0,0,0,.62),rgba(0,0,0,.28) 55%,transparent);pointer-events:none}
-.post-head{position:absolute;top:6px;left:0;right:0;display:flex;align-items:center;padding:0 10px 0 10px;gap:8px;z-index:3}
+.post-head{position:absolute;top:6px;left:0;right:0;display:flex;align-items:center;padding:0 10px;gap:6px;z-index:3}
 .post-head .ring{width:37px;height:37px;padding:2px}
 .post-head .ring img{border-width:2px;border-color:#111}
-.post-head .u{font-size:15px;font-weight:700;letter-spacing:-.2px;text-shadow:0 1px 4px rgba(0,0,0,.6)}
-.post-head .s{font-size:13px;margin-top:1px;display:flex;gap:4px;align-items:center;color:#eef1f5;text-shadow:0 1px 4px rgba(0,0,0,.6)}
+.post-head .u{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px;font-weight:700;letter-spacing:-.2px;text-shadow:0 1px 4px rgba(0,0,0,.6)}
+.post-head .s{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px;margin-top:1px;display:flex;gap:4px;align-items:center;color:#eef1f5;text-shadow:0 1px 4px rgba(0,0,0,.6)}
 .big-heart{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;pointer-events:none;z-index:4;filter:drop-shadow(0 4px 18px rgba(0,0,0,.45));animation:pop .72s ease forwards}
 @keyframes pop{0%{transform:scale(.35);opacity:0}22%{transform:scale(1.12);opacity:1}38%{transform:scale(1)}75%{opacity:1}100%{transform:scale(1.05) translateY(-8px);opacity:0}}
 .actions{display:flex;align-items:center;gap:15px;padding:9px 12px 2px}
@@ -94,7 +97,7 @@ input,textarea{font-family:inherit;color:var(--text)}
 
 /* ---------- reels ---------- */
 #page-reels{overflow:hidden;background:#000}
-.reel-scroll{height:100%;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none}
+.reel-scroll{height:100%;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none;overscroll-behavior:contain}
 .reel{position:relative;height:100%;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden;background:#000}
 .reel-bg{position:absolute;inset:0;width:100%;height:100%}
 .reel img.reel-bg{animation:kenburns 14s ease-in-out infinite alternate}
@@ -104,10 +107,10 @@ input,textarea{font-family:inherit;color:var(--text)}
 .shade-b{position:absolute;bottom:0;left:0;right:0;height:190px;background:linear-gradient(transparent,rgba(0,0,0,.66));pointer-events:none;z-index:2}
 .r-head{position:absolute;top:calc(14px + var(--sat));left:9px;right:0;display:flex;align-items:center;z-index:6;pointer-events:none}
 .r-head button{pointer-events:auto}
-.r-head .t{font-size:19.5px;font-weight:700;letter-spacing:-.4px;margin-left:64px;text-shadow:0 1px 6px rgba(0,0,0,.55)}
-.r-head .f{font-size:19px;font-weight:600;letter-spacing:-.4px;margin-left:31px;display:flex;align-items:center;gap:7px;text-shadow:0 1px 6px rgba(0,0,0,.55)}
+.r-head .t{font-size:19.5px;font-weight:700;letter-spacing:-.4px;margin-left:68px;text-shadow:0 1px 6px rgba(0,0,0,.55)}
+.r-head .f{font-size:19px;font-weight:600;letter-spacing:-.4px;margin-left:26px;display:flex;align-items:center;gap:7px;text-shadow:0 1px 6px rgba(0,0,0,.55)}
 .fdots{display:flex}.fdots i{width:18px;height:18px;border-radius:50%;background:#b9bec6;border:1.5px solid rgba(0,0,0,.3);margin-left:-6px;overflow:hidden}.fdots i:first-child{margin:0}.fdots img{width:100%;height:100%}
-.rail{position:absolute;right:8px;bottom:24px;display:flex;flex-direction:column;align-items:center;z-index:5;width:42px}
+.rail{position:absolute;right:6px;bottom:24px;display:flex;flex-direction:column;align-items:center;z-index:5;width:42px}
 .rail .a{text-align:center;height:61px;color:#fff;padding:0;width:100%}
 .rail .a p{font-size:12px;font-weight:600;margin-top:2px;text-shadow:0 1px 4px rgba(0,0,0,.7)}
 .rail .liked{color:var(--red)}
@@ -115,9 +118,9 @@ input,textarea{font-family:inherit;color:var(--text)}
 .r-user{display:flex;align-items:center;gap:8px}
 .r-user .ring{width:41px;height:41px;padding:2px}
 .r-user .ring img{border-width:2px;border-color:#111}
-.r-user .u{font-size:15px;font-weight:700;letter-spacing:-.2px;text-shadow:0 1px 4px rgba(0,0,0,.6)}
-.r-user .follow{min-width:63px;margin-left:6px}
-.r-music{display:flex;align-items:center;gap:6px;font-size:13.5px;margin-top:3px;white-space:nowrap;text-shadow:0 1px 4px rgba(0,0,0,.7)}
+.r-user .u{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px;font-weight:700;letter-spacing:-.2px;text-shadow:0 1px 4px rgba(0,0,0,.6)}
+.r-user .follow{min-width:63px;padding:0 6px;margin-left:6px}
+.r-music{display:flex;align-items:center;gap:6px;font-size:13.5px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 4px rgba(0,0,0,.7)}
 .r-cap{font-size:14px;margin-top:13px;line-height:1.35;text-shadow:0 1px 4px rgba(0,0,0,.7)}
 
 /* ---------- inbox ---------- */
@@ -132,18 +135,20 @@ input,textarea{font-family:inherit;color:var(--text)}
 .note .globe{background:radial-gradient(circle at 35% 30%,#2f6396,#143a5e 70%);display:flex;align-items:center;justify-content:center;font-size:60px;overflow:hidden}
 .note p{font-size:13.5px;margin-top:6px}
 .note .loc{font-size:11px;color:#d5dae1;margin-top:1px;white-space:nowrap}.note .loc b{color:var(--red)}
-.tabs{display:flex;gap:7px;padding:16px 15px 12px;overflow-x:auto;scrollbar-width:none}
+.tabs{display:flex;gap:7px;padding:1px 15px 9px;overflow-x:auto;scrollbar-width:none}
 .tabs .tab{height:29px;border-radius:9px;background:var(--pill);display:flex;align-items:center;justify-content:center;gap:6px;font-size:14px;font-weight:600;padding:0 4px;flex:none}
 .tabs .on{background:#fff;color:#000}
 .chat{display:flex;align-items:center;gap:17px;padding:0 17px;height:69px;width:100%;text-align:left}
 .chat:active{background:#14181f}
+.chat>div{flex:1;min-width:0}
 .chat img{width:50px;height:50px;border-radius:50%;flex:none}
 .chat .n{font-size:15px;font-weight:500;letter-spacing:-.2px}
-.chat .m{font-size:14px;color:var(--sub);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.2px;max-width:270px}
+.chat .m{font-size:14px;color:var(--sub);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.2px}
 
 /* ---------- search ---------- */
-.s-head{position:sticky;top:0;z-index:20;background:var(--bg);display:flex;align-items:center;gap:13px;padding:calc(4px + var(--sat)) 12px 15px 11px}
+.s-head{position:sticky;top:0;z-index:20;background:var(--bg);display:flex;align-items:center;gap:8px;padding:calc(4px + var(--sat)) 11px 15px 11px}
 .s-head .pill{flex:1}
+.s-head .icon-btn{padding:0}
 
 /* ---------- profile ---------- */
 .p-top{position:relative;display:flex;padding:30px 16px 0 18px}
@@ -153,16 +158,15 @@ input,textarea{font-family:inherit;color:var(--text)}
 .p-info{flex:1;min-width:0;margin-left:26px;padding-top:0}
 .p-name{font-size:15.5px;font-weight:700;letter-spacing:-.2px;display:flex;gap:6px;align-items:center;margin-top:-6px}
 .dash{width:14px;height:14px;border:1.5px dashed #9aa2ad;border-radius:50%;flex:none}
-.stats{display:flex;margin-top:13px}
-.stat{flex:1}
+.stats{display:grid;grid-template-columns:29.5% 37.5% 1fr;margin-top:6px}
 .stat b{font-size:14.5px;font-weight:700;display:block}
 .stat span{font-size:14px;color:#e8ecf1;display:block;margin-top:3px;letter-spacing:-.2px}
-.bio{padding:10px 16px 0;font-size:14.5px;line-height:18px;letter-spacing:-.2px;white-space:pre-line}
-.banner{display:inline-flex;margin:18px 0 0 15px;height:24px;align-items:center;gap:5px;border:1px solid #343a44;border-radius:12px;padding:0 12px;font-size:12.5px;font-weight:600}
-.p-btns{display:flex;gap:7px;padding:16px 11px 0}
+.bio{padding:8px 16px 0;font-size:14.5px;line-height:18px;letter-spacing:-.2px;white-space:pre-line}
+.banner{display:inline-flex;margin:22px 0 0 15px;height:24px;align-items:center;gap:5px;border:1px solid #343a44;border-radius:12px;padding:0 12px;font-size:12.5px;font-weight:600}
+.p-btns{display:flex;gap:7px;padding:10px 11px 0}
 .p-btns button{flex:1;height:30px;background:var(--btn);border-radius:9px;font-size:14px;font-weight:600}
 .p-btns button:active{background:#343a44}
-.p-tabs{height:39px;display:flex;margin-top:14px}
+.p-tabs{height:43px;display:flex;margin-top:2px}
 .p-tabs .t{flex:1;display:flex;align-items:flex-start;justify-content:center;padding-top:5px;color:var(--muted);position:relative}
 .p-tabs .t.on{color:#fff}.p-tabs .t.on:after{content:"";position:absolute;left:14px;right:14px;bottom:0;height:2px;background:#fff;border-radius:2px}
 
@@ -196,7 +200,7 @@ input,textarea{font-family:inherit;color:var(--text)}
 .drop b{display:block;color:var(--text);font-size:16px;margin:10px 0 4px}
 .detail-media{width:100%;aspect-ratio:4/5;background:#000;flex:none}
 .detail-media img,.detail-media video{width:100%;height:100%}
-.scroll{flex:1;overflow-y:auto;scrollbar-width:none}
+.scroll{flex:1;overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain}
 .comment{display:flex;gap:11px;padding:10px 2px;font-size:14.5px;line-height:1.4}
 .comment img{width:34px;height:34px;border-radius:50%;flex:none}
 .comment b{font-weight:700}
@@ -215,3 +219,42 @@ input,textarea{font-family:inherit;color:var(--text)}
 .progress i{display:block;height:100%;width:100%;background:#fff;border-radius:2px;transform-origin:left;animation:bar 5s linear forwards}
 @keyframes bar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 #toast{position:absolute;left:50%;bottom:calc(78px + var(--sab));transform:translateX(-50%);z-index:200;background:#f5f7fa;color:#0c0f14;font-size:13.5px;font-weight:600;padding:10px 16px;border-radius:20px;box-shadow:0 8px 30px rgba(0,0,0,.5);white-space:nowrap;max-width:92%}
+
+/* ---------- small Android widths (360 is very common) ----------
+   The design was measured at 390. Fixed-size rows must give a little at 360
+   instead of clipping; at 412 the fluid grids/nav simply spread out. */
+@media(max-width:380px){
+  .tabs{gap:5px;padding-left:10px;padding-right:10px}
+  .tabs .tab{width:auto!important;padding:0 13px}
+  .hname{font-size:18px}
+  .r-head .t{margin-left:38px}
+  .r-head .f{margin-left:20px}
+  .p-info{margin-left:20px}
+  .i-search{gap:11px}
+}
+
+/* ---------- install banner (Android PWA, only when installable) ---------- */
+#install-banner{position:absolute;left:12px;right:12px;bottom:calc(71px + var(--sab));z-index:90;
+  display:flex;align-items:center;gap:12px;background:#1a1f28;border:.5px solid #2b323e;
+  border-radius:18px;padding:12px 8px 12px 12px;box-shadow:0 14px 44px rgba(0,0,0,.62);
+  animation:up .28s ease}
+#install-banner img{width:44px;height:44px;border-radius:11px;flex:none}
+#install-banner .ib-text{flex:1;min-width:0}
+#install-banner .ib-text b{display:block;font-size:14.5px;font-weight:700;letter-spacing:-.2px}
+#install-banner .ib-text span{display:block;font-size:12px;color:var(--sub);margin-top:2px;line-height:1.35}
+#install-banner .ib-go{flex:none;background:#fff;color:#000;font-size:13.5px;font-weight:700;
+  border-radius:10px;padding:9px 15px}
+#install-banner .ib-x{flex:none;color:var(--muted);padding:6px 4px}
+.vbadge{display:inline-flex;vertical-align:-2px;color:#fff}
+/* very small Android (320) */
+@media(max-width:345px){
+  .hname{font-size:15px;gap:4px}
+  .tabs{gap:4px;padding-left:8px;padding-right:8px}
+  .tabs .tab{padding:0 9px;font-size:13px}
+  .word{font-size:27px}
+  .r-head .t{margin-left:20px;font-size:18.5px}
+  .r-head .f{margin-left:16px;font-size:18px}
+  .stat span{font-size:13px}
+  .bio{font-size:14px}
+  #install-banner .ib-text span{display:none}
+}

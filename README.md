@@ -97,3 +97,70 @@ or by logging in directly in the browser.
 - Placeholder photos and invented usernames fill the feed until Ammar's own
   media replaces them.
 - Messages are local only (the other side does not reply).
+
+## Android app (PWA) — the product target
+
+**Chaosgram is for Android mobiles only.** Not desktop, not iPhone, not
+laptop. A computer only ever shows a centred phone-width column so Ammar can
+review pages there; every design decision is Android-first (touch, dvh,
+safe areas, Android back button, 320–430 CSS px widths).
+
+Phase 1 is an **installable web application (PWA)**; phase 2, later, is a
+proper APK from this same code (below).
+
+### Install on an Android phone (once deployed)
+
+1. Open the Chaosgram link in **Chrome** on the phone.
+2. Tap the **three dots ⋮** at the top right of Chrome.
+3. Tap **Install app** (on some phones: *Add to Home screen → Install*).
+4. Tap **Install** again to confirm.
+5. The **Chaosgram icon** appears on the home screen. Opening it from there
+   runs full screen like a real app — no browser bar, no address bar.
+
+The app also shows its own small "Install Chaosgram" banner when Chrome
+allows installation, and *Profile → menu → Install app*. Installation needs
+HTTPS, which Render provides automatically (localhost also counts, for tests).
+
+### How updates work (bug-fix rounds)
+
+The service worker (`sw.js`) is **network-first for all code** (HTML/CSS/JS):
+every open with internet loads the newest deploy, and the cache is only an
+offline fallback. Images and fonts are cache-first so the app opens instantly
+and works offline. A new service worker activates immediately and deletes old
+caches. Result: a fix pushed to Render is live the next time Ammar opens the
+app — he never clears data or reinstalls, and his uploads/likes/messages
+(IndexedDB/localStorage) are never touched by updates.
+
+### Android behaviour
+
+- `100dvh` + safe-area insets: correct with Chrome's URL bar showing/hiding,
+  and truly full screen when installed. Notch/gesture-bar safe.
+- **Back button:** closes the open chat / post / comments / sheet first, then
+  walks back through tabs, and only then leaves the app.
+- No pull-to-refresh fighting the feed or Reels snap scrolling
+  (`overscroll-behavior`), no hover-dependent UI, no tap flash.
+- Responsive-checked at **320 / 360 / 375 / 390 / 412 / 430** CSS px and short
+  (568/640) to tall (915/932) heights: no horizontal overflow, grids and nav
+  are fluid, long usernames/audio/captions truncate. See `CHECKLIST.md`.
+
+## Later: from this PWA to a proper APK
+
+Not built yet, on purpose — the web app gets finished and fixed first. Two
+realistic routes, both reuse this exact code:
+
+1. **TWA (Trusted Web Activity) via Bubblewrap** — the simplest. Wraps the
+   deployed HTTPS PWA in a real signed APK/AAB; the app stays the website, so
+   every Render deploy updates the installed APK too. Needs: the deployed
+   HTTPS URL, this manifest + icons (already done), a signing keystore
+   (created once, **kept safe and backed up — losing it means never updating
+   the same app again**), and a `/.well-known/assetlinks.json` file on the
+   site proving ownership. Requires the phone to be online for first load.
+2. **Capacitor** — bundles the HTML/CSS/JS *inside* the APK and adds native
+   plugins (camera, gallery, notifications, status bar) if Chaosgram needs
+   them later. More work and every fix needs a new APK build, but it is a
+   fully self-contained app. Needs Android Studio / JDK + Android SDK and the
+   same signing keystore.
+
+Recommendation: start with **TWA** (fixes keep flowing from Render), move to
+Capacitor only if native features are needed. Keeping the code as a static,
+relative-path, no-build-step PWA keeps both doors open.

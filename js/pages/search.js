@@ -2,7 +2,7 @@
 CG.pages.search = function (el) {
   el.innerHTML =
     '<div class="s-head"><div class="pill">' + CG.icon('search', 19, 1.8) +
-      '<input id="search-q" placeholder="Search" autocomplete="off"></div>' +
+      '<input id="search-q" placeholder="Search with AI" autocomplete="off"></div>' +
       '<button class="icon-btn" data-act="saved" aria-label="Saved">' + CG.icon('bookmark', 26, 1.55) + '</button></div>' +
     '<div id="search-body"></div>';
 

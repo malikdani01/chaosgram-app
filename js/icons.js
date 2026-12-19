@@ -21,7 +21,7 @@ dots:'<circle cx="4.5" cy="12" r="1.7" fill="currentColor" stroke="none"/><circl
 lines:'<path d="M4 8.5h16M8 15.5h12"/>',
 reels:'<rect x="3" y="3" width="18" height="18" rx="5.5"/><path d="M3.4 8.2h17.2M7.2 3.4 10 8.2M13.4 3.4l2.8 4.8"/><path fill="currentColor" stroke="none" d="m10.2 11.2 5 3-5 3Z"/>',
 reelsF:'<rect x="3" y="3" width="18" height="18" rx="5.5" fill="currentColor" stroke="none"/><path fill="#0c0f14" stroke="none" d="m10.2 8.8 5.6 3.2-5.6 3.2Z"/>',
-grid:'<rect x="3.5" y="3.5" width="17" height="17" rx="1"/><path d="M9.2 3.5v17M14.8 3.5v17M3.5 9.2h17M3.5 14.8h17"/>',
+grid:'<circle cx="5" cy="5" r="1.9" fill="currentColor" stroke="none"/><circle cx="12" cy="5" r="1.9" fill="currentColor" stroke="none"/><circle cx="19" cy="5" r="1.9" fill="currentColor" stroke="none"/><circle cx="5" cy="12" r="1.9" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.9" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.9" fill="currentColor" stroke="none"/><circle cx="5" cy="19" r="1.9" fill="currentColor" stroke="none"/><circle cx="12" cy="19" r="1.9" fill="currentColor" stroke="none"/><circle cx="19" cy="19" r="1.9" fill="currentColor" stroke="none"/>',
 menu:'<path d="M3.5 6.5h17M3.5 12h17M3.5 17.5h17"/>',
 compose:'<path d="M12 20.5h8.5"/><path d="M16.7 3.8a2.3 2.3 0 0 1 3.3 3.3L8 19l-4.4 1.2L4.8 15.8Z"/>',
 brief:'<rect x="2.8" y="7.5" width="18.4" height="12.5" rx="2.2"/><path d="M8.5 7.5V6a2.5 2.5 0 0 1 2.5-2.5h2A2.5 2.5 0 0 1 15.5 6v1.5M2.8 13h18.4"/>',
@@ -39,6 +39,8 @@ image:'<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.6" cy="9.4
 trash:'<path d="M4.5 6.5h15M9.5 6.5v-2h5v2M6.5 6.5l1 13.5h9l1-13.5M10 10.5v6M14 10.5v6"/>',
 share:'<path d="M12 15.5v-12M7.5 8 12 3.5 16.5 8"/><path d="M5 13.5V20a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 20v-6.5"/>',
 volume:'<path d="M4 9.5v5h3.5L12.5 19V5L7.5 9.5Z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.8a7.5 7.5 0 0 1 0 10.4"/>',
+playBadge:'<rect x="2.5" y="4" width="19" height="16" rx="5" fill="currentColor" stroke="none"/><path d="m10 8.8 5.4 3.2-5.4 3.2Z" fill="#0c0f14" stroke="none"/>',
+verified:'<path fill="currentColor" stroke="none" d="M12 1.8l2.4 2 3.1-.3 1 3 2.8 1.4-1.2 2.9 1.2 2.9-2.8 1.4-1 3-3.1-.3-2.4 2-2.4-2-3.1.3-1-3L3.7 13.7l1.2-2.9L3.7 7.9 6.5 6.5l1-3 3.1.3Z"/><path d="m8.6 12.3 2.3 2.3 4.5-4.7" stroke="#0c0f14" stroke-width="2.2"/>',
 muted:'<path d="M4 9.5v5h3.5L12.5 19V5L7.5 9.5Z"/><path d="m15.5 9.5 5 5M20.5 9.5l-5 5"/>'
 };
 

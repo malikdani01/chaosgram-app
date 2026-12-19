@@ -122,6 +122,7 @@ document.addEventListener('click', function (e) {
   else if (act === 'repost') CG.toast('Reposted');
   else if (act === 'filter') CG.toast('Showing ' + CG.inboxTab.toLowerCase() + ' chats');
   else if (act === 'compose') CG.toast('Pick a chat below to message');
+  else if (act === 'install') { CG.closeOverlay(); if (CG.installApp) CG.installApp(); }
   else if (act === 'banner') CG.toast('Banners are coming in a later update');
   else if (act === 'saved') {
     var saved = CG.allItems().filter(function (i) { return CG.isSaved(i.id); });
@@ -130,7 +131,9 @@ document.addEventListener('click', function (e) {
       : CG.empty('Nothing saved yet', 'Tap the bookmark on a post or reel and it will live here.')) + '</div>');
   }
   else if (act === 'profile-menu') {
-    CG.sheet('<button class="menu-row" data-act="edit">' + CG.icon('compose', 23, 1.7) + ' Edit profile</button>' +
+    CG.sheet((CG.canInstall && CG.canInstall()
+               ? '<button class="menu-row" data-act="install">' + CG.icon('plus', 23, 1.7) + ' Install app</button>' : '') +
+             '<button class="menu-row" data-act="edit">' + CG.icon('compose', 23, 1.7) + ' Edit profile</button>' +
              '<button class="menu-row" data-act="saved">' + CG.icon('bookmark', 23, 1.7) + ' Saved</button>' +
              '<button class="menu-row" data-act="create">' + CG.icon('plus', 23, 1.7) + ' Create</button>' +
              '<button class="menu-row" data-act="close">' + CG.icon('x', 23, 1.7) + ' Cancel</button>');

@@ -30,7 +30,7 @@ CG.postCard = function (p) {
   return '<article class="post" data-post="' + p.id + '">' +
     '<div class="post-media" data-dbl="' + p.id + '">' + CG.media(p) + '<div class="shade"></div>' +
       '<div class="post-head"><div class="ring"><img src="' + CG.avatarOf(p.user) + '" alt=""></div>' +
-      '<div style="flex:1;min-width:0"><div class="u">' + CG.esc(p.user) + '</div>' +
+      '<div style="flex:1;min-width:0"><div class="u">' + CG.esc(p.user) + CG.verified(p.user) + '</div>' +
       '<div class="s">' + CG.icon('edits', 13, 1.6) + ' ' + CG.esc(p.sub || 'Original audio') + '</div></div>' +
       CG.followBtn(p.user) +
       '<button class="icon-btn" data-act="menu" data-id="' + p.id + '" aria-label="More options">' + CG.icon('lines', 22, 1.8) + '</button>' +
@@ -50,9 +50,9 @@ CG.tile = function (item, opts) {
   opts = opts || {};
   return '<button class="tile" data-act="detail" data-id="' + item.id + '">' + CG.media(item) +
     '<div class="shade"></div>' +
-    (opts.play || item.mediaType === 'video' ? '<span class="playic">' + CG.icon('play', 18, 1.8) + '</span>' : '') +
+    (opts.play || item.mediaType === 'video' ? '<span class="playic">' + CG.icon('playBadge', 20, 1.8) + '</span>' : '') +
     (opts.caption && item.caption ? '<div class="cap">' + CG.esc(item.caption) + '</div>' : '') +
-    (item.views != null ? '<div class="views">' + CG.icon('eye', 15, 1.8) + ' ' + CG.esc(item.views) + '</div>' : '') +
+    (item.views != null ? '<div class="views">' + CG.icon('eye', 16, 1.8) + ' ' + CG.esc(item.views) + '</div>' : '') +
     '</button>';
 };
 
@@ -71,4 +71,10 @@ CG.observeVideos = function (root, threshold) {
     });
   }, {root: root.classList.contains('reel-scroll') ? root : null, threshold: threshold || 0.55});
   vids.forEach(function (v) { io.observe(v); });
+};
+
+/* verified seal next to a username (reference: reels header) */
+CG.VERIFIED = {'studio.north':1, 'techdaily':1, 'ali.frames':1};
+CG.verified = function (user) {
+  return CG.VERIFIED[user] ? ' <span class="vbadge">' + CG.icon('verified', 14, 1.8) + '</span>' : '';
 };

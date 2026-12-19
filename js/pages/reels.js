@@ -1,4 +1,4 @@
-/* MAIN PAGE 2 — Reels (measured: rail pitch 61, glyph 21, solid nav, caption 34 above nav) */
+/* MAIN PAGE 2 — Reels (data: GET /reels) — (measured: rail pitch 61, glyph 21, solid nav, caption 34 above nav) */
 CG.pages.reels = function (el) {
   function railItem(act, id, iconName, count, extra) {
     return '<button class="a" data-act="' + act + '" data-id="' + id + '" ' + (extra || '') + '>' +
@@ -20,18 +20,20 @@ CG.pages.reels = function (el) {
         '<button class="a" style="height:30px;padding-top:8px" data-act="menu" data-id="' + p.id + '">' + CG.icon('lines', 23, 1.8) + '</button>' +
       '</div>' +
       '<div class="r-bottom"><div class="r-user"><div class="ring"><img src="' + CG.avatarOf(p.user) + '" alt=""></div>' +
-        '<div style="min-width:0"><div class="u">' + CG.esc(p.user) + CG.verified(p.user) + '</div>' +
+        '<div style="min-width:0"><div class="u" data-act="user" data-user="' + CG.esc(p.user) + '">' + CG.esc(p.user) + CG.verified(p.user) + '</div>' +
         '<div class="r-music">' + CG.icon('music', 13, 1.7) + ' ' + CG.esc(p.audio || 'Original audio') + '</div></div>' +
         CG.followBtn(p.user) + '</div>' +
         (p.caption ? '<div class="r-cap">' + CG.esc(p.caption) + '</div>' : '') + '</div></section>';
   }
 
-  var mine = CG.uploads.filter(function (u) { return u.kind === 'reel'; });
+  var body = CG.D.reels.length ? CG.D.reels.map(reel).join('')
+    : '<div class="empty" style="padding-top:38vh"><b>No reels yet</b>Share the first reel and it will play here, full screen.' +
+      '<div class="empty-btns"><button class="primary" data-act="create">Share a reel</button></div></div>';
   el.innerHTML =
-    '<div class="reel-scroll" id="reel-scroll">' + mine.concat(CG.SEED_REELS).map(reel).join('') + '</div>' +
+    '<div class="reel-scroll" id="reel-scroll">' + body + '</div>' +
     '<div class="r-head"><button class="icon-btn" data-act="create" aria-label="Create">' + CG.icon('plus', 29, 1.55) + '</button>' +
     '<span class="t">Reels</span><span class="f">Friends <span class="fdots">' +
-    ['a2','a3','a4'].map(function (a) { return '<i><img src="assets/' + a + '.jpg" alt=""></i>'; }).join('') +
+    CG.D.reels.slice(0, 3).map(function (r) { return '<i><img src="' + CG.avatarOf(r.user) + '" alt=""></i>'; }).join('') +
     '</span></span></div>';
 
   var scroller = el.querySelector('#reel-scroll');

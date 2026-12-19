@@ -1,93 +1,147 @@
-/* Chaosgram — state, persistence (localStorage + IndexedDB), helpers.
-   Uploaded media blobs live in IndexedDB (videos are too big for localStorage).
-   Likes / saves / follows / comments / messages / profile text live in localStorage. */
-CG.DEFAULTS = {
-  likes:{}, saves:{}, follows:{}, comments:{}, messages:{},
-  profile:{name:'BroWasSerious',
-           bio:'Just here to waste your time 😂\nDaily dose of unexpected chaos 💀\nFollow before you forget 👇'}
-};
-try { CG.S = Object.assign({}, CG.DEFAULTS, JSON.parse(localStorage.getItem('chaosgram') || '{}')); }
-catch (e) { CG.S = JSON.parse(JSON.stringify(CG.DEFAULTS)); }
-CG.S.profile = Object.assign({}, CG.DEFAULTS.profile, CG.S.profile);
-CG.save = function () { try { localStorage.setItem('chaosgram', JSON.stringify(CG.S)); } catch (e) {} };
-
-CG.uploads = [];                 // Ammar's own posts/reels, newest first
-CG.avatarURL = 'assets/me.jpg';  // replaced if he sets his own avatar
+/* Chaosgram — app state, filled from the real backend (see js/api.js).
+   Nothing here is seed/placeholder data any more: the feed, reels, profile,
+   chats and notifications all come from the API, so the same account looks
+   the same on every phone. UI/measurements are untouched — API objects are
+   mapped once, here, into the shape the 5 measured pages already render. */
+CG.user = null;                  // logged-in user from /auth/me
+CG.ME = '';                      // CG.user.username
+CG.avatarURL = '';
 CG.inboxTab = 'All';
 CG.profileTab = 'posts';
 CG.current = 'home';
+CG.D = {feed:[], feedFallback:false, stories:[], reels:[], explore:[],
+        conversations:[], profileItems:[], notifications:[], unread:0};
+CG.items = {};                   // id -> item, ONE object per post everywhere
+CG.avatars = {};                 // username -> avatar_url (may be null)
+CG.follows = {};                 // username -> true, from is_following
 
 CG.esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
   return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
 CG.fmt = function (n) { return Number(n || 0).toLocaleString('en-US'); };
-CG.avatarOf = function (user) { return user === CG.ME ? CG.avatarURL : (CG.AVATARS[user] || 'assets/a8.jpg'); };
+CG.compact = function (n) {
+  n = Number(n || 0);
+  if (n >= 1e6) return (n / 1e6).toFixed(n >= 1e7 ? 0 : 1).replace(/\.0$/, '') + 'M';
+  if (n >= 1e4) return Math.round(n / 1e3) + 'K';
+  return CG.fmt(n);
+};
+CG.timeAgo = function (iso) {
+  var s = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000);
+  if (s < 60) return 'just now';
+  if (s < 3600) return Math.floor(s / 60) + ' min ago';
+  if (s < 86400) return Math.floor(s / 3600) + ' h ago';
+  if (s < 604800) return Math.floor(s / 86400) + ' d ago';
+  return Math.floor(s / 604800) + ' w ago';
+};
+CG.shortTime = function (iso) { return iso ? CG.timeAgo(iso).replace(' ago', '').replace('just now', 'now') : ''; };
+
+/* Dev uploads come back as /uploads/x.jpg (relative to the API);
+   Cloudinary URLs are absolute. Front-end assets stay relative. */
+CG.mediaURL = function (u) {
+  if (!u) return '';
+  return u.charAt(0) === '/' ? CG.API_ORIGIN + u : u;
+};
+
+/* No profile photo yet? A clean initial-letter avatar, never a broken image. */
+CG.initialAvatar = function (name) {
+  var s = String(name || '?').trim();
+  var ch = (s.charAt(0) || '?').toUpperCase();
+  var hues = [265, 205, 160, 25, 330, 190, 95, 285], h = 0;
+  for (var i = 0; i < s.length; i++) h += s.charCodeAt(i);
+  var hue = hues[h % hues.length];
+  var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160">' +
+    '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">' +
+    '<stop offset="0" stop-color="hsl(' + hue + ',42%,38%)"/>' +
+    '<stop offset="1" stop-color="hsl(' + ((hue + 45) % 360) + ',46%,24%)"/></linearGradient></defs>' +
+    '<rect width="160" height="160" fill="url(#g)"/>' +
+    '<text x="80" y="104" font-family="Inter,Roboto,sans-serif" font-size="72" font-weight="600" ' +
+    'fill="#f5f7fa" text-anchor="middle">' + CG.esc(ch) + '</text></svg>';
+  return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+};
+CG.rememberUser = function (u) {
+  if (!u || !u.username) return;
+  if (u.avatar_url !== undefined) CG.avatars[u.username] = u.avatar_url ? CG.mediaURL(u.avatar_url) : null;
+  if (u.is_following !== undefined) CG.follows[u.username] = !!u.is_following;
+};
+CG.avatarOf = function (user, url) {
+  if (url) return CG.mediaURL(url);
+  if (user === CG.ME && CG.avatarURL) return CG.avatarURL;
+  return CG.avatars[user] || CG.initialAvatar(user);
+};
 
 CG.toast = function (msg) {
   var t = document.getElementById('toast');
   t.textContent = msg; t.hidden = false;
-  clearTimeout(CG._tt); CG._tt = setTimeout(function () { t.hidden = true; }, 2200);
+  clearTimeout(CG._tt); CG._tt = setTimeout(function () { t.hidden = true; }, 2400);
+};
+CG.apiError = function (e) { if (!e || e.status !== 401) CG.toast((e && e.message) || 'Something went wrong'); };
+
+/* API post -> the item shape the measured pages render. Same post seen in
+   feed + search + profile is the SAME object, so a like updates everywhere. */
+CG.mapItem = function (p) {
+  if (!p || !p.id) return null;
+  CG.avatars[p.username] = p.avatar_url ? CG.mediaURL(p.avatar_url) : (CG.avatars[p.username] || null);
+  if (p.is_following !== undefined) CG.follows[p.username] = !!p.is_following;
+  var it = CG.items[p.id] || (CG.items[p.id] = {});
+  it.id = p.id; it.kind = p.kind; it.user = p.username; it.own = p.username === CG.ME;
+  it.src = CG.mediaURL(p.media_url); it.mediaType = p.media_type || 'image';
+  it.caption = p.caption || '';
+  it.audio = p.audio_label || 'Original audio';
+  it.sub = p.audio_label || 'Original audio';
+  it.likes = p.likes_count || 0; it.comments = p.comments_count || 0;
+  it.saves = p.saves_count || 0; it.reposts = 0; it.shares = 0;
+  it.liked = !!p.liked_by_me; it.saved = !!p.saved_by_me;
+  it.views = p.kind === 'reel' ? CG.compact(p.view_count || 0) : null;
+  it.viewCount = p.view_count || 0;
+  it.time = CG.timeAgo(p.created_at); it.created_at = p.created_at;
+  return it;
+};
+CG.mapItems = function (arr) { return (arr || []).map(CG.mapItem).filter(Boolean); };
+CG.findItem = function (id) { return CG.items[id]; };
+CG.isLiked = function (id) { var i = CG.items[id]; return !!(i && i.liked); };
+CG.isSaved = function (id) { var i = CG.items[id]; return !!(i && i.saved); };
+CG.likeCount = function (item) { return item ? (item.likes || 0) : 0; };
+CG.commentCount = function (item) { return item ? (item.comments || 0) : 0; };
+
+CG.setMe = function (u) {
+  CG.user = u; CG.ME = u ? u.username : '';
+  if (u) {
+    CG.rememberUser(u);
+    CG.avatarURL = u.avatar_url ? CG.mediaURL(u.avatar_url) : CG.initialAvatar(u.display_name || u.username);
+  }
 };
 
-CG.allItems = function () {
-  return CG.uploads.concat(CG.SEED_POSTS, CG.SEED_REELS, CG.SEARCH_ITEMS, CG.PROFILE_SEED);
-};
-CG.findItem = function (id) { return CG.allItems().filter(function (i) { return i.id === id; })[0]; };
-CG.isLiked = function (id) { return !!CG.S.likes[id]; };
-CG.isSaved = function (id) { return !!CG.S.saves[id]; };
-CG.likeCount = function (item) { return (item.likes || 0) + (CG.isLiked(item.id) ? 1 : 0); };
-CG.commentCount = function (item) { return (item.comments || 0) + (CG.S.comments[item.id] || []).length; };
-
-/* ---- IndexedDB ---- */
-CG.db = function () {
-  if (CG._db) return CG._db;
-  CG._db = new Promise(function (res, rej) {
-    var r = indexedDB.open('chaosgram', 1);
-    r.onupgradeneeded = function () {
-      r.result.createObjectStore('media', {keyPath:'id'});
-      r.result.createObjectStore('kv');
-    };
-    r.onsuccess = function () { res(r.result); };
-    r.onerror = function () { rej(r.error); };
-  });
-  return CG._db;
-};
-CG.idb = function (store, mode, fn) {
-  return CG.db().then(function (db) { return new Promise(function (res, rej) {
-    var req = fn(db.transaction(store, mode).objectStore(store));
-    req.onsuccess = function () { res(req.result); };
-    req.onerror = function () { rej(req.error); };
-  }); });
-};
-CG.loadUploads = function () {
+/* One load for the whole app. Individual failures leave that page empty
+   (with its empty state) instead of killing the whole app. */
+CG.loadAll = function () {
+  function soft(p, fallback) { return p.catch(function (e) { if (e.status === 401) throw e; return fallback; }); }
   return Promise.all([
-    CG.idb('media', 'readonly', function (s) { return s.getAll(); }),
-    CG.idb('kv', 'readonly', function (s) { return s.get('avatar'); })
+    CG.api('/feed?limit=40'),
+    soft(CG.api('/stories'), {stories:[]}),
+    soft(CG.api('/reels?limit=40'), {reels:[]}),
+    soft(CG.api('/explore?limit=60'), {items:[]}),
+    soft(CG.api('/conversations'), {conversations:[]}),
+    soft(CG.api('/users/' + encodeURIComponent(CG.ME) + '/posts?limit=100'), {posts:[]}),
+    soft(CG.api('/notifications'), {notifications:[], unread_count:0})
   ]).then(function (r) {
-    CG.uploads = (r[0] || []).sort(function (a, b) { return b.created - a.created; }).map(function (u) {
-      u.src = URL.createObjectURL(u.blob); return u;
+    CG.D.feed = CG.mapItems(r[0].posts); CG.D.feedFallback = !!r[0].fallback;
+    CG.D.stories = (r[1].stories || []).map(function (s) {
+      CG.avatars[s.username] = s.avatar_url ? CG.mediaURL(s.avatar_url) : (CG.avatars[s.username] || null);
+      return {id:s.id, user:s.username, img:CG.mediaURL(s.media_url), mediaType:s.media_type, created_at:s.created_at};
     });
-    if (r[1]) CG.avatarURL = URL.createObjectURL(r[1]);
-  }).catch(function () { /* IndexedDB unavailable (e.g. private mode) — app still works */ });
-};
-CG.addUpload = function (file, kind, caption) {
-  var item = {
-    id:'u-' + Date.now(), kind:kind, user:CG.ME, own:true,
-    mediaType: file.type.indexOf('video') === 0 ? 'video' : 'image',
-    caption:caption || '', audio:'Original audio', sub:'Original audio',
-    likes:0, comments:0, reposts:0, shares:0, saves:0, views:'0', time:'now',
-    created:Date.now(), blob:file
-  };
-  return CG.idb('media', 'readwrite', function (s) { return s.put(item); }).then(function () {
-    item.src = URL.createObjectURL(file);
-    CG.uploads.unshift(item);
-    return item;
+    CG.D.reels = CG.mapItems(r[2].reels);
+    CG.D.explore = CG.mapItems(r[3].items);
+    CG.D.conversations = r[4].conversations || [];
+    CG.D.conversations.forEach(function (c) {
+      CG.avatars[c.username] = c.avatar_url ? CG.mediaURL(c.avatar_url) : (CG.avatars[c.username] || null);
+    });
+    CG.D.profileItems = CG.mapItems(r[5].posts);
+    CG.D.notifications = r[6].notifications || []; CG.D.unread = r[6].unread_count || 0;
   });
 };
-CG.deleteUpload = function (id) {
-  CG.uploads = CG.uploads.filter(function (u) { return u.id !== id; });
-  return CG.idb('media', 'readwrite', function (s) { return s.delete(id); }).catch(function () {});
-};
-CG.setAvatar = function (file) {
-  CG.avatarURL = URL.createObjectURL(file);
-  return CG.idb('kv', 'readwrite', function (s) { return s.put(file, 'avatar'); }).catch(function () {});
+/* After an upload / delete / edit: fresh data, same place on screen. */
+CG.reload = function (keepScroll) {
+  return CG.api('/auth/me').then(function (j) {
+    CG.setMe(j.user);
+    return CG.loadAll();
+  }).then(function () { CG.renderAll(keepScroll); CG.route(); });
 };

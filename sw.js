@@ -12,13 +12,15 @@
  *     deletes old caches. Bump VERSION when cached assets change shape.
  *   - Render already serves everything with Cache-Control: max-age=0,
  *     must-revalidate (render.yaml), so sw.js itself is never stale either.
- * His own uploads/likes/messages live in IndexedDB/localStorage, which the
- * service worker never touches — updates cannot wipe his data. */
+ * His account, uploads, likes and messages live in the backend database,
+ * and his login tokens in localStorage — the service worker touches
+ * neither, so updates cannot wipe his data or log him out. */
 'use strict';
-var VERSION = 'chaosgram-v2';
+var VERSION = 'chaosgram-v3';
 var SHELL = [
   './', 'index.html', 'styles.css', 'manifest.webmanifest',
-  'js/icons.js', 'js/data.js', 'js/store.js', 'js/components.js', 'js/views.js',
+  'js/icons.js', 'js/config.js', 'js/api.js', 'js/store.js', 'js/components.js',
+  'js/views.js', 'js/auth.js',
   'js/pages/home.js', 'js/pages/reels.js', 'js/pages/inbox.js',
   'js/pages/search.js', 'js/pages/profile.js', 'js/app.js', 'js/pwa.js',
   'icons/icon-144.png', 'icons/icon-192.png', 'icons/icon-512.png',
@@ -60,7 +62,12 @@ self.addEventListener('fetch', function (e) {
   var req = e.request;
   if (req.method !== 'GET') return;
   var url = new URL(req.url);
-  if (url.origin !== self.location.origin) return;   // no CDNs today; leave others alone
+  /* API = NETWORK ONLY, always. Feed/likes/messages must never come from a
+     cache. The API is cross-origin in production (Render), and this also
+     covers a same-origin /api if the hosting ever changes. Uploaded media
+     (Cloudinary) is cross-origin too and left to the browser's own cache. */
+  if (url.pathname.indexOf('/api/') === 0 || url.pathname === '/api') return;
+  if (url.origin !== self.location.origin) return;
 
   if (isCode(url, req)) {
     /* NETWORK-FIRST: newest deploy wins, cache only when offline */

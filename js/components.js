@@ -9,7 +9,7 @@ CG.media = function (item, cls, attrs) {
 
 CG.followBtn = function (user) {
   if (user === CG.ME) return '';
-  var on = !!CG.S.follows[user];
+  var on = !!CG.follows[user];
   return '<button class="follow' + (on ? ' following' : '') + '" data-act="follow" data-user="' + CG.esc(user) + '">' +
          (on ? 'Following' : 'Follow') + '</button>';
 };
@@ -29,8 +29,8 @@ CG.saveBtn = function (item, size) {
 CG.postCard = function (p) {
   return '<article class="post" data-post="' + p.id + '">' +
     '<div class="post-media" data-dbl="' + p.id + '">' + CG.media(p) + '<div class="shade"></div>' +
-      '<div class="post-head"><div class="ring"><img src="' + CG.avatarOf(p.user) + '" alt=""></div>' +
-      '<div style="flex:1;min-width:0"><div class="u">' + CG.esc(p.user) + CG.verified(p.user) + '</div>' +
+      '<div class="post-head"><div class="ring" data-act="user" data-user="' + CG.esc(p.user) + '"><img src="' + CG.avatarOf(p.user) + '" alt=""></div>' +
+      '<div style="flex:1;min-width:0"><div class="u" data-act="user" data-user="' + CG.esc(p.user) + '">' + CG.esc(p.user) + CG.verified(p.user) + '</div>' +
       '<div class="s">' + CG.icon('edits', 13, 1.6) + ' ' + CG.esc(p.sub || 'Original audio') + '</div></div>' +
       CG.followBtn(p.user) +
       '<button class="icon-btn" data-act="menu" data-id="' + p.id + '" aria-label="More options">' + CG.icon('lines', 22, 1.8) + '</button>' +
@@ -42,7 +42,7 @@ CG.postCard = function (p) {
     '<div class="post-meta"><div class="likes" data-like-count="' + p.id + '" data-format="likes">' + CG.fmt(CG.likeCount(p)) + ' likes</div>' +
       (p.caption ? '<div class="cap"><b>' + CG.esc(p.user) + '</b> ' + CG.esc(p.caption) + '</div>' : '') +
       '<button class="dim" data-act="comments" data-id="' + p.id + '">View all ' + CG.commentCount(p) + ' comments</button>' +
-      '<div class="time">' + CG.esc(p.time || '') + ' ago</div></div></article>';
+      '<div class="time">' + CG.esc(p.time || '') + '</div></div></article>';
 };
 
 /* 3-column grid tile (Search + Profile): 128.5 x 172, gap 2.2 */
@@ -74,7 +74,22 @@ CG.observeVideos = function (root, threshold) {
 };
 
 /* verified seal next to a username (reference: reels header) */
-CG.VERIFIED = {'studio.north':1, 'techdaily':1, 'ali.frames':1};
+CG.VERIFIED = {};  /* no verified accounts in the backend yet — never fake a badge */
 CG.verified = function (user) {
   return CG.VERIFIED[user] ? ' <span class="vbadge">' + CG.icon('verified', 14, 1.8) + '</span>' : '';
+};
+
+/* One user in search / compose / followers lists */
+CG.userRow = function (u, action) {
+  CG.rememberUser(u);
+  return '<div class="user-row"><button class="user-main" data-act="' + (action || 'user') + '" data-user="' + CG.esc(u.username) + '">' +
+    '<img src="' + CG.avatarOf(u.username) + '" alt=""><span style="min-width:0">' +
+    '<b>' + CG.esc(u.username) + '</b><small>' + CG.esc(u.display_name || '') + '</small></span></button>' +
+    (action ? '' : CG.followBtn(u.username)) + '</div>';
+};
+CG.skeleton = function (n) {
+  var out = '';
+  for (var i = 0; i < (n || 3); i++)
+    out += '<div class="skel"><div class="skel-head"><i class="skel-ava"></i><i class="skel-line" style="width:38%"></i></div><i class="skel-media"></i></div>';
+  return out;
 };

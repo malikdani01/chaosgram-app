@@ -1,8 +1,16 @@
 # Chaosgram
 
 Ammar's personal photo & reels app — his own app name, his own profile
-(`chaoson_replay`), his own photos and reels. Plain HTML/CSS/JS, no backend,
-no build step, no external CDNs (fonts and images are local).
+(`chaoson_replay`), his own photos and reels. Plain HTML/CSS/JS, no build
+step, no external CDNs. It talks to the **real Chaosgram backend**
+(`chaosgram-backend` repo: Node/Express + Neon Postgres + Cloudinary media),
+so accounts, posts, reels, likes, comments, messages and notifications are
+the same on every phone.
+
+**Deploying the whole system? Follow `DEPLOY.md` in the backend repo** — it is
+the one canonical guide (GitHub ×2, Neon, Cloudinary, Render ×2, env vars,
+seed, first backup). The only front-end setting is the API URL in
+`js/config.js`.
 
 ## Status
 
@@ -15,10 +23,12 @@ The **5 main pages** are built and measured from Ammar's reference screenshots
 4. **Search** — live search, 3-column grid, tap a tile for the post
 5. **Profile** — stats, bio, edit profile, share, posts/reels/reposts/tagged tabs
 
-Plus the **+ create flow**: upload a photo or video from the device, choose
-Post or Reel, add a caption — it appears in the feed / reels / profile and is
-stored on the device (IndexedDB, so videos fit too). Own uploads can be deleted,
-and the profile photo can be changed.
+Plus **Chaosgram's own accounts** (register / log in, profile setup, logout)
+and the **+ create flow**: upload a photo or video from the device, choose
+Post, Reel or Story, add a caption — it is uploaded to the server (Cloudinary
+in production) and appears in the feed / reels / profile. Own uploads can be
+deleted, the profile photo can be changed, other people's profiles can be
+opened, followed and messaged, and notifications are real.
 
 > **More pages are coming.** These 5 are the main pages only. Ammar will send
 > screenshots of other pages/sections one by one, and they will be added
@@ -33,10 +43,12 @@ and the profile photo can be changed.
 index.html            shell: 5 page sections, bottom nav, overlay
 styles.css            all styling (values from MEASUREMENTS.md)
 MEASUREMENTS.md       measured UI spec from Ammar's screenshots
-assets/               local fonts + placeholder photos
+assets/               local fonts + demo-seed photos (backend seed points here)
 js/icons.js           custom SVG icons
-js/data.js            placeholder/seed content
-js/store.js           state + persistence (localStorage + IndexedDB)
+js/config.js          the ONE API address (localhost auto-detected)
+js/api.js             fetch wrapper: JWT, refresh-once on 401, slow-server notice
+js/store.js           state filled from the API, item mapping, avatar fallback
+js/auth.js            login / register / profile setup / loading states
 js/components.js      shared pieces: post card, grid tile, follow, media
 js/views.js           supporting screens (upload, chat, detail, edit, …)
 js/pages/home.js      ┐
@@ -56,13 +68,14 @@ stays visually consistent.
 
 ## Run locally
 
-Any static server works (opening `index.html` directly also mostly works, but
-a server is recommended so uploads/IndexedDB behave normally):
+Run the backend first (see its README; `USE_PGLITE=1 npm start` on port 4000
+is the quick local way), then any static server here. On localhost the app
+finds the API at `http://localhost:4000/api` automatically.
 
 ```bash
 cd chaosgram-app
 python3 -m http.server 8000
-# open http://localhost:8000
+# open http://localhost:8000  (register an account; demo seed is in the backend)
 ```
 
 On a phone it is full-screen; on a computer it shows a centred phone-width
@@ -91,12 +104,20 @@ or by logging in directly in the browser.
 
 ## Data & limitations (current version)
 
-- No backend/accounts yet: uploads, likes, comments, messages and profile edits
-  are stored **on the device/browser** that made them. They will not sync
-  between phone and computer until a backend is added.
-- Placeholder photos and invented usernames fill the feed until Ammar's own
-  media replaces them.
-- Messages are local only (the other side does not reply).
+- Everything is server data now: accounts, feed, stories, reels, explore,
+  profiles, likes/saves/comments/follows, uploads, inbox, notifications.
+  Only the login tokens live on the phone (localStorage), so the installed
+  app stays logged in.
+- A brand-new system is empty, and every page has an honest empty state.
+  **Recommended: run the backend's demo seed once at deploy** (invented demo
+  users/posts, clearly demo, removable later — see backend `DEPLOY.md`) so
+  the feed is not blank on day one. Ammar's own account is never seeded; he
+  registers `chaoson_replay` himself.
+- The free Render API sleeps after ~15 minutes: the first open can take up to
+  a minute, and the app says "Waking up the server…" instead of erroring.
+- Messages poll every few seconds (no WebSocket yet); reposts/shares counts,
+  General/Requests folders, banners and tagged posts have no backend yet.
+- No email verification / password reset / push notifications in v1.
 
 ## Android app (PWA) — the product target
 
@@ -128,8 +149,9 @@ every open with internet loads the newest deploy, and the cache is only an
 offline fallback. Images and fonts are cache-first so the app opens instantly
 and works offline. A new service worker activates immediately and deletes old
 caches. Result: a fix pushed to Render is live the next time Ammar opens the
-app — he never clears data or reinstalls, and his uploads/likes/messages
-(IndexedDB/localStorage) are never touched by updates.
+app — he never clears data or reinstalls. API calls are **network-only** in the
+service worker (feed/likes/messages never come from a cache), and his data
+lives in the backend database, so updates cannot wipe it or log him out.
 
 ### Android behaviour
 

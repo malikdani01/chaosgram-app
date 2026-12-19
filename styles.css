@@ -258,3 +258,49 @@ input,textarea{font-family:inherit;color:var(--text)}
   .bio{font-size:14px}
   #install-banner .ib-text span{display:none}
 }
+
+/* ---------- Chaosgram account screens + loading (dark, measured theme) ----------
+   Supporting screens, clean and simple until Ammar sends their screenshots. */
+#auth{position:absolute;inset:0;z-index:300;background:var(--bg);overflow-y:auto;scrollbar-width:none}
+.auth-wrap{min-height:100%;display:flex;flex-direction:column;justify-content:center;
+  padding:calc(28px + var(--sat)) 26px calc(28px + var(--sab));max-width:400px;margin:0 auto;width:100%}
+.auth-center{align-items:center;text-align:center;gap:18px}
+.auth-logo{font-family:'Grand Hotel',cursive;font-size:52px;line-height:1.1;text-align:center;letter-spacing:.3px}
+.auth-tag{text-align:center;color:var(--sub);font-size:14.5px;line-height:1.5;margin:8px 6px 26px}
+.auth-field{position:relative}
+.auth-field input{padding-right:64px}
+.auth-eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);color:var(--sub);
+  font-size:13px;font-weight:600;padding:8px 10px}
+.auth-btn{width:100%;height:47px;font-size:15.5px;border-radius:12px;margin-top:6px}
+.auth-error{color:#ff6b7a;font-size:13.5px;line-height:1.45;margin:2px 0 12px}
+.auth-note{color:var(--sub);font-size:13.5px;line-height:1.55;margin:0 0 14px;text-align:center}
+.auth-switch{text-align:center;color:var(--sub);font-size:14.5px;margin-top:24px}
+.auth-link{color:#fff;font-weight:700;font-size:14.5px;padding:4px 2px}
+.auth-foot{color:var(--muted);font-size:12px;line-height:1.55;text-align:center;margin-top:34px}
+.spinner{width:34px;height:34px;border-radius:50%;border:3px solid #262c36;border-top-color:#fff;
+  animation:spin .8s linear infinite;margin:0 auto}
+.spinner.small{width:24px;height:24px;border-width:2.5px}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.spinner{animation-duration:1.6s}}
+.empty-btns{display:flex;gap:10px;justify-content:center;margin-top:20px;flex-wrap:wrap}
+.empty-btns .primary,.empty-btns .ghost{width:auto;padding:11px 18px}
+.nav-badge{position:absolute;top:2px;right:2px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;
+  background:var(--red);color:#fff;font-size:10.5px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.h-head .r{position:absolute}
+.user-list{padding:6px 14px 14px}
+.user-row{display:flex;align-items:center;gap:12px;padding:8px 0}
+.user-main{flex:1;min-width:0;display:flex;align-items:center;gap:13px;text-align:left;padding:0}
+.user-main img{width:46px;height:46px;border-radius:50%;flex:none}
+.user-main b{display:block;font-size:14.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.user-main small{display:block;font-size:13.5px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat.unread .n,.chat.unread .m{font-weight:700;color:var(--text)}
+.p-btns button.follow-cta{background:var(--blue);color:#fff}
+/* skeleton while a profile loads */
+.skel{padding:16px}
+.skel i{display:block;background:#171c24;border-radius:9px;animation:pulse 1.3s ease-in-out infinite}
+.skel-head{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.skel-ava{width:44px;height:44px;border-radius:50%!important;flex:none}
+.skel-line{height:13px}
+.skel-media{width:100%;aspect-ratio:4/5}
+@keyframes pulse{0%,100%{opacity:.55}50%{opacity:1}}
+@media(max-width:345px){.auth-logo{font-size:45px}.auth-wrap{padding-left:20px;padding-right:20px}}

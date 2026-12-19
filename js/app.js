@@ -60,16 +60,43 @@ CG.paintLike = function (id) {
     c.textContent = CG.fmt(CG.likeCount(item)) + (c.dataset.format === 'likes' ? ' likes' : '');
   });
 };
+/* Optimistic, then the server has the last word; a failure puts it back. */
 CG.setLike = function (id, on) {
-  if (on) CG.S.likes[id] = 1; else delete CG.S.likes[id];
-  CG.save(); CG.paintLike(id);
+  var it = CG.findItem(id); if (!it || it.liked === on) { if (it) CG.paintLike(id); return; }
+  it.liked = on; it.likes = Math.max(0, it.likes + (on ? 1 : -1)); CG.paintLike(id);
+  CG.api('/posts/' + encodeURIComponent(id) + '/like', {method:on ? 'POST' : 'DELETE'})
+    .then(function (j) { it.liked = j.liked_by_me; it.likes = j.likes_count; CG.paintLike(id); })
+    .catch(function (e) {
+      it.liked = !on; it.likes = Math.max(0, it.likes + (on ? -1 : 1)); CG.paintLike(id); CG.apiError(e);
+    });
+};
+CG.toggleSave = function (id) {
+  var it = CG.findItem(id); if (!it) return;
+  var on = !it.saved;
+  it.saved = on; it.saves = Math.max(0, (it.saves || 0) + (on ? 1 : -1)); CG.paintSave(id);
+  CG.toast(on ? 'Saved' : 'Removed from saved');
+  CG.api('/posts/' + encodeURIComponent(id) + '/save', {method:on ? 'POST' : 'DELETE'})
+    .catch(function (e) { it.saved = !on; CG.paintSave(id); CG.apiError(e); });
+};
+CG.toggleFollow = function (user) {
+  var on = !CG.follows[user];
+  CG.follows[user] = on;
+  function paint() {
+    document.querySelectorAll('[data-act="follow"][data-user="' + user + '"]').forEach(function (x) {
+      x.classList.toggle('following', !!CG.follows[user]);
+      x.textContent = CG.follows[user] ? 'Following' : 'Follow';
+    });
+  }
+  paint();
+  return CG.api('/users/' + encodeURIComponent(user) + '/follow', {method:on ? 'POST' : 'DELETE'})
+    .catch(function (e) { CG.follows[user] = !on; paint(); CG.apiError(e); });
 };
 CG.paintSave = function (id) {
   var on = CG.isSaved(id), item = CG.findItem(id);
   document.querySelectorAll('[data-act="save"][data-id="' + id + '"]').forEach(function (b) {
     var size = +b.dataset.size || 27;
     b.innerHTML = CG.icon(on ? 'bookmarkF' : 'bookmark', size, 1.6) +
-                  (b.dataset.rail ? '<p>' + CG.fmt((item.saves || 0) + (on ? 1 : 0)) + '</p>' : '');
+                  (b.dataset.rail ? '<p>' + CG.fmt(item ? (item.saves || 0) : 0) + '</p>' : '');
   });
 };
 
@@ -95,19 +122,15 @@ document.addEventListener('click', function (e) {
 
   if (act === 'like') CG.setLike(id, !CG.isLiked(id));
   else if (act === 'save' || act === 'save-close') {
-    if (CG.isSaved(id)) delete CG.S.saves[id]; else CG.S.saves[id] = 1;
-    CG.save(); CG.paintSave(id); CG.toast(CG.isSaved(id) ? 'Saved' : 'Removed from saved');
+    CG.toggleSave(id);
     if (act === 'save-close') CG.closeOverlay();
   }
-  else if (act === 'follow') {
-    var u = b.dataset.user;
-    if (CG.S.follows[u]) delete CG.S.follows[u]; else CG.S.follows[u] = 1;
-    CG.save();
-    document.querySelectorAll('[data-act="follow"][data-user="' + u + '"]').forEach(function (x) {
-      x.classList.toggle('following', !!CG.S.follows[u]);
-      x.textContent = CG.S.follows[u] ? 'Following' : 'Follow';
-    });
-  }
+  else if (act === 'follow') CG.toggleFollow(b.dataset.user);
+  else if (act === 'user') CG.openUser(b.dataset.user);
+  else if (act === 'message-user') CG.startChat(b.dataset.user);
+  else if (act === 'create-story') CG.openCreate('story');
+  else if (act === 'logout') CG.logout();
+  else if (act === 'refresh') { CG.closeOverlay(); CG.reload().then(function () { CG.toast('Up to date'); }).catch(CG.apiError); }
   else if (act === 'create') CG.openCreate();
   else if (act === 'close') CG.closeOverlay();
   else if (act === 'comments') CG.openComments(id);
@@ -119,23 +142,20 @@ document.addEventListener('click', function (e) {
   else if (act === 'edit') CG.openEdit();
   else if (act === 'share') { var p = CG.findItem(id); CG.share(p ? '@' + p.user + ' on Chaosgram' : 'Chaosgram'); }
   else if (act === 'share-profile') CG.share('@' + CG.ME + ' on Chaosgram');
-  else if (act === 'repost') CG.toast('Reposted');
+  else if (act === 'repost') CG.toast('Reposts are coming in a later update');
   else if (act === 'filter') CG.toast('Showing ' + CG.inboxTab.toLowerCase() + ' chats');
-  else if (act === 'compose') CG.toast('Pick a chat below to message');
+  else if (act === 'compose') CG.openCompose();
   else if (act === 'install') { CG.closeOverlay(); if (CG.installApp) CG.installApp(); }
   else if (act === 'banner') CG.toast('Banners are coming in a later update');
-  else if (act === 'saved') {
-    var saved = CG.allItems().filter(function (i) { return CG.isSaved(i.id); });
-    CG.fullView('Saved', '<div class="scroll">' + (saved.length
-      ? '<div class="grid">' + saved.map(function (i) { return CG.tile(i); }).join('') + '</div>'
-      : CG.empty('Nothing saved yet', 'Tap the bookmark on a post or reel and it will live here.')) + '</div>');
-  }
+  else if (act === 'saved') CG.openSaved();
   else if (act === 'profile-menu') {
     CG.sheet((CG.canInstall && CG.canInstall()
                ? '<button class="menu-row" data-act="install">' + CG.icon('plus', 23, 1.7) + ' Install app</button>' : '') +
              '<button class="menu-row" data-act="edit">' + CG.icon('compose', 23, 1.7) + ' Edit profile</button>' +
              '<button class="menu-row" data-act="saved">' + CG.icon('bookmark', 23, 1.7) + ' Saved</button>' +
              '<button class="menu-row" data-act="create">' + CG.icon('plus', 23, 1.7) + ' Create</button>' +
+             '<button class="menu-row" data-act="refresh">' + CG.icon('repost', 23, 1.7) + ' Refresh</button>' +
+             '<button class="menu-row danger" data-act="logout">' + CG.icon('back', 23, 1.7) + ' Log out</button>' +
              '<button class="menu-row" data-act="close">' + CG.icon('x', 23, 1.7) + ' Cancel</button>');
   }
 });
@@ -154,9 +174,5 @@ document.addEventListener('dblclick', function (e) {
 
 window.addEventListener('hashchange', CG.route);
 
-/* boot: paint instantly with seed content, then merge Ammar's own media */
-CG.renderAll();
-CG.route();
-CG.loadUploads().then(function () {
-  if (CG.uploads.length || CG.avatarURL !== 'assets/me.jpg') { CG.renderAll(true); CG.route(); }
-});
+/* boot: session? load the real data. No session? Chaosgram login. */
+CG.start();

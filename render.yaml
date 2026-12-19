@@ -1,0 +1,18 @@
+# Render Static Site — https://render.com/docs/static-sites
+# No build step: plain HTML/CSS/JS served from the repo root.
+services:
+  - type: web
+    name: chaosgram
+    runtime: static
+    buildCommand: ""
+    staticPublishPath: .
+    routes:
+      # Hash routing (#/home etc.) works without rewrites, but keep a SPA
+      # fallback so any unknown path still opens the app.
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    headers:
+      - path: /*
+        name: Cache-Control
+        value: public, max-age=0, must-revalidate

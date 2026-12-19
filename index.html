@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0c0f14">
+<meta name="description" content="Chaosgram — Ammar's personal photo and reels app">
+<title>Chaosgram</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='1' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%23feda75'/%3E%3Cstop offset='.5' stop-color='%23e1306c'/%3E%3Cstop offset='1' stop-color='%23405de6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' rx='26' fill='url(%23g)'/%3E%3Ccircle cx='50' cy='50' r='19' fill='none' stroke='white' stroke-width='8'/%3E%3Ccircle cx='76' cy='24' r='6' fill='white'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="phone">
+  <main id="main">
+    <section class="page" id="page-home" aria-label="Home"></section>
+    <section class="page" id="page-reels" aria-label="Reels"></section>
+    <section class="page" id="page-inbox" aria-label="Inbox"></section>
+    <section class="page" id="page-search" aria-label="Search"></section>
+    <section class="page" id="page-profile" aria-label="Profile"></section>
+  </main>
+  <nav id="nav" aria-label="Main navigation"></nav>
+  <div id="overlay" hidden></div>
+  <div id="toast" hidden></div>
+  <input type="file" id="media-input" accept="image/*,video/*" hidden>
+  <input type="file" id="avatar-input" accept="image/*" hidden>
+</div>
+<!-- Modular on purpose: new pages Ammar sends later go in js/pages/, supporting screens in js/views.js -->
+<script src="js/icons.js"></script>
+<script src="js/data.js"></script>
+<script src="js/store.js"></script>
+<script src="js/components.js"></script>
+<script src="js/views.js"></script>
+<script src="js/pages/home.js"></script>
+<script src="js/pages/reels.js"></script>
+<script src="js/pages/inbox.js"></script>
+<script src="js/pages/search.js"></script>
+<script src="js/pages/profile.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

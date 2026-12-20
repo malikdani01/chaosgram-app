@@ -1,4 +1,4 @@
-/* MAIN PAGE 1 — Home (measured: header 52, story rings Ø93, post header overlays media)
+/* MAIN PAGE 1 — Home (light, measured 2026-12-20: header 57, rings O68, white post header)
    Data: GET /feed + GET /stories. UI values are exactly as measured. */
 CG.pages.home = function (el) {
   var seen = {}, storyUsers = [];
@@ -23,9 +23,9 @@ CG.pages.home = function (el) {
 
   el.innerHTML =
     '<div class="h-head">' +
-      '<button class="l icon-btn" data-act="create" aria-label="Create">' + CG.icon('plus', 29, 1.55) + '</button>' +
-      '<div class="logo"><span class="word">Chaosgram</span>' + CG.icon('chev', 14, 2.6) + '</div>' +
-      '<button class="r icon-btn" data-act="notifications" aria-label="Notifications">' + CG.icon('heart', 28, 1.55) +
+      '<button class="l icon-btn" data-act="create" aria-label="Create">' + CG.icon('plus', 28, 1.6) + '</button>' +
+      '<div class="logo"><span class="word">Chaosgram</span></div>' +
+      '<button class="r icon-btn" data-act="notifications" aria-label="Notifications">' + CG.icon('heart', 27, 1.6) +
       (CG.D.unread ? '<span class="nav-badge">' + (CG.D.unread > 9 ? '9+' : CG.D.unread) + '</span>' : '') + '</button></div>' +
     '<div class="stories">' + stories + '</div>' +
     '<div id="feed">' + feed + '</div>';

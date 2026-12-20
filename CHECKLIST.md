@@ -89,3 +89,10 @@ plus screenshots. Result: **no horizontal overflow or clipping at any size.**
 - Placeholder photos/usernames, dog placeholder avatar, seed reels are images
   until Ammar uploads videos
 - No backend: data lives on the device; messages are local only
+
+## 2026-12-20 light theme
+- [x] Whole app light (white/#000/#737373/#efefef/#dbdbdb); Reels + its nav dark
+- [x] Home re-measured from comparison sheet (MEASUREMENTS.md): header 57,
+      rings O68 pitch 85, white post header 46, counts beside icons incl.
+      working repost/share, no "X likes" line, uppercase timestamp, nav 47
+- [x] Screenshots screenshots/light-*.png; 320-430 no overflow; no console errors

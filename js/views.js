@@ -119,14 +119,7 @@ CG.openDetail = function (id) {
     CG.fullView(CG.esc(p.user),
       '<div class="scroll"><div class="detail-media" data-dbl="' + p.id + '" style="position:relative">' +
         CG.media(p, '', p.mediaType === 'video' ? 'controls' : '') + '</div>' +
-      '<div class="actions">' + CG.likeBtn(p, 28) +
-        '<button data-act="comments" data-id="' + p.id + '">' + CG.icon('comment', 27, 1.6) + '</button>' +
-        '<button data-act="share" data-id="' + p.id + '">' + CG.icon('send', 26, 1.6) + '</button>' +
-        '<span class="sp"></span>' + CG.saveBtn(p, 26) + '</div>' +
-      '<div class="post-meta"><div class="likes" data-like-count="' + p.id + '" data-format="likes">' + CG.fmt(CG.likeCount(p)) + ' likes</div>' +
-        (p.caption ? '<div class="cap"><b>' + CG.esc(p.user) + '</b> ' + CG.esc(p.caption) + '</div>' : '') +
-        '<button class="dim" data-act="comments" data-id="' + p.id + '">View all ' + CG.commentCount(p) + ' comments</button>' +
-        '<div class="time">' + CG.esc(p.time || '') + '</div></div></div>',
+      CG.postActions(p) + CG.postMeta(p) + '</div>',
       '<button class="icon-btn" data-act="menu" data-id="' + p.id + '">' + CG.icon('lines', 22, 1.8) + '</button>');
     var v = document.querySelector('#overlay video');
     if (v) { var pr = v.play(); if (pr) pr.catch(function () {}); }
@@ -195,7 +188,7 @@ CG.openComments = function (id) {
     }).join('') : CG.empty('No comments yet', 'Be the first to say something.');
   }
   CG.api('/posts/' + encodeURIComponent(id) + '/comments').then(function (j) {
-    comments = j.comments || []; p.comments = comments.length; paint();
+    comments = j.comments || []; p.comments = comments.length; CG.paintCounts(id); paint();
   }).catch(function (e) { list.innerHTML = CG.empty('Comments did not load', e.message || ''); });
   function send() {
     var i = document.getElementById('comment-input'), t = i.value.trim();
@@ -203,7 +196,7 @@ CG.openComments = function (id) {
     var btn = document.getElementById('comment-send'); btn.disabled = true;
     CG.api('/posts/' + encodeURIComponent(id) + '/comments', {method:'POST', body:{body:t}})
       .then(function (j) {
-        comments.push(j.comment); p.comments = comments.length;
+        comments.push(j.comment); p.comments = comments.length; CG.paintCounts(id);
         i.value = ''; paint();
       }).catch(CG.apiError)
       .finally(function () { btn.disabled = false; });
@@ -332,7 +325,7 @@ CG.openNotifications = function () {
     '<div class="empty" style="padding:26px"><div class="spinner small"></div></div></div>');
   CG.api('/notifications').then(function (j) {
     CG.D.notifications = j.notifications || []; CG.D.unread = 0;
-    var words = {like:'liked your post.', comment:'commented on your post.', follow:'started following you.'};
+    var words = {like:'liked your post.', comment:'commented on your post.', follow:'started following you.', repost:'reposted your post.'};
     var el = document.getElementById('notif-list');
     if (!el) return;
     el.innerHTML = CG.D.notifications.length ? CG.D.notifications.map(function (n) {

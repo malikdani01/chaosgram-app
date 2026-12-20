@@ -1,7 +1,7 @@
 /* Chaosgram — its OWN account screens (login / register / profile setup),
    plus the loading and "server waking up" states.
    Clean and simple on purpose: Ammar sends screenshots page by page later,
-   and these can be redesigned then. Dark theme matches the measured app. */
+   and these can be redesigned then. Light theme matches the measured app. */
 (function () {
   function box() { return document.getElementById('auth'); }
   CG.hideAuth = function () { box().hidden = true; box().innerHTML = ''; CG.onSlowRequest = null; };

@@ -82,3 +82,49 @@ glyph (cap/digit) heights and text widths.
   Home action bar/likes absent because not visible in reference. Search pill
   sits 4px from top because status bar is excluded — add safe-area inset in
   real development.
+
+## Light Home (2026-12-20 comparison)
+
+Source: `IMG-20261220-WA0002.jpg` (1484x1535 sheet). Right reference cropped/
+measured with PIL (annotation-line rows + colour bboxes): screenshot
+**x 928-1448 (520 wide), y 146-1330** in the sheet; original phone screenshot
+675x1536. Status bar y146-189 excluded. Scale to 390 CSS: **390/520 = 0.75**.
+Annotation badges obscure a few left-edge glyphs (+, action heart, own story);
+those are ±2px. JPEG => ±1-2px.
+
+| Section | Sheet px | 390 CSS | Rendered (DOM probe) |
+|---|---|---|---|
+| 02 App header | y191-267 = 76 | **57** | 57 |
+| + glyph / heart glyph / wordmark | 24 / 32x27 / 163x36 | 18 / 24x20 / 122x27 | icon boxes 28/27, script 32px |
+| 03 Stories | y269-414 = 145 | **109** | 109 |
+| Story ring outer | 91x91 (x1061-1151, y274-364) | **O68** | 68x68, y61 |
+| Ring / white gap | ~4 / ~2 | 2.5-3 / 2 | 2.5 ring + 2 gap |
+| Ring pitch / gap | 114 / 23 | **85.5 / 17** | pitch 85 |
+| Own story / blue plus | ~86 / 21 | O64 / 16-19 | O64, plus 19 blue |
+| Labels | glyph 13, top y375 (8 below ring) | 12px, +6 | 12/15, margin 6 |
+| 04 Post header (white row) | y416-476 = 60 | **45** | 46 |
+| Post avatar ring | 47x48 at x945 | **O36, left 13** | O36, left 12 |
+| Username / menu | glyph 16 at x1006 / 21 wide | 14/600, x59 / box 24 | 14/600, x58, box 24 |
+| 05 Media | y478-997 = 519 x 520 wide | **389 (that post is 1:1)** | 390x487.5 = 4:5 per brief* |
+| 06 Action row | y999-1047 = 48 | **36** | 37 |
+| Icons (glyph) | comment/repost h30, send 25, bookmark 26 | ~20-23 glyph | boxes 27/26/26/25/25, stroke 1.7 |
+| Icon x | comment 1044, repost 1127, send 1205, bookmark 1402 | 87 / 149 / 208 / 356 | 93 / 160 / 226 / 353 (counts beside; Inter wider) |
+| Counts | digit h13: 4.4K 52 88 221 | 14/600 beside icons | 14/600, gap 5, groups 18 |
+| 07 Caption | left x945, line pitch ~25, 3 lines | left 13, 14/19 | left 12, 14/19 |
+| View all comments / time | y1143 glyph 15 / y1178 glyph 10 | 14 grey / 10.5 uppercase grey | same |
+| Gap to next post | time bottom to next header ~34 | ~22-25 | 18 margin + header pad |
+| 08 Bottom nav | y1269-1330 = 61 | **46** | 47 + safe area |
+| Nav icons | glyphs 28-31, centres 5 equal cols | ~22 glyph | boxes 26-27, avatar 25/28 ring, red badge |
+
+\* The reference post itself is square (1:1 content); feed media is 4:5 as
+briefed, so that one section is taller than this screenshot and everything
+below it shifts down. All other sections rendered within 1px (icon x positions
+within ~11px because Inter counts are wider than the phone font). No hairline
+under stories in the reference (the orange line is the sheet annotation).
+
+Light theme: white bg, #000 text, #737373 secondary, #dbdbdb hairlines,
+#efefef pills/buttons, #0095f6 primary, red #ff3040 badges, gradient rings.
+**Reels stays dark** (Ammar): black page + black bottom nav only on Reels,
+white nav elsewhere. Repost active = deep green #0a7d42 + 2.2 stroke
+(bright #35d07f on Reels). Zero counts show no number on Home; Reels rail
+keeps its number. 0 comments = "Add a comment...".

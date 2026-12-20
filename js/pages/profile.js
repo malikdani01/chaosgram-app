@@ -33,7 +33,22 @@ CG.pages.profile = function (el) {
     else items = [];
     if (items.length) body.innerHTML = '<div class="grid">' + items.map(function (i) { return CG.tile(i, {play:i.kind === 'reel', caption:true}); }).join('') + '</div>';
     else if (CG.profileTab === 'tagged')  body.innerHTML = CG.empty('No tagged posts', 'Photos and reels you are tagged in will show up here.');
-    else if (CG.profileTab === 'reposts') body.innerHTML = CG.empty('No reposts yet', 'Reels you repost will show up here.');
+    else if (CG.profileTab === 'reposts') {
+      if (CG._reposts) {
+        body.innerHTML = CG._reposts.length
+          ? '<div class="grid">' + CG._reposts.map(function (i) { return CG.tile(i, {play:i.kind === 'reel'}); }).join('') + '</div>'
+          : CG.empty('No reposts yet', 'Posts and reels you repost will show up here.');
+      } else {
+        body.innerHTML = '<div class="empty" style="padding:34px"><div class="spinner small"></div></div>';
+        CG.api('/users/' + encodeURIComponent(CG.ME) + '/reposts').then(function (j) {
+          CG._reposts = CG.mapItems(j.posts || j.reposts || j.items || []);
+          if (CG.profileTab === 'reposts') paint();
+        }).catch(function () {
+          CG._reposts = [];
+          if (CG.profileTab === 'reposts') paint();
+        });
+      }
+    }
     else body.innerHTML = CG.empty('Nothing here yet', 'Tap + to add your first photo or reel.');
   }
   el.querySelector('#profile-tabs').addEventListener('click', function (e) {

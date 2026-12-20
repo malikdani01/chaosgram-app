@@ -13,16 +13,35 @@ CG.D = {feed:[], feedFallback:false, stories:[], reels:[], explore:[],
         conversations:[], profileItems:[], notifications:[], unread:0};
 CG.items = {};                   // id -> item, ONE object per post everywhere
 CG.avatars = {};                 // username -> avatar_url (may be null)
-CG.follows = {};                 // username -> true, from is_following
+CG.follows = {};
+CG.VERIFIED = CG.VERIFIED || {};                 // username -> true, from is_following
 
 CG.esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
   return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
 CG.fmt = function (n) { return Number(n || 0).toLocaleString('en-US'); };
+/* Action-row counts, reference style: 52, 221, 1234 -> 1.2K, 4400 -> 4.4K,
+   128000 -> 128K, 1200000 -> 1.2M (truncated, never rounded up) */
 CG.compact = function (n) {
   n = Number(n || 0);
-  if (n >= 1e6) return (n / 1e6).toFixed(n >= 1e7 ? 0 : 1).replace(/\.0$/, '') + 'M';
-  if (n >= 1e4) return Math.round(n / 1e3) + 'K';
-  return CG.fmt(n);
+  function trim(v) { return (Math.floor(v * 10) / 10).toFixed(1).replace(/\.0$/, ''); }
+  if (n >= 1e6) return trim(n / 1e6) + 'M';
+  if (n >= 1e5) return Math.floor(n / 1e3) + 'K';
+  if (n >= 1e3) return trim(n / 1e3) + 'K';
+  return String(n);
+};
+/* count beside an icon; 0 shows no number (cleaner than a row of zeros) */
+CG.countText = function (n) { return n ? CG.compact(n) : ''; };
+/* Feed timestamp, reference style: 23 MINUTES AGO / 6 HOURS AGO / 2 DAYS AGO */
+CG.longTime = function (iso) {
+  if (!iso) return '';
+  var s = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000);
+  function ago(n, u) { return n + ' ' + u + (n === 1 ? '' : 'S') + ' AGO'; }
+  if (s < 60) return 'JUST NOW';
+  if (s < 3600) return ago(Math.floor(s / 60), 'MINUTE');
+  if (s < 86400) return ago(Math.floor(s / 3600), 'HOUR');
+  if (s < 604800) return ago(Math.floor(s / 86400), 'DAY');
+  if (s < 2629746) return ago(Math.floor(s / 604800), 'WEEK');
+  return new Date(iso).toLocaleDateString('en-GB', {day:'numeric', month:'long', year:'numeric'}).toUpperCase();
 };
 CG.timeAgo = function (iso) {
   var s = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000);
@@ -61,6 +80,7 @@ CG.rememberUser = function (u) {
   if (!u || !u.username) return;
   if (u.avatar_url !== undefined) CG.avatars[u.username] = u.avatar_url ? CG.mediaURL(u.avatar_url) : null;
   if (u.is_following !== undefined) CG.follows[u.username] = !!u.is_following;
+  if (u.is_verified || u.verified) CG.VERIFIED[u.username] = true;  /* only if the API says so */
 };
 CG.avatarOf = function (user, url) {
   if (url) return CG.mediaURL(url);
@@ -86,9 +106,13 @@ CG.mapItem = function (p) {
   it.src = CG.mediaURL(p.media_url); it.mediaType = p.media_type || 'image';
   it.caption = p.caption || '';
   it.audio = p.audio_label || 'Original audio';
-  it.sub = p.audio_label || 'Original audio';
+  it.audioLabel = p.audio_label || '';
+  it.sub = p.audio_label || '';
   it.likes = p.likes_count || 0; it.comments = p.comments_count || 0;
-  it.saves = p.saves_count || 0; it.reposts = 0; it.shares = 0;
+  it.saves = p.saves_count || 0;
+  it.reposts = p.reposts_count || 0; it.reposted = !!p.reposted_by_me;
+  it.shares = p.shares_count || 0;
+  if (p.is_verified || p.verified || p.author_verified) CG.VERIFIED[p.username] = true;
   it.liked = !!p.liked_by_me; it.saved = !!p.saved_by_me;
   it.views = p.kind === 'reel' ? CG.compact(p.view_count || 0) : null;
   it.viewCount = p.view_count || 0;

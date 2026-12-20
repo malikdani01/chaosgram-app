@@ -11,12 +11,16 @@ CG.pages.reels = function (el) {
       '<div class="rail">' +
         '<button class="a' + (liked ? ' liked' : '') + '" data-act="like" data-id="' + p.id + '" data-size="29" data-rail="1">' +
           CG.icon(liked ? 'heartF' : 'heart', 29, 1.6) +
-          '<p data-like-count="' + p.id + '">' + CG.fmt(CG.likeCount(p)) + '</p></button>' +
-        railItem('comments', p.id, 'comment', CG.fmt(CG.commentCount(p))) +
-        railItem('repost', p.id, 'repost', CG.fmt(p.reposts || 0)) +
-        railItem('share', p.id, 'send', CG.fmt(p.shares || 0)) +
+          '<p data-like-count="' + p.id + '">' + CG.compact(CG.likeCount(p)) + '</p></button>' +
+        '<button class="a" data-act="comments" data-id="' + p.id + '">' + CG.icon('comment', 29, 1.6) +
+          '<p data-comment-count="' + p.id + '">' + CG.compact(p.comments || 0) + '</p></button>' +
+        '<button class="a' + (p.reposted ? ' reposted' : '') + '" data-act="repost" data-id="' + p.id + '" data-size="29">' +
+          CG.icon('repost', 29, p.reposted ? 2.2 : 1.6) +
+          '<p data-repost-count="' + p.id + '">' + CG.compact(p.reposts || 0) + '</p></button>' +
+        '<button class="a" data-act="share" data-id="' + p.id + '">' + CG.icon('send', 29, 1.6) +
+          '<p data-share-count="' + p.id + '">' + CG.compact(p.shares || 0) + '</p></button>' +
         '<button class="a" data-act="save" data-id="' + p.id + '" data-size="29" data-rail="1">' +
-          CG.icon(CG.isSaved(p.id) ? 'bookmarkF' : 'bookmark', 29, 1.6) + '<p>' + CG.fmt(p.saves || 0) + '</p></button>' +
+          CG.icon(CG.isSaved(p.id) ? 'bookmarkF' : 'bookmark', 29, 1.6) + '<p>' + CG.compact(p.saves || 0) + '</p></button>' +
         '<button class="a" style="height:30px;padding-top:8px" data-act="menu" data-id="' + p.id + '">' + CG.icon('lines', 23, 1.8) + '</button>' +
       '</div>' +
       '<div class="r-bottom"><div class="r-user"><div class="ring"><img src="' + CG.avatarOf(p.user) + '" alt=""></div>' +

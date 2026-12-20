@@ -3,19 +3,26 @@
    add a <section id="page-<name>"> in index.html, a script tag, and (if it needs
    a tab) an entry in NAV below. Supporting screens go in js/views.js. */
 CG.NAV = [
-  {name:'home',    on:function () { return CG.icon('homeF', 28); },        off:function () { return CG.icon('home', 28, 1.6); }},
-  {name:'reels',   on:function () { return CG.icon('reelsF', 27); },       off:function () { return CG.icon('reels', 27, 1.6); }},
-  {name:'inbox',   on:function () { return CG.icon('sendF', 27, 1.6); },   off:function () { return CG.icon('send', 27, 1.6); }},
-  {name:'search',  on:function () { return CG.icon('search', 27, 2.4); },  off:function () { return CG.icon('search', 27, 1.7); }},
+  {name:'home',    on:function () { return CG.icon('homeF', 27); },        off:function () { return CG.icon('home', 27, 1.7); }},
+  {name:'reels',   on:function () { return CG.icon('reelsF', 26); },       off:function () { return CG.icon('reels', 26, 1.7); }},
+  {name:'inbox',   on:function () { return CG.icon('sendF', 26, 1.7); },   off:function () { return CG.icon('send', 26, 1.7); }},
+  {name:'search',  on:function () { return CG.icon('search', 26, 2.4); },  off:function () { return CG.icon('search', 26, 1.7); }},
   {name:'profile', on:function () { return '<img class="ava act" src="' + CG.avatarURL + '" alt="">'; },
                    off:function () { return '<img class="ava" src="' + CG.avatarURL + '" alt=""><span class="dot"></span>'; }}
 ];
 
 CG.renderNav = function () {
-  document.getElementById('nav').innerHTML = CG.NAV.map(function (n) {
+  var unread = (CG.D.conversations || []).reduce(function (a, c) { return a + (c.unread_count || 0); }, 0);
+  var nav = document.getElementById('nav');
+  nav.classList.toggle('dark', CG.current === 'reels');   /* Reels dark, rest light */
+  nav.innerHTML = CG.NAV.map(function (n) {
     return '<button class="n" data-nav="' + n.name + '" aria-label="' + n.name + '">' +
-           (CG.current === n.name ? n.on() : n.off()) + '</button>';
+           (CG.current === n.name ? n.on() : n.off()) +
+           (n.name === 'inbox' && unread ? '<span class="nav-badge">' + (unread > 9 ? '9+' : unread) + '</span>' : '') +
+           '</button>';
   }).join('');
+  var m = document.querySelector('meta[name="theme-color"]');
+  if (m) m.setAttribute('content', CG.current === 'reels' ? '#000000' : '#ffffff');
 };
 
 CG.renderAll = function (keepScroll) {
@@ -48,17 +55,52 @@ CG.route = function () {
 };
 
 /* ---- like / save / follow: update the DOM in place so scroll never jumps ---- */
+/* swap only the glyph, so the count beside/under it survives */
+CG._swapIcon = function (b, name, size, width) {
+  var ic = b.querySelector('.ic');
+  if (ic) ic.outerHTML = CG.icon(name, size, width); else b.innerHTML = CG.icon(name, size, width);
+};
+CG.paintCounts = function (id) {
+  var it = CG.findItem(id); if (!it) return;
+  [['like', it.likes], ['comment', it.comments], ['repost', it.reposts], ['share', it.shares]].forEach(function (k) {
+    document.querySelectorAll('[data-' + k[0] + '-count="' + id + '"]').forEach(function (c) {
+      c.textContent = c.tagName === 'P' ? CG.compact(k[1] || 0) : CG.countText(k[1]);
+    });
+  });
+};
 CG.paintLike = function (id) {
-  var item = CG.findItem(id), on = CG.isLiked(id);
+  var on = CG.isLiked(id);
   document.querySelectorAll('[data-act="like"][data-id="' + id + '"]').forEach(function (b) {
     b.classList.toggle('liked', on);
-    var size = +b.dataset.size || 28;
-    var count = b.querySelector('[data-like-count]');
-    b.innerHTML = CG.icon(on ? 'heartF' : 'heart', size, 1.6) + (count ? '<p data-like-count="' + id + '"></p>' : '');
+    CG._swapIcon(b, on ? 'heartF' : 'heart', +b.dataset.size || 27, 1.7);
   });
-  document.querySelectorAll('[data-like-count="' + id + '"]').forEach(function (c) {
-    c.textContent = CG.fmt(CG.likeCount(item)) + (c.dataset.format === 'likes' ? ' likes' : '');
+  CG.paintCounts(id);
+};
+CG.paintRepost = function (id) {
+  var it = CG.findItem(id), on = !!(it && it.reposted);
+  document.querySelectorAll('[data-act="repost"][data-id="' + id + '"]').forEach(function (b) {
+    b.classList.toggle('reposted', on);
+    CG._swapIcon(b, 'repost', +b.dataset.size || 26, on ? 2.2 : 1.7);
   });
+  CG.paintCounts(id);
+};
+/* Repost: optimistic, server has the last word, failure puts it back.
+   Active = deep green + heavier stroke (bright green on the dark Reels rail). */
+CG.toggleRepost = function (id) {
+  var it = CG.findItem(id); if (!it) return;
+  var on = !it.reposted;
+  it.reposted = on; it.reposts = Math.max(0, (it.reposts || 0) + (on ? 1 : -1)); CG.paintRepost(id);
+  CG._reposts = null;                     /* profile reposts tab refetches */
+  CG.api('/posts/' + encodeURIComponent(id) + '/repost', {method:on ? 'POST' : 'DELETE'})
+    .then(function (j) {
+      if (j.reposted_by_me !== undefined) it.reposted = !!j.reposted_by_me;
+      if (j.reposts_count !== undefined) it.reposts = j.reposts_count;
+      CG.paintRepost(id);
+    })
+    .catch(function (e) {
+      it.reposted = !on; it.reposts = Math.max(0, (it.reposts || 0) + (on ? -1 : 1));
+      CG.paintRepost(id); CG.apiError(e);
+    });
 };
 /* Optimistic, then the server has the last word; a failure puts it back. */
 CG.setLike = function (id, on) {
@@ -95,8 +137,8 @@ CG.paintSave = function (id) {
   var on = CG.isSaved(id), item = CG.findItem(id);
   document.querySelectorAll('[data-act="save"][data-id="' + id + '"]').forEach(function (b) {
     var size = +b.dataset.size || 27;
-    b.innerHTML = CG.icon(on ? 'bookmarkF' : 'bookmark', size, 1.6) +
-                  (b.dataset.rail ? '<p>' + CG.fmt(item ? (item.saves || 0) : 0) + '</p>' : '');
+    CG._swapIcon(b, on ? 'bookmarkF' : 'bookmark', size, 1.7);
+    var p = b.querySelector('p'); if (p) p.textContent = CG.compact(item ? (item.saves || 0) : 0);
   });
 };
 
@@ -140,9 +182,15 @@ document.addEventListener('click', function (e) {
   else if (act === 'story') CG.openStory(b.dataset.user, b.dataset.img);
   else if (act === 'notifications') CG.openNotifications();
   else if (act === 'edit') CG.openEdit();
-  else if (act === 'share') { var p = CG.findItem(id); CG.share(p ? '@' + p.user + ' on Chaosgram' : 'Chaosgram'); }
+  else if (act === 'share') {
+    var p = CG.findItem(id);
+    CG.share(p ? '@' + p.user + ' on Chaosgram' : 'Chaosgram');
+    if (p) CG.api('/posts/' + encodeURIComponent(id) + '/share', {method:'POST'})
+      .then(function (j) { if (j.shares_count !== undefined) p.shares = j.shares_count; else p.shares = (p.shares || 0) + 1; CG.paintCounts(id); })
+      .catch(function () {});            /* older API without /share: sharing still works */
+  }
   else if (act === 'share-profile') CG.share('@' + CG.ME + ' on Chaosgram');
-  else if (act === 'repost') CG.toast('Reposts are coming in a later update');
+  else if (act === 'repost') CG.toggleRepost(id);
   else if (act === 'filter') CG.toast('Showing ' + CG.inboxTab.toLowerCase() + ' chats');
   else if (act === 'compose') CG.openCompose();
   else if (act === 'install') { CG.closeOverlay(); if (CG.installApp) CG.installApp(); }

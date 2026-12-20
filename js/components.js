@@ -198,11 +198,12 @@ CG.postCard = function (p) {
 CG.tile = function (item, opts) {
   opts = opts || {};
   var views = opts.viewsAlways ? CG.compact(item.viewCount || 0)
+            : opts.reelViews && item.kind === 'reel' ? CG.compact(item.viewCount || 0)
             : item.kind === 'reel' && item.viewCount > 0 ? CG.compact(item.viewCount) : null;
   var act = opts.reelNav && item.kind === 'reel' ? 'open-reel' : 'detail';
   return '<button class="tile" data-act="' + act + '" data-id="' + item.id + '">' + CG.media(item) +
     (views || (opts.caption && item.caption) ? '<div class="shade"></div>' : '') +
-    (opts.play ? '<span class="playic">' + CG.icon('playBadge', 20, 1.8) + '</span>' : '') +
+    (opts.play ? '<span class="playic">' + CG.icon('playBadge', 24, 1.8) + '</span>' : '') +
     (opts.caption && item.caption ? '<div class="cap">' + CG.esc(item.caption) + '</div>' : '') +
     (views ? '<div class="views">' + CG.icon('eyeV', 11.5, 1.8) + '<span>' + CG.esc(views) + '</span></div>' : '') +
     '</button>';

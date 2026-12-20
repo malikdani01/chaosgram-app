@@ -207,6 +207,21 @@ document.addEventListener('click', function (e) {
   else if (act === 'filter') CG.toast('Showing ' + CG.inboxTab.toLowerCase() + ' chats');
   else if (act === 'compose') CG.openCompose();
   else if (act === 'install') { CG.closeOverlay(); if (CG.installApp) CG.installApp(); }
+  else if (act === 'followers' || act === 'following') CG.openFollowList(b.dataset.user, act);
+  else if (act === 'profile-at') {
+    CG.sheet('<h2>@' + CG.esc(CG.ME) + '</h2>' +
+             '<p style="color:#737373;font-size:13.5px;line-height:1.5;margin:-6px 0 14px">Your Chaosgram username. Anyone can find you by searching it.</p>' +
+             '<button class="menu-row" data-act="share-profile">' + CG.icon('share', 23, 1.7) + ' Share profile</button>' +
+             '<button class="menu-row" data-act="edit">' + CG.icon('compose', 23, 1.7) + ' Edit profile</button>' +
+             '<button class="menu-row" data-act="close">' + CG.icon('x', 23, 1.7) + ' Cancel</button>');
+  }
+  else if (act === 'profile-account') {
+    CG.sheet('<h2>@' + CG.esc(CG.ME) + '</h2>' +
+             '<button class="menu-row" data-act="edit">' + CG.icon('compose', 23, 1.7) + ' Edit profile</button>' +
+             '<button class="menu-row" data-act="saved">' + CG.icon('bookmark', 23, 1.7) + ' Saved</button>' +
+             '<button class="menu-row danger" data-act="logout">' + CG.icon('back', 23, 1.7) + ' Log out</button>' +
+             '<button class="menu-row" data-act="close">' + CG.icon('x', 23, 1.7) + ' Cancel</button>');
+  }
   else if (act === 'banner') CG.toast('Banners are coming in a later update');
   else if (act === 'saved') CG.openSaved();
   else if (act === 'profile-menu') {

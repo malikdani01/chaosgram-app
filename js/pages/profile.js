@@ -2,26 +2,26 @@
    Data: /auth/me counts + GET /users/:me/posts. */
 CG.pages.profile = function (el) {
   var u = CG.user || {}; var postsCount = u.posts_count != null ? u.posts_count : CG.D.profileItems.length;
-  var tabs = [['posts','grid'], ['reels','reels'], ['reposts','repost'], ['tagged','tagged']];
+  var tabs = [['posts','grid'], ['reels','reelsP'], ['reposts','repost'], ['tagged','tagged']];
 
   el.innerHTML =
-    '<div class="p-head"><button class="icon-btn" data-act="create" aria-label="Create" style="margin-left:-4px">' + CG.icon('plus', 29, 1.55) + '</button>' +
-      '<div class="hname"><span class="hname-t">' + CG.esc(CG.ME) + '</span> ' + CG.icon('chev', 14, 2.6) + '<span class="reddot"></span></div>' +
-      '<span style="position:absolute;right:58px">' + CG.icon('at', 27, 1.55) + '</span>' +
-      '<button class="icon-btn" style="position:absolute;right:11px" data-act="profile-menu" aria-label="Menu">' + CG.icon('menu', 27, 1.55) + '</button></div>' +
-    '<div class="p-top"><div class="p-ava"><div class="bubble">Ask friends anything…</div>' +
-      '<img src="' + CG.avatarURL + '" alt=""><span class="plusbadge">+</span></div>' +
-      '<div class="p-info"><div class="p-name">' + CG.esc(u.display_name || CG.ME) + ' <span class="dash"></span></div>' +
+    '<div class="p-head"><button class="icon-btn" data-act="create" aria-label="Create" style="margin-left:-7px">' + CG.icon('plus', 29, 1.7) + '</button>' +
+      '<button class="hname" data-act="profile-account"><span class="hname-t">' + CG.esc(CG.ME) + '</span>' + CG.icon('chevP', 20, 2.2) + '<span class="reddot"></span></button>' +
+      '<button class="icon-btn" style="position:absolute;right:53px" data-act="profile-at" aria-label="Username">' + CG.icon('at', 25, 1.7) + '</button>' +
+      '<button class="icon-btn" style="position:absolute;right:8px" data-act="profile-menu" aria-label="Menu">' + CG.icon('menu', 24, 1.9) + '</button></div>' +
+    '<div class="p-top"><div class="p-ava"><button class="bubble" data-act="create-story">Ask<br>friends<br>anything…</button>' +
+      '<img src="' + CG.avatarURL + '" alt=""><span class="plusbadge" data-act="create-story">+</span></div>' +
+      '<div class="p-info"><div class="p-name">' + CG.esc(u.display_name || CG.ME) + '<span class="dash">' + CG.icon('dashCheck', 15, 1.8) + '</span></div>' +
       '<div class="stats">' +
         '<div class="stat"><b>' + postsCount + '</b><span>posts</span></div>' +
-        '<div class="stat"><b>' + CG.compact(u.followers_count || 0) + '</b><span>followers</span></div>' +
-        '<div class="stat"><b>' + CG.compact(u.following_count || 0) + '</b><span>following</span></div></div></div></div>' +
+        '<button class="stat" data-act="followers" data-user="' + CG.esc(CG.ME) + '"><b>' + CG.compact(u.followers_count || 0) + '</b><span>followers</span></button>' +
+        '<button class="stat" data-act="following" data-user="' + CG.esc(CG.ME) + '"><b>' + CG.compact(u.following_count || 0) + '</b><span>following</span></button></div></div></div>' +
     (u.bio ? '<div class="bio">' + CG.esc(u.bio) + '</div>' : '') +
-    '<button class="banner" data-act="banner">+ Add banners</button>' +
+    '<button class="banner" data-act="banner">' + CG.icon('plus', 13, 2) + 'Add banners</button>' +
     '<div class="p-btns"><button data-act="edit">Edit profile</button><button data-act="share-profile">Share profile</button></div>' +
     '<div class="p-tabs" id="profile-tabs">' + tabs.map(function (t) {
         return '<button class="t' + (CG.profileTab === t[0] ? ' on' : '') + '" data-ptab="' + t[0] + '" aria-label="' + t[0] + '">' +
-               CG.icon(t[1], 25, 1.6) + '</button>';
+               CG.icon(t[1], 24, 1.9) + '</button>';
       }).join('') + '</div>' +
     '<div id="profile-body"></div>';
 
@@ -31,12 +31,12 @@ CG.pages.profile = function (el) {
     if (CG.profileTab === 'posts')      items = CG.D.profileItems;
     else if (CG.profileTab === 'reels') items = CG.D.profileItems.filter(function (i) { return i.kind === 'reel'; });
     else items = [];
-    if (items.length) body.innerHTML = '<div class="grid">' + items.map(function (i) { return CG.tile(i, {play:i.kind === 'reel', caption:true}); }).join('') + '</div>';
+    if (items.length) body.innerHTML = '<div class="grid">' + items.map(function (i) { return CG.tile(i, {play:i.kind === 'reel', reelViews:true, reelNav:true}); }).join('') + '</div>';
     else if (CG.profileTab === 'tagged')  body.innerHTML = CG.empty('No tagged posts', 'Photos and reels you are tagged in will show up here.');
     else if (CG.profileTab === 'reposts') {
       if (CG._reposts) {
         body.innerHTML = CG._reposts.length
-          ? '<div class="grid">' + CG._reposts.map(function (i) { return CG.tile(i, {play:i.kind === 'reel'}); }).join('') + '</div>'
+          ? '<div class="grid">' + CG._reposts.map(function (i) { return CG.tile(i, {play:i.kind === 'reel', reelViews:true, reelNav:true}); }).join('') + '</div>'
           : CG.empty('No reposts yet', 'Posts and reels you repost will show up here.');
       } else {
         body.innerHTML = '<div class="empty" style="padding:34px"><div class="spinner small"></div></div>';

@@ -248,24 +248,45 @@ input,textarea{font-family:inherit;color:var(--text)}
 .s-head .icon-btn{padding:0;color:#000}
 
 /* ---------- profile ---------- */
-.p-top{position:relative;display:flex;padding:30px 16px 0 18px}
-.p-ava{position:relative;width:68px;height:68px;flex:none}
-.p-ava>img{width:68px;height:68px;border-radius:50%}
-.p-ava .bubble{top:-34px;left:0;width:68px;font-size:11.5px;padding:7px 5px}
-.p-info{flex:1;min-width:0;margin-left:26px;padding-top:0}
-.p-name{font-size:15.5px;font-weight:700;letter-spacing:-.2px;display:flex;gap:6px;align-items:center;margin-top:-6px}
-.dash{width:14px;height:14px;border:1.5px dashed #737373;border-radius:50%;flex:none}
-.stats{display:grid;grid-template-columns:29.5% 37.5% 1fr;margin-top:6px}
-.stat b{font-size:14.5px;font-weight:700;display:block}
-.stat span{font-size:14px;color:#000;display:block;margin-top:3px;letter-spacing:-.2px}
-.bio{padding:8px 16px 0;font-size:14.5px;line-height:18px;letter-spacing:-.2px;white-space:pre-line}
-.banner{display:inline-flex;margin:22px 0 0 15px;height:24px;align-items:center;gap:5px;border:1px solid #dbdbdb;border-radius:12px;padding:0 12px;font-size:12.5px;font-weight:600}
-.p-btns{display:flex;gap:7px;padding:10px 11px 0}
-.p-btns button{flex:1;height:30px;background:var(--btn);border-radius:9px;font-size:14px;font-weight:600}
+/* Re-measured 2026-12-20, WA0017 pixel map (716px, scale .5447, status bar
+   out), LIGHT theme. Header: plus glyph x13.1 18.5, username 19/700
+   (147.1 wide), chevron 14.2x5.4 stroke 2.2 (ours was half that), red O7.1,
+   @ x314.3 18x20.7, hamburger x358.4 18.5 wide pitch 7.35. Avatar x21
+   O69 y82 (was x18 O68); bubble 68.6 wide y55, text cap 13 ref -> 10.5/12.3
+   (was 11.5); plus badge is a WHITE circle with a black plus O17, not blue.
+   Name cap 18 ref -> 13.5/700 ls-.6 (was 15.5, far too big), dotted circle
+   O14.7 with a check inside. Stats start x111.1/188.5/287.6, digits 20 ref
+   -> 14.5/700, labels x-height -> 13 (was 14). Bio cap 18 ref, baselines
+   31 ref apart -> 13.5/17 ls-.6 (was 14.5/18). Banner h22 w100 r11, text
+   11.5/600. Buttons x11, 181x30, gap 6, r8, text 13.5/600 (was 14).
+   Tabs: icons y308.3 (grid = 3x3 rounded SQUARES 16.9x20.2, not circles;
+   reels tall rect 17.4x21.2; repost; tagged 20.7 with top bump), underline
+   x19.1 w58.8 h2.2 (inset was 14), grid y341, tiles 128.5x172.7 gap 2.2.
+   Section Ys kept on the reference lines: his bio is 3 lines where the
+   reference had a 4th (referral) line, so the air sits under the bio and
+   banner/buttons/tabs/grid still land opposite the reference. */
+.p-head .hname{letter-spacing:0;gap:3px;padding:4px 2px}
+.p-top{position:relative;display:flex;padding:30px 16px 0 21px}
+.p-ava{position:relative;width:69px;height:69px;flex:none}
+.p-ava>img{width:69px;height:69px;border-radius:50%}
+.p-ava .bubble{top:-27px;left:0;width:68.6px;font-size:10.5px;line-height:12.3px;letter-spacing:-.4px;padding:8px 4px 7px;border-radius:16px}
+.p-ava .plusbadge{width:17px;height:17px;right:1px;bottom:2px;background:#fff;color:#000;border:1.5px solid #e3e3e3;box-shadow:0 1px 5px rgba(0,0,0,.14);font-size:13px;font-weight:600}
+.p-info{flex:1;min-width:0;margin-left:21px;padding-top:0}
+.p-name{font-size:13.5px;font-weight:700;letter-spacing:-.6px;line-height:17px;display:flex;gap:4.5px;align-items:center;margin-top:-7px}
+.p-name .dash{color:#737373;display:inline-flex;flex:none}
+.stats{display:grid;grid-template-columns:29.4% 37.7% 1fr;margin-top:7px}
+.stat{text-align:left;padding:0;min-width:0}
+.stat b{font-size:14.5px;font-weight:700;line-height:17px;letter-spacing:-.6px;display:block}
+.stat span{font-size:13px;line-height:15px;color:#000;display:block;margin-top:2px;letter-spacing:-.3px;white-space:nowrap}
+.bio{padding:6px 16px 0 15.5px;font-size:13.5px;line-height:17px;letter-spacing:-.6px;white-space:pre-line}
+.banner{display:inline-flex;margin:26px 0 0 14.7px;height:22px;align-items:center;gap:2px;border:1px solid #dbdbdb;border-radius:11px;padding:0 10px 0 7px;font-size:11.5px;font-weight:600;letter-spacing:-.5px}
+.p-btns{display:flex;gap:6px;padding:11px 11px 0}
+.p-btns button{flex:1;min-width:0;height:30px;background:var(--btn);border-radius:8px;font-size:13.5px;font-weight:600;letter-spacing:-.4px}
 .p-btns button:active{background:#dbdbdb}
-.p-tabs{height:43px;display:flex;margin-top:2px}
-.p-tabs .t{flex:1;display:flex;align-items:flex-start;justify-content:center;padding-top:5px;color:var(--muted);position:relative}
-.p-tabs .t.on{color:#000}.p-tabs .t.on:after{content:"";position:absolute;left:14px;right:14px;bottom:0;height:2px;background:#000;border-radius:2px}
+.p-tabs{height:44px;display:flex;margin-top:0}
+.p-tabs .t{flex:1;display:flex;align-items:flex-start;justify-content:center;padding-top:10px;color:#737373;position:relative}
+.p-tabs .t.on{color:#000}.p-tabs .t.on:after{content:"";position:absolute;left:19.5%;right:19.5%;bottom:0;height:2.2px;background:#000}
+.playic{top:2.8px;right:2.5px} /* badge glyph sits 7.1 in / 7.6 from right (WA0017) */
 
 /* ---------- overlays / sheets / chat / forms ---------- */
 #overlay{position:absolute;inset:0;z-index:100}
@@ -355,8 +376,7 @@ input,textarea{font-family:inherit;color:var(--text)}
   .word{font-size:27px}
   .r-head .t{margin-left:20px;font-size:18.5px}
   .r-head .f{margin-left:16px;font-size:18px}
-  .stat span{font-size:13px}
-  .bio{font-size:14px}
+  .stat span{font-size:12px}
   #install-banner .ib-text span{display:none}
 }
 

@@ -169,15 +169,15 @@ CG.openUser = function (username) {
         '<div class="p-info"><div class="p-name">' + CG.esc(u.display_name || u.username) + '</div>' +
         '<div class="stats">' +
           '<div class="stat"><b>' + (u.posts_count || 0) + '</b><span>posts</span></div>' +
-          '<div class="stat"><b>' + CG.compact(u.followers_count || 0) + '</b><span>followers</span></div>' +
-          '<div class="stat"><b>' + CG.compact(u.following_count || 0) + '</b><span>following</span></div></div></div></div>' +
+          '<button class="stat" data-act="followers" data-user="' + CG.esc(u.username) + '"><b>' + CG.compact(u.followers_count || 0) + '</b><span>followers</span></button>' +
+          '<button class="stat" data-act="following" data-user="' + CG.esc(u.username) + '"><b>' + CG.compact(u.following_count || 0) + '</b><span>following</span></button></div></div></div>' +
       (u.bio ? '<div class="bio">' + CG.esc(u.bio) + '</div>' : '') +
       '<div class="p-btns" style="margin:14px 0 12px">' +
         '<button id="u-follow" class="' + (CG.follows[u.username] ? '' : 'follow-cta') + '">' +
           (CG.follows[u.username] ? 'Following' : 'Follow') + '</button>' +
         '<button data-act="message-user" data-user="' + CG.esc(u.username) + '">Message</button></div>' +
       (items.length
-        ? '<div class="grid">' + items.map(function (i) { return CG.tile(i, {play:i.kind === 'reel'}); }).join('') + '</div>'
+        ? '<div class="grid">' + items.map(function (i) { return CG.tile(i, {play:i.kind === 'reel', reelViews:true, reelNav:true}); }).join('') + '</div>'
         : CG.empty('No posts yet', '@' + u.username + ' has not shared anything yet.')) +
       '</div>');
     var fb = document.getElementById('u-follow');
@@ -190,6 +190,23 @@ CG.openUser = function (username) {
   }).catch(function (e) {
     CG.fullView(CG.esc(username), '<div class="scroll">' +
       CG.empty('Could not open this profile', e.message || 'Try again in a moment.') + '</div>');
+  });
+};
+
+/* ---------- followers / following (real lists, backend has both) ---------- */
+CG.openFollowList = function (username, kind) {
+  CG.sheet('<h2>' + (kind === 'followers' ? 'Followers' : 'Following') + '</h2><div id="follow-list">' +
+           '<div class="empty" style="padding:26px"><div class="spinner small"></div></div></div>');
+  CG.api('/users/' + encodeURIComponent(username) + '/' + kind).then(function (j) {
+    var el = document.getElementById('follow-list'); if (!el) return;
+    var users = j.users || [];
+    el.innerHTML = users.length ? users.map(function (u) { return CG.userRow(u); }).join('')
+      : CG.empty(kind === 'followers' ? 'No followers yet' : 'Not following anyone yet',
+                 kind === 'followers' ? 'People who follow this account will show up here.'
+                                      : 'Accounts this profile follows will show up here.');
+  }).catch(function (e) {
+    var el = document.getElementById('follow-list');
+    if (el) el.innerHTML = CG.empty('Could not load', e.message || 'Try again in a moment.');
   });
 };
 

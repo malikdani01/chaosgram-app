@@ -325,3 +325,20 @@ under icons if long, landscape Reels rail top -13px overlapping header,
 long caption swallowing grid tiles, keyboard flex shrink, notch insets,
 toast clipping, upload preview on short screens. 390/393 probes identical
 before/after (tabs 267..375, hname 184, tile 130x173, rail 340).
+
+## Profile correction (WA0017 vs WA0014, 2026-12-20, v23)
+Light theme, generic @ (not Threads logo). Pixel map 716px scale .5447:
+plus x13.1 18.5, username 19/700, chevron 14.2x5.4 stroke 2.2 (was half),
+red O7.1, @ x314.3, hamburger x358.4 18.5 pitch 7.35 stroke 1.9. Avatar
+x21 O69 y82, bubble 68.6 y55 10.5/12.3 3 lines, WHITE plus badge O17 black
+plus (was blue). Name 13.5/700 ls-.6 (was 15.5), dotted O14.7 circle WITH
+check. Stats x111.1/188.5/287.6, 14.5/700 + 13 labels, followers/following
+tap = real backend lists. Bio 13.5/17, banner 100x22 r11 11.5/600, buttons
+181x30 gap 6 r8 13.5/600 y267. Tabs y308.3: grid 3x3 rounded SQUARES (was
+circles), tall reels rect 17.4x21.2, repost, tagged with top bump; underline
+x19.1 w58.8 h2.2; grid y341 tiles 128.5x172 gap 2.2. Reel badge white
+VERTICAL 13.1x15.3 (was horizontal), eye+views on profile reels, caption
+overlay REMOVED (reference text is inside the video). His 3-line bio vs
+reference 4th referral line: air under bio, sections stay on reference Ys.
+Probe @390: bubble 21/55, avatar 21/82 O69, stats 111/188.3/287.5, banner
+234, buttons 267, grid 341, 0 overflow 320/390/430.

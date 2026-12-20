@@ -36,6 +36,18 @@ bookmarkF:'<path fill="currentColor" stroke="none" d="M4.2 20.4V5.6A1.8 1.8 0 0 
 bookmarkR:'<path stroke-width="1.75" d="M4.5 20.2V3.6q0-.8.8-.8h13.4q.8 0 .8.8v16.6L12 13.6Z"/>',
 bookmarkRF:'<path fill="currentColor" stroke="none" d="M4.5 20.2V3.6q0-.8.8-.8h13.4q.8 0 .8.8v16.6L12 13.6Z"/>',
 comment:'<path d="M17.9 16.7 20.2 20.8l-5.3-1.7A8.2 8.2 0 1 1 17.9 16.7Z"/>',
+/* Posts-page-only action glyphs (WA0019 pixel map, 1080px, scale .3611;
+   Home like/comment/bookmark stay untouched, Ammar said they are correct).
+   COMMENT: same bubble, ONLY the tail a little shorter - reference tail tip
+   (x279,y2163) barely passes the circle (bbox 60x60), ours poked well below.
+   Tip 20.2,20.8 -> 19.7,20.1, bubble/arc identical.
+   BOOKMARK: 50x54 img = 18.1x19.5 CSS, stroke 6 img = 2.2 (ours 2.0),
+   near-square top corners (r~1.2, ours 1.9), DEEPER V (apex centreline
+   y2142 = 59% down, ours 65%), straight sides, pointed tips.
+   Repost untouched - Ammar said it is correct. */
+commentP:'<path d="M17.9 16.7 19.7 20.1l-4.8-1A8.2 8.2 0 1 1 17.9 16.7Z"/>',
+bookmarkP:'<path stroke-width="2.08" d="M4.34 20.31V4.19q0-.5.5-.5h14.32q.5 0 .5.5v16.12L12 13.5Z"/>',
+bookmarkPF:'<path fill="currentColor" stroke="none" d="M4.34 20.31V4.19q0-.5.5-.5h14.32q.5 0 .5.5v16.12L12 13.5Z"/>',
 repost:'<path d="M4 14v-4a4.5 4.5 0 0 1 4.5-4.5H19"/><path d="m15.7 2.3 3.3 3.2-3.3 3.2"/><path d="M20 10v4a4.5 4.5 0 0 1-4.5 4.5H5"/><path d="m8.3 21.7-3.3-3.2 3.3-3.2"/>',
 person:'<circle cx="12" cy="12" r="8.8"/><circle cx="12" cy="9.7" r="3"/><path d="M6.7 19.4c1-2.8 2.9-4.1 5.3-4.1s4.3 1.3 5.3 4.1"/>',
 personF:'<circle cx="12" cy="12" r="9" fill="currentColor" stroke="none"/><circle cx="12" cy="9.7" r="3" style="stroke:var(--cutout,#fff)"/><path d="M6.7 19.4c1-2.8 2.9-4.1 5.3-4.1s4.3 1.3 5.3 4.1" style="stroke:var(--cutout,#fff)"/>',

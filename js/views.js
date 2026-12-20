@@ -193,7 +193,7 @@ CG._postsItem = function (p) {
       '<button class="posts-boost" data-act="boost" data-id="' + p.id + '">Boost post</button></div>' : '';
   return '<article class="post posts-item" data-post="' + p.id + '">' + head +
     '<div class="posts-media-wrap">' + CG.mediaBox(p, 'post-media', 'data-dbl="' + p.id + '"') + overlay + '</div>' +
-    insights + CG.postActions(p) +
+    insights + CG.postActions(p, true) +
     '<div class="post-meta posts-meta">' + CG._postsCaption(p) +
       '<div class="posts-date">' + CG.esc(CG.postsDate(p.created_at)) + '</div></div></article>';
 };

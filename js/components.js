@@ -142,26 +142,26 @@ CG.likeBtn = function (item, size) {
   return '<button class="' + (on ? 'liked' : '') + '" data-act="like" data-id="' + item.id + '" data-size="' + (size || 28) +
          '" aria-label="Like">' + CG.icon(on ? 'heartF' : 'heart', size || 28, 1.6) + '</button>';
 };
-CG.saveBtn = function (item, size) {
+CG.saveBtn = function (item, size, kind) {
   var on = CG.isSaved(item.id);
-  return '<button data-act="save" data-id="' + item.id + '" data-size="' + (size || 27) + '" aria-label="Save">' +
-         CG.icon(on ? 'bookmarkF' : 'bookmark', size || 27, 1.6) + '</button>';
+  return '<button data-act="save" data-id="' + item.id + '" data-size="' + (size || 27) + '"' + (kind ? ' data-bm="' + kind + '"' : '') + ' aria-label="Save">' +
+         CG.icon(kind === 'p' ? (on ? 'bookmarkPF' : 'bookmarkP') : (on ? 'bookmarkF' : 'bookmark'), size || 27, 1.6) + '</button>';
 };
 
 /* Action row (light reference 2026-12-20): like, comment, repost, share with
    counts BESIDE the icons (4.4K / 52 / 88 / 221), bookmark far right.
    0 = no number. No separate "X likes" line anywhere. */
-CG.postActions = function (p) {
+CG.postActions = function (p, posts) {  /* posts = Posts-page measured glyphs only */
   function cnt(kind, n) { return '<span class="cnt" data-' + kind + '-count="' + p.id + '">' + CG.countText(n) + '</span>'; }
   var liked = CG.isLiked(p.id);
   return '<div class="actions">' +
     '<button class="' + (liked ? 'liked' : '') + '" data-act="like" data-id="' + p.id + '" data-size="27" aria-label="Like">' +
       CG.icon(liked ? 'heartF' : 'heart', 27, 1.7) + cnt('like', p.likes) + '</button>' +
-    '<button data-act="comments" data-id="' + p.id + '" aria-label="Comments">' + CG.icon('comment', 26, 1.7) + cnt('comment', p.comments) + '</button>' +
+    '<button data-act="comments" data-id="' + p.id + '" aria-label="Comments">' + CG.icon(posts ? 'commentP' : 'comment', 26, 1.7) + cnt('comment', p.comments) + '</button>' +
     '<button class="' + (p.reposted ? 'reposted' : '') + '" data-act="repost" data-id="' + p.id + '" data-size="26" aria-label="Repost">' +
       CG.icon('repost', 26, p.reposted ? 2.2 : 1.7) + cnt('repost', p.reposts) + '</button>' +
     '<button data-act="share" data-id="' + p.id + '" aria-label="Share">' + CG.icon('send', 26, 1.7) + cnt('share', p.shares) + '</button>' +
-    '<span class="sp"></span>' + CG.saveBtn(p, 25) + '</div>';
+    '<span class="sp"></span>' + CG.saveBtn(p, 25, posts ? 'p' : null) + '</div>';
 };
 CG.commentsLabel = function (n) {
   return n ? 'View all ' + CG.fmt(n) + (n === 1 ? ' comment' : ' comments') : 'Add a comment…';

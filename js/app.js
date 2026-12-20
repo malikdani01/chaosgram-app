@@ -142,7 +142,7 @@ CG.paintSave = function (id) {
   var on = CG.isSaved(id), item = CG.findItem(id);
   document.querySelectorAll('[data-act="save"][data-id="' + id + '"]').forEach(function (b) {
     var size = +b.dataset.size || 27;
-    CG._swapIcon(b, b.dataset.bm === 'r' ? (on ? 'bookmarkRF' : 'bookmarkR') : (on ? 'bookmarkF' : 'bookmark'), size, 1.7);
+    CG._swapIcon(b, b.dataset.bm === 'r' ? (on ? 'bookmarkRF' : 'bookmarkR') : b.dataset.bm === 'p' ? (on ? 'bookmarkPF' : 'bookmarkP') : (on ? 'bookmarkF' : 'bookmark'), size, 1.7);
     var p = b.querySelector('p'); if (p) p.textContent = CG.countText(item ? (item.saves || 0) : 0);
   });
 };

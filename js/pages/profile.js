@@ -6,7 +6,7 @@ CG.pages.profile = function (el) {
 
   el.innerHTML =
     '<div class="p-head"><button class="icon-btn" data-act="create" aria-label="Create" style="margin-left:-4px">' + CG.icon('plus', 29, 1.55) + '</button>' +
-      '<div class="hname">' + CG.esc(CG.ME) + ' ' + CG.icon('chev', 14, 2.6) + '<span class="reddot"></span></div>' +
+      '<div class="hname"><span class="hname-t">' + CG.esc(CG.ME) + '</span> ' + CG.icon('chev', 14, 2.6) + '<span class="reddot"></span></div>' +
       '<span style="position:absolute;right:58px">' + CG.icon('at', 27, 1.55) + '</span>' +
       '<button class="icon-btn" style="position:absolute;right:11px" data-act="profile-menu" aria-label="Menu">' + CG.icon('menu', 27, 1.55) + '</button></div>' +
     '<div class="p-top"><div class="p-ava"><div class="bubble">Ask friends anything…</div>' +

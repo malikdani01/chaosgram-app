@@ -292,3 +292,36 @@ pill/grid/tiles exact (guide lines align); real fixes: text 14.5->14
 (cap 10.3), sparkle glyph 12.5->14, bookmark stroke 2.1->1.7 (ref 1.6),
 text x45.8. Ref nav 59 CSS incl. Android gesture area; ours 47 per light
 Home reference. Ammar phone CSS ~393 (WA0012 nav/pill/tile ratios).
+
+## Responsive auto-fit system (v22, 2026-12-20, Ammar's instruction)
+Jis mobile mein khule, screen ke hisab se har page/section khud fit ho.
+System = the block at the end of styles.css + how pages are built. RULES
+FOR EVERY FUTURE PAGE:
+1. Measured canvas 390-393 CSS (Ammar's phone ~393). Responsive rules must
+   NOT change measured sizes at 390-399 / normal heights — use no-ops
+   there (safe-area 0, truncation) or media queries outside the band,
+   and prove it with a DOM probe at 390+393 before/after.
+2. Fluid by construction: media full width (natural ratio), grids
+   `repeat(3,1fr)` + aspect-ratio tiles, pills/rows/buttons flex with
+   `min-width:0`, nav equal columns. Icons/text keep measured px on bigger
+   phones (real apps show more, they do not zoom); no clamp() on measured
+   fonts. Fixed-width rows only if they shrink below / grow above the band
+   (Inbox tabs pattern).
+3. #phone: 100% to 430 max, then centred 430 column (landscape/fold/tablet
+   = phone app, never stretched). Height 100dvh + interactive-widget=
+   resizes-content: URL bar/keyboard shrink the app; flex scroll areas need
+   min-height:0; sheet composer sticky; sheets 88dvh.
+4. Safe areas: --sat/--sab/--sal/--sar everywhere a bar touches an edge.
+5. Long text never breaks layout: names ellipsis (min-width:0), captions
+   clamp (tile 2 lines, reel 2 + more, note 3), comments/bio wrap anywhere.
+6. Short heights: <=620 Reels rail pitch 54; <=500 (landscape/keyboard)
+   rail 42, caption 1 line. Test matrix every page: 320/360/390/393/412/
+   430/480/600 wide, 600/700/900+ tall, one landscape. 0 horizontal
+   overflow, 0 overlaps allowed.
+Audit findings v22: base was already fluid (0 overflow at every size);
+fixed Inbox tabs dead space/clipping outside 390-399 (430 had 55px dead,
+385 scrolled 5px, 360 stopped 45px short), header username could run
+under icons if long, landscape Reels rail top -13px overlapping header,
+long caption swallowing grid tiles, keyboard flex shrink, notch insets,
+toast clipping, upload preview on short screens. 390/393 probes identical
+before/after (tabs 267..375, hname 184, tile 130x173, rail 340).

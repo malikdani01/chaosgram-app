@@ -416,3 +416,72 @@ input,textarea{font-family:inherit;color:var(--text)}
 input::placeholder,textarea::placeholder{color:#737373}
 @media(max-width:380px){.actions{gap:13px}}
 @media(max-width:345px){.actions{gap:9px;padding-left:10px;padding-right:10px}.actions .cnt{font-size:13px}}
+
+/* ==========================================================================
+   RESPONSIVE AUTO-FIT SYSTEM (Ammar, 2026-12-20) — rules in MEASUREMENTS.md
+   Jis mobile mein khule, uski screen ke hisab se khud fit ho jaye.
+
+   1. The measured canvas is 390-393 CSS px (Ammar's phone = ~393). NOTHING
+      in this block changes a measured size at 390-399 wide or at normal
+      heights: every rule below is either a no-op there (safe-area insets
+      are 0, truncation only bites when text really is too long) or lives
+      in a media query outside that band. Verified by DOM probe.
+   2. Fluid by construction, like the real apps: media, grids (3 x 1fr,
+      aspect-ratio tiles), pills, nav (5 equal), rows and buttons are
+      width-driven; icons/text keep their measured px on a bigger phone
+      (a 430 phone shows MORE, it does not zoom the UI up).
+   3. #phone is 100% wide up to 430, then a centred 430 column — large
+      phones in landscape, folds and tablets get the phone app, never a
+      stretched one. Height is 100dvh, so Chrome's URL bar and the
+      keyboard (interactive-widget=resizes-content) shrink the app and
+      the flex columns re-fit instead of hiding the composer.
+   4. Fixed rows give a little outside the measured band instead of
+      clipping or leaving dead space; long text truncates or wraps,
+      never pushes icons off screen.
+   ========================================================================== */
+:root{--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px)}
+#phone{padding-left:var(--sal);padding-right:var(--sar)}  /* notch in landscape; 0 in portrait */
+/* flex children must be allowed to shrink when the keyboard opens */
+.msgs,.scroll,.reel-scroll{min-height:0}
+.sheet{max-height:88dvh}
+.sheet .composer{position:sticky;bottom:calc(-22px - var(--sab));background:#fff;z-index:2}
+.r-cap.open .r-cap-text{max-height:38dvh}
+.preview{width:min(100%,calc(min(340px,55dvh) * var(--r,.8)))}  /* upload preview fits short screens; 340 on normal ones */
+/* centred header username can never run under the header icons, however
+   long the username or small the phone (152px room at 320, 225 at 393 —
+   chaoson_replay needs 151/184, so it is never touched) */
+.hname{max-width:calc(100% - 168px)}
+.hname-t{overflow:hidden;text-overflow:ellipsis;min-width:0}
+.hname .ic,.hname .reddot{flex:none}
+/* long names/words wrap or truncate, never overflow */
+.p-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.comment,.msg,.bio,.post-meta,.r-cap-text{overflow-wrap:anywhere}
+/* a long caption must never swallow a grid tile (found at 320: 7 lines
+   covering the photo); two lines, then it stops */
+.tile .cap{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.note .bubble{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+#toast{white-space:normal;text-align:center}
+.banner{max-width:calc(100% - 30px)}
+/* Inbox tabs are measured fixed widths that sum to exactly 390. Below that
+   they shrink a touch (381-389 used to scroll 1-9px and clip Requests);
+   on 400+ phones they grow evenly to both margins (430 used to leave 55px
+   dead space on the right). 390-399: untouched. */
+@media(max-width:389px){.tabs .tab{flex:0 1 auto;min-width:0}}
+@media(min-width:400px){.tabs .tab{flex:1 1 auto}}
+/* small phones: auto-width pills also fill the row instead of stopping
+   45px short of the right margin (360) */
+@media(max-width:380px){.tabs .tab{flex:1 1 auto}}
+/* short screens / landscape / keyboard open: the Reels rail compacts
+   instead of running under the header (800x360 landscape: rail top was
+   -13px, overlapping the header). Normal portrait heights never see this. */
+@media(max-height:500px){
+  .rail{bottom:12px}
+  .rail .a{height:42px}
+  .rail .a p{margin-top:1px;height:12px;line-height:12px;font-size:10.5px}
+  .r-bottom{bottom:12px}
+  .r-cap{margin-top:7px}
+  .r-cap-text{-webkit-line-clamp:1}
+  .r-head{top:calc(8px + var(--sat))}
+  .shade-t{height:64px}.shade-b{height:120px}
+  .empty{padding-top:28px;padding-bottom:28px}
+}

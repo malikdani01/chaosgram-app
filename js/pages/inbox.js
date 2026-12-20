@@ -19,7 +19,7 @@ CG.pages.inbox = function (el) {
     '<div class="i-head">' +
       '<button class="icon-btn i-ic" id="i-archive" aria-label="Archive">' + CG.icon('brief', 24, 1.9) + '</button>' +
       '<button class="icon-btn i-ic" id="i-insights" style="margin-left:16px" aria-label="Insights">' + CG.icon('trend', 26, 1.7) + '</button>' +
-      '<button class="hname" id="i-account">' + CG.esc(CG.ME) + CG.icon('chev', 16, 2.3) + '<span class="reddot"></span></button>' +
+      '<button class="hname" id="i-account"><span class="hname-t">' + CG.esc(CG.ME) + '</span>' + CG.icon('chev', 16, 2.3) + '<span class="reddot"></span></button>' +
       '<button class="icon-btn i-ic" id="i-more" style="position:absolute;right:58px" aria-label="More options">' + CG.icon('dots', 19, 1.6) + '</button>' +
       '<button class="icon-btn i-ic" style="position:absolute;right:13px" data-act="compose" aria-label="New message">' + CG.icon('composeSq', 24, 1.9) + '</button></div>' +
     '<div class="i-search"><div class="pill">' + CG.icon('sparkSearch', 18, 1.8) +

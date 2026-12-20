@@ -49,13 +49,27 @@ reelsF:'<rect x="3.2" y="3.2" width="17.6" height="17.6" rx="5.2" fill="currentC
 grid:'<circle cx="5" cy="5" r="1.9" fill="currentColor" stroke="none"/><circle cx="12" cy="5" r="1.9" fill="currentColor" stroke="none"/><circle cx="19" cy="5" r="1.9" fill="currentColor" stroke="none"/><circle cx="5" cy="12" r="1.9" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.9" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.9" fill="currentColor" stroke="none"/><circle cx="5" cy="19" r="1.9" fill="currentColor" stroke="none"/><circle cx="12" cy="19" r="1.9" fill="currentColor" stroke="none"/><circle cx="19" cy="19" r="1.9" fill="currentColor" stroke="none"/>',
 menu:'<path d="M3.5 6.5h17M3.5 12h17M3.5 17.5h17"/>',
 compose:'<path d="M12 20.5h8.5"/><path d="M16.7 3.8a2.3 2.3 0 0 1 3.3 3.3L8 19l-4.4 1.2L4.8 15.8Z"/>',
-/* Inbox header, WA0016 close-up 2026-12-20: briefcase WITH centre clasp
-   (glyph 20.7x18.5), zig-zag trend arrow (20.7x12), compose = pencil inside
-   a rounded SQUARE (20.2x20.7, was a bare pencil), search = magnifier with
-   a 4-point sparkle at its top right (glyph 14.2 in the pill). */
-brief:'<rect x="2.5" y="7" width="19" height="13.2" rx="1.8"/><path d="M8.8 7V5.4a1.9 1.9 0 0 1 1.9-1.9h2.6a1.9 1.9 0 0 1 1.9 1.9V7M2.5 11.6h7.6M13.9 11.6h7.6"/><rect x="10.1" y="10.2" width="3.8" height="3.2" rx=".8"/>',
+/* Inbox header, re-measured 2026-12-20 by pixel map of WA0016 (716px,
+   scale .5447) after Ammar flagged the two outer icons. Trend + dots were
+   right and stay untouched.
+   BRIEFCASE (ref x31-69, y109-143 = 20.7x18.5 CSS): NO centre clasp at all
+   (that was our mistake). Wide rectangular handle (x42-59, legs x43.5/57),
+   a lid WIDER than the body (x31-69, y116-128, near-square corners), the
+   lower body inset 2 ref px a side (x33-67, to y143), and TWO short
+   vertical straps at x43.5/56.5 — in line with the handle legs — crossing
+   the lid line, ~2.4 CSS above it and ~2.4 below. Stroke ~3.5 ref = 1.9.
+   COMPOSE (ref x648-685, y107-145 = 20.2x20.7 CSS): the square is OPEN at
+   the top right, not closed — top edge stops at x668, right edge only
+   starts at y124.5, both with round caps; square 19.1, corners ~2.8.
+   The pencil pokes out through that opening, 3 ref px above the square:
+   45 degrees, edges 10.5 ref px apart horizontally, rounded top cap, a
+   cross band 3.1 CSS below the cap, and an L-shaped nib (diagonal turns
+   vertical, then horizontal) at the bottom left. Stroke 1.9.
+   Both glyphs are drawn true-size in the 24 box, so the header shows them
+   at 24 (they were 26/27, i.e. too big as well as the wrong shape). */
+brief:'<path d="M8.45 7.65V4.8a1.1 1.1 0 0 1 1.1-1.1h4.9a1.1 1.1 0 0 1 1.1 1.1v2.85"/><rect x="2.6" y="7.65" width="18.8" height="4.63" rx=".4"/><path d="M3.83 12.28v7.55a.5.5 0 0 0 .5.5h15.34a.5.5 0 0 0 .5-.5v-7.55"/><path stroke-width="2" d="M8.45 10.8v2.95M15.55 10.8v2.95"/>',
 trend:'<path d="m2.8 17.8 5.8-6.2 3.8 3.8 7.4-7.8"/><path d="M14.8 7.2h5.4v5.4"/>',
-composeSq:'<rect x="3.2" y="3.2" width="17.6" height="17.6" rx="4.6"/><path d="m7 17.2.9-3.4 6.6-6.6a1.9 1.9 0 0 1 2.7 2.7l-6.6 6.6Z"/><path d="m13.4 8.3 2.7 2.7"/>',
+composeSq:'<path d="M11.9 4.2H5.6a2.8 2.8 0 0 0-2.8 2.8v11.5a2.8 2.8 0 0 0 2.8 2.8h11.3a2.8 2.8 0 0 0 2.8-2.8v-6.4"/><path d="M6.6 13.9 17.8 2.7l3 3L9.5 17H6.6Z"/><path d="m15.35 5.05 3 3"/>',
 sparkSearch:'<path d="M15.9 8.2a6.7 6.7 0 1 0 .7 4.1"/><path d="m15.4 15.6 4.3 4.3"/><path fill="currentColor" stroke="none" d="M17.6 2.4c.5 2.2 1 2.7 3.2 3.2-2.2.5-2.7 1-3.2 3.2-.5-2.2-1-2.7-3.2-3.2 2.2-.5 2.7-1 3.2-3.2Z"/>',
 tagged:'<rect x="3.5" y="3.5" width="17" height="17" rx="4"/><circle cx="12" cy="10.2" r="3.1"/><path d="M6.4 19.2c1.2-2.5 3.2-3.7 5.6-3.7s4.4 1.2 5.6 3.7"/>',
 at:'<circle cx="12" cy="12" r="3.6"/><path d="M15.6 9.2v4.3a2.6 2.6 0 0 0 5.2 0V12a8.8 8.8 0 1 0-3.4 6.9"/>',

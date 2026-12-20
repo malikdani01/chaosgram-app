@@ -177,7 +177,7 @@ document.addEventListener('click', function (e) {
   if (act === 'like') CG.setLike(id, !CG.isLiked(id));
   else if (act === 'save' || act === 'save-close') {
     CG.toggleSave(id);
-    if (act === 'save-close') CG.closeOverlay();
+    if (act === 'save-close') { var sl = b.closest('.sheet-layer'); if (sl) sl.remove(); else CG.closeOverlay(); }
   }
   else if (act === 'follow') CG.toggleFollow(b.dataset.user);
   else if (act === 'user') CG.openUser(b.dataset.user);
@@ -186,7 +186,17 @@ document.addEventListener('click', function (e) {
   else if (act === 'logout') CG.logout();
   else if (act === 'refresh') { CG.closeOverlay(); CG.reload().then(function () { CG.toast('Up to date'); }).catch(CG.apiError); }
   else if (act === 'create') CG.openCreate();
-  else if (act === 'close') CG.closeOverlay();
+  else if (act === 'close') {
+    var layer = b.closest('.sheet-layer');
+    if (layer) layer.remove(); else CG.closeOverlay();
+  }
+  else if (act === 'posts') CG.openPosts(CG._postLists[b.dataset.list] || [CG.findItem(id)].filter(Boolean), id);
+  else if (act === 'posts-back') {
+    var pl = b.closest('.posts-layer');
+    if (pl) pl.remove(); else CG.closeOverlay();
+  }
+  else if (act === 'insights') CG.openInsights(id);
+  else if (act === 'boost') CG.openBoost(id);
   else if (act === 'comments') CG.openComments(id);
   else if (act === 'menu') CG.openMenu(id);
   else if (act === 'detail') CG.openDetail(id);

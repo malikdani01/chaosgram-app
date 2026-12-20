@@ -195,13 +195,25 @@ CG.postCard = function (p) {
    opt-in for Profile, whose own reference does show it. The bottom
    shade likewise only exists under a views overlay / caption, so
    plain photos are not darkened. Centre crop = object-fit:cover. */
+/* Posts scroll page lists: a grid registers its items in grid order and
+   each tile carries the list key, so tapping one opens the continuous
+   Posts list landed on that post (Ammar's recording, 2026-12-20). */
+CG._postLists = {}; CG._postListSeq = 0;
+CG.registerPostList = function (items) {
+  var k = 'pl' + (++CG._postListSeq);
+  CG._postLists[k] = (items || []).slice();
+  var keys = Object.keys(CG._postLists);
+  while (keys.length > 8) delete CG._postLists[keys.shift()];
+  return k;
+};
 CG.tile = function (item, opts) {
   opts = opts || {};
   var views = opts.viewsAlways ? CG.compact(item.viewCount || 0)
             : opts.reelViews && item.kind === 'reel' ? CG.compact(item.viewCount || 0)
             : item.kind === 'reel' && item.viewCount > 0 ? CG.compact(item.viewCount) : null;
-  var act = opts.reelNav && item.kind === 'reel' ? 'open-reel' : 'detail';
-  return '<button class="tile" data-act="' + act + '" data-id="' + item.id + '">' + CG.media(item) +
+  var act = opts.postsList ? 'posts' : opts.reelNav && item.kind === 'reel' ? 'open-reel' : 'detail';
+  return '<button class="tile" data-act="' + act + '" data-id="' + item.id + '"' +
+    (opts.postsList ? ' data-list="' + opts.postsList + '"' : '') + '>' + CG.media(item) +
     (views || (opts.caption && item.caption) ? '<div class="shade"></div>' : '') +
     (opts.play ? '<span class="playic">' + CG.icon('playBadge', 24, 1.8) + '</span>' : '') +
     (opts.caption && item.caption ? '<div class="cap">' + CG.esc(item.caption) + '</div>' : '') +

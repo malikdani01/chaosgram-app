@@ -32,6 +32,12 @@ CG.closeOverlay = function () {
 };
 window.addEventListener('popstate', function (e) {
   var o = document.getElementById('overlay');
+  if (!o.hidden && o.querySelector('.sheet-layer, .posts-layer')) {
+    var layers = o.querySelectorAll('.sheet-layer, .posts-layer');
+    layers[layers.length - 1].remove();  // Back closes only the top layer
+    try { history.pushState({cgOverlay:1}, ''); } catch (err) {}
+    return;
+  }
   if (!o.hidden) {                       // Back with a screen open: close it, stay in the app
     CG._hideOverlay(); CG._ov.pushed = false; CG._ov.stale = false;
     if (CG.route) CG.route();
@@ -48,6 +54,16 @@ CG.go = function (hash) { CG._ov.stale = false; CG._ov.pushed = false; location.
 /* moving to another tab means the stale entry is behind us, not current */
 window.addEventListener('hashchange', function () { CG._ov.stale = false; });
 CG.sheet = function (inner) {
+  var o = document.getElementById('overlay');
+  if (!o.hidden && o.querySelector('.full, .posts-layer')) {
+    /* a sheet over a full screen (comments/menu/insights over Posts or a
+       profile) must not destroy the screen under it or its scroll */
+    var layer = document.createElement('div');
+    layer.className = 'sheet-layer';
+    layer.innerHTML = '<div class="scrim" data-act="close"></div><div class="sheet"><div class="grab"></div>' + inner + '</div>';
+    o.appendChild(layer);
+    return layer;
+  }
   return CG.openOverlay('<div class="scrim" data-act="close"></div><div class="sheet"><div class="grab"></div>' + inner + '</div>');
 };
 CG.fullView = function (title, body, extra) {
@@ -131,6 +147,134 @@ CG.createForm = function (file) {
   };
 };
 
+/* ---------- Posts scroll page (Phase 2, Ammar's recording 2026-12-20) ----
+   Profile grid thumbnail -> that post opens, and scrolling continues
+   through every post in grid order, one after another. Measured from his
+   1080px screenshots (scale 390/1080 = .3611): white header h~52 (arrow
+   glyph 15 at x20, "Posts" cap 13 = 18px, x67), header SCROLLS AWAY with
+   the content (frames 70s vs 73s+ of the recording) and there is NO
+   bottom nav. Video: overlay on the media (avatar O34 x11 +9 from media
+   top, username x55, audio line under it, 2-line menu right, mute glyph
+   14x11 bottom-right). Own post: eye + views + "View insights" and a
+   blue Boost post button (103.6x31.8, #4e61ec sampled, 16 from right),
+   hairline, then the measured action row, caption 14/19 with "... more",
+   grey date, ~19px air to the next post. Photos keep the feed's white
+   header row above the media (no audio line to overlay). */
+CG._postsMuted = true;
+CG.postsDate = function (iso) {
+  if (!iso) return '';
+  var d = new Date(iso), s = (Date.now() - d.getTime()) / 1000;
+  if (s < 604800) return CG.timeAgo(iso);           /* recent: 2 h ago */
+  var out = d.toLocaleDateString('en-GB', {day:'numeric', month:'short'});
+  return d.getFullYear() === new Date().getFullYear() ? out : out + ' ' + d.getFullYear();
+};
+CG._postsCaption = function (p) {
+  if (!p.caption) return '';
+  var long = p.caption.length > 165;
+  var shown = long ? p.caption.slice(0, 142).replace(/\s+\S*$/, '') : p.caption;
+  return '<div class="cap"><b>' + CG.esc(p.user) + '</b> <span class="cap-t">' + CG.esc(shown) + '</span>' +
+    (long ? '<button class="cap-more" data-more="' + p.id + '">... more</button>' : '') + '</div>';
+};
+CG._postsItem = function (p) {
+  var video = p.mediaType === 'video';
+  var head = video ? '' :
+    '<div class="post-head"><div class="ring" data-act="user" data-user="' + CG.esc(p.user) + '"><img src="' + CG.avatarOf(p.user) + '" alt=""></div>' +
+      '<div class="u" data-act="user" data-user="' + CG.esc(p.user) + '">' + CG.esc(p.user) + '</div>' +
+      '<button class="icon-btn" data-act="menu" data-id="' + p.id + '" aria-label="More options">' + CG.icon('lines', 24, 1.8) + '</button></div>';
+  var overlay = video ?
+    '<div class="posts-ov"><img class="posts-ava" src="' + CG.avatarOf(p.user) + '" alt="" data-act="user" data-user="' + CG.esc(p.user) + '">' +
+      '<div class="posts-who"><div class="posts-user" data-act="user" data-user="' + CG.esc(p.user) + '">' + CG.esc(p.user) + '</div>' +
+      '<div class="posts-audio">' + CG.icon('music', 13, 2) + '<span>' + CG.esc(p.user) + ' · ' + CG.esc(p.audio || 'Original audio') + '</span></div></div>' +
+      '<button class="icon-btn posts-menu" data-act="menu" data-id="' + p.id + '" aria-label="More options">' + CG.icon('lines', 24, 1.8) + '</button></div>' +
+    '<button class="posts-mute" data-mute="' + p.id + '" aria-label="Sound">' + CG.icon(CG._postsMuted ? 'muted' : 'volume', 20, 1.8) + '</button>' : '';
+  var insights = p.own ?
+    '<div class="posts-insights"><button class="posts-views" data-act="insights" data-id="' + p.id + '">' +
+      CG.icon('eye', 23, 1.6) + '<span><span data-views-count="' + p.id + '">' + CG.compact(p.viewCount || 0) + '</span> · View insights</span></button>' +
+      '<button class="posts-boost" data-act="boost" data-id="' + p.id + '">Boost post</button></div>' : '';
+  return '<article class="post posts-item" data-post="' + p.id + '">' + head +
+    '<div class="posts-media-wrap">' + CG.mediaBox(p, 'post-media', 'data-dbl="' + p.id + '"') + overlay + '</div>' +
+    insights + CG.postActions(p) +
+    '<div class="post-meta posts-meta">' + CG._postsCaption(p) +
+      '<div class="posts-date">' + CG.esc(CG.postsDate(p.created_at)) + '</div></div></article>';
+};
+CG.openPosts = function (items, id) {
+  items = (items || []).filter(Boolean);
+  if (!items.length) return;
+  var html = '<div class="full posts-full"><div class="scroll posts-scroll">' +
+    '<div class="posts-head"><button class="icon-btn" data-act="posts-back" aria-label="Back">' + CG.icon('back', 24, 1.8) + '</button>' +
+    '<div class="posts-title">Posts</div></div>' +
+    items.map(CG._postsItem).join('') + '<div class="posts-end"></div></div></div>';
+  var o = document.getElementById('overlay'), root;
+  if (!o.hidden && o.querySelector('.full')) {
+    /* over another person's profile: Back must land back on that profile,
+       same scroll, so the profile stays alive underneath */
+    root = document.createElement('div');
+    root.className = 'posts-layer'; root.innerHTML = html;
+    o.appendChild(root);
+  } else root = CG.openOverlay(html);
+  var sc = root.querySelector('.posts-scroll');
+  var target = sc.querySelector('[data-post="' + id + '"]');
+  if (target && items[0] && String(items[0].id) !== String(id)) sc.scrollTop = target.offsetTop;
+  /* caption "... more" expands in place */
+  sc.addEventListener('click', function (e) {
+    var m = e.target.closest('[data-more]');
+    if (m) {
+      var p = CG.findItem(m.dataset.more);
+      if (p) { m.parentNode.querySelector('.cap-t').textContent = p.caption; m.remove(); }
+      return;
+    }
+    var mu = e.target.closest('[data-mute]');
+    if (mu) {
+      CG._postsMuted = !CG._postsMuted;
+      sc.querySelectorAll('video').forEach(function (v) { v.muted = CG._postsMuted; });
+      sc.querySelectorAll('[data-mute]').forEach(function (b) {
+        b.innerHTML = CG.icon(CG._postsMuted ? 'muted' : 'volume', 20, 1.8);
+      });
+      return;
+    }
+    if (e.target.tagName === 'VIDEO') {
+      var v = e.target;
+      if (v.paused) { var pr = v.play(); if (pr) pr.catch(function () {}); } else v.pause();
+    }
+  });
+  /* autoplay the video in view (muted), pause the rest, count real views */
+  if (window.IntersectionObserver) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        var art = en.target, v = art.querySelector('video');
+        if (en.isIntersecting) {
+          CG.registerView(art.dataset.post);
+          if (v) { v.muted = CG._postsMuted; var pr = v.play(); if (pr) pr.catch(function () {}); }
+        } else if (v) v.pause();
+      });
+    }, {root: sc, threshold: 0.35});
+    sc.querySelectorAll('.posts-item').forEach(function (a) { io.observe(a); });
+  } else CG.registerView(id);
+};
+CG.openInsights = function (id) {
+  var p = CG.findItem(id); if (!p) return;
+  function paint() {
+    var rows = [['Views', p.viewCount || 0], ['Likes', p.likes], ['Comments', p.comments],
+                ['Reposts', p.reposts], ['Shares', p.shares], ['Saves', p.saves]];
+    var el = document.getElementById('insights-rows');
+    if (el) el.innerHTML = rows.map(function (r) {
+      return '<div class="insight-row"><span>' + r[0] + '</span><b>' + CG.fmt(r[1] || 0) + '</b></div>';
+    }).join('');
+    document.querySelectorAll('[data-views-count="' + id + '"]').forEach(function (c) {
+      c.textContent = CG.compact(p.viewCount || 0);
+    });
+  }
+  CG.sheet('<h2>Post insights</h2><div id="insights-rows"></div>' +
+    '<p class="sheet-note">Asal numbers hain, tumhari post ke. Views tab barhte hain jab koi post asal mein dekhta hai.</p>');
+  paint();
+  CG.api('/posts/' + encodeURIComponent(id)).then(function (j) { CG.mapItem(j.post); paint(); }).catch(function () {});
+};
+CG.openBoost = function () {
+  CG.sheet('<h2>Boost post</h2>' +
+    '<p class="sheet-note" style="margin-top:0">Boost jald aa raha hai. Abhi Chaosgram mein paid ads system nahi hai, is liye koi payment nahi li jayegi. Jab ye feature ready hoga, yahin se post zyada logon tak pohncha sako ge.</p>' +
+    '<button class="ghost" data-act="close">Theek hai</button>');
+};
+
 /* ---------- post detail ---------- */
 CG.openDetail = function (id) {
   var p = CG.findItem(id); if (!p) return;
@@ -160,7 +304,7 @@ CG.openUser = function (username) {
     CG.api('/users/' + encodeURIComponent(username)),
     CG.api('/users/' + encodeURIComponent(username) + '/posts?limit=100')
   ]).then(function (r) {
-    var u = r[0].user, items = CG.mapItems(r[1].posts);
+    var u = r[0].user, items = CG.mapItems(r[1].posts); CG._userList = null;
     CG.rememberUser(u);
     CG.fullView(CG.esc(u.username),
       '<div class="scroll">' +
@@ -177,7 +321,7 @@ CG.openUser = function (username) {
           (CG.follows[u.username] ? 'Following' : 'Follow') + '</button>' +
         '<button data-act="message-user" data-user="' + CG.esc(u.username) + '">Message</button></div>' +
       (items.length
-        ? '<div class="grid">' + items.map(function (i) { return CG.tile(i, {play:i.kind === 'reel', reelViews:true, reelNav:true}); }).join('') + '</div>'
+        ? '<div class="grid">' + items.map(function (i) { return CG.tile(i, {play:i.kind === 'reel', reelViews:true, postsList:CG._userList || (CG._userList = CG.registerPostList(items))}); }).join('') + '</div>'
         : CG.empty('No posts yet', '@' + u.username + ' has not shared anything yet.')) +
       '</div>');
     var fb = document.getElementById('u-follow');

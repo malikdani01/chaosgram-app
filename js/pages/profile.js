@@ -31,17 +31,22 @@ CG.pages.profile = function (el) {
     if (CG.profileTab === 'posts')      items = CG.D.profileItems;
     else if (CG.profileTab === 'reels') items = CG.D.profileItems.filter(function (i) { return i.kind === 'reel'; });
     else items = [];
-    if (items.length) body.innerHTML = '<div class="grid">' + items.map(function (i) { return CG.tile(i, {play:i.kind === 'reel', reelViews:true, reelNav:true}); }).join('') + '</div>';
+    if (items.length) {
+      /* Posts tab -> continuous Posts scroll list (recording); Reels tab
+         keeps the full-screen Reels player */
+      var lk = CG.profileTab === 'posts' ? CG.registerPostList(items) : null;
+      body.innerHTML = '<div class="grid">' + items.map(function (i) { return CG.tile(i, {play:i.kind === 'reel', reelViews:true, reelNav:true, postsList:lk}); }).join('') + '</div>';
+    }
     else if (CG.profileTab === 'tagged')  body.innerHTML = CG.empty('No tagged posts', 'Photos and reels you are tagged in will show up here.');
     else if (CG.profileTab === 'reposts') {
       if (CG._reposts) {
         body.innerHTML = CG._reposts.length
-          ? '<div class="grid">' + CG._reposts.map(function (i) { return CG.tile(i, {play:i.kind === 'reel', reelViews:true, reelNav:true}); }).join('') + '</div>'
+          ? '<div class="grid">' + CG._reposts.map(function (i) { return CG.tile(i, {play:i.kind === 'reel', reelViews:true, postsList:CG._repostList || (CG._repostList = CG.registerPostList(CG._reposts))}); }).join('') + '</div>'
           : CG.empty('No reposts yet', 'Posts and reels you repost will show up here.');
       } else {
         body.innerHTML = '<div class="empty" style="padding:34px"><div class="spinner small"></div></div>';
         CG.api('/users/' + encodeURIComponent(CG.ME) + '/reposts').then(function (j) {
-          CG._reposts = CG.mapItems(j.posts || j.reposts || j.items || []);
+          CG._repostList = null; CG._reposts = CG.mapItems(j.posts || j.reposts || j.items || []);
           if (CG.profileTab === 'reposts') paint();
         }).catch(function () {
           CG._reposts = [];

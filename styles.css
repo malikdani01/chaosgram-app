@@ -522,3 +522,34 @@ input::placeholder,textarea::placeholder{color:#737373}
    (stem 1.0 CSS; shadow makes it read bold). Inbox v17 + Profile v26
    audits re-verified, untouched. Taste fallbacks if phone feels light:
    reels header/username 700, views 500, home username/counts 600. */
+
+/* ---------- Posts scroll page (Phase 2, WA0018-21 measured) ---------- */
+.posts-layer,.sheet-layer{position:absolute;inset:0;z-index:20}
+.sheet-layer{z-index:40}
+.posts-head{height:calc(52px + var(--sat));padding:var(--sat) 12px 0 14px;display:flex;align-items:center;gap:24px;background:#fff}
+.posts-head .icon-btn{padding:2px;margin-left:-2px}
+.posts-title{font-size:18px;font-weight:500;letter-spacing:-.3px}
+.posts-item{margin-bottom:16px}
+.posts-media-wrap{position:relative;background:#000}
+.posts-media-wrap .post-media{background:#000}
+.posts-ov{position:absolute;top:0;left:0;right:0;z-index:3;display:flex;align-items:flex-start;padding:9px 10px 26px 11px;color:#fff;background:linear-gradient(rgba(0,0,0,.42),rgba(0,0,0,0));pointer-events:none}
+.posts-ov button,.posts-ov [data-act]{pointer-events:auto}
+.posts-ava{width:34px;height:34px;border-radius:50%;border:1.5px solid #fff;flex:none;cursor:pointer;background:#222}
+.posts-who{flex:1;min-width:0;margin-left:10px;padding-top:0}
+.posts-user{font-size:14px;font-weight:600;letter-spacing:-.3px;line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;text-shadow:0 1px 5px rgba(0,0,0,.6)}
+.posts-audio{display:flex;align-items:center;gap:5px;font-size:12.5px;letter-spacing:-.3px;line-height:17px;text-shadow:0 1px 5px rgba(0,0,0,.6)}
+.posts-audio span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.posts-menu{color:#fff;margin-top:4px;filter:drop-shadow(0 1px 4px rgba(0,0,0,.6))}
+.posts-mute{position:absolute;right:12px;bottom:14px;z-index:3;color:#fff;padding:4px;filter:drop-shadow(0 1px 5px rgba(0,0,0,.75))}
+.posts-insights{display:flex;align-items:center;gap:12px;padding:10px 16px 10px 14px;border-bottom:.5px solid var(--line)}
+.posts-views{display:flex;align-items:center;gap:8px;flex:1;min-width:0;font-size:14px;letter-spacing:-.35px;text-align:left;padding:0}
+.posts-boost{flex:none;width:104px;height:32px;border-radius:9px;background:#4e61ec;color:#fff;font-size:13.5px;font-weight:600;letter-spacing:-.2px}
+.posts-boost:active{opacity:.8}
+.posts-item .actions{padding-top:8px}
+.posts-meta{padding-top:3px}
+.cap-more{color:#737373;font-size:14px;padding:0;letter-spacing:-.55px}
+.posts-date{color:#737373;font-size:12.5px;letter-spacing:-.3px;margin-top:7px}
+.posts-end{height:calc(18px + var(--sab))}
+.insight-row{display:flex;align-items:center;justify-content:space-between;padding:13px 2px;border-bottom:.5px solid var(--line);font-size:15px}
+.insight-row b{font-weight:700}
+.sheet-note{color:#737373;font-size:13.5px;line-height:1.55;margin:14px 0 16px}

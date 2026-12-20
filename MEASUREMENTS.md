@@ -350,3 +350,15 @@ opposite vertical, separate repostP; feed glyph untouched), tagged
 @ 18.0x20.7 stroke 2.2 generic tall @ (was thin 25px). Rest of profile
 re-audited, v23 measured Ys/fonts/numbers unchanged (already 0-1px).
 Home logo 32->36px + .55px text-stroke (Ammar), header 57/stories same.
+
+## Posts scroll page (Phase 2, recording + WA0018-21, 2026-12-20, v28)
+Profile grid tap -> continuous list in grid order, landed on tapped post.
+1080px shots, scale .3611: header h52 scrolls away (not sticky), no bottom
+nav, arrow x20, Posts 18px x67. Video overlay: avatar O34 x11 +9, user
+14/600 x55, audio 12.5, menu right, mute bottom-right; autoplay muted in
+view, tap pause, mute toggle. Photos: white feed header above. Own only:
+eye+views+View insights, Boost 104x32 #4e61ec (sheet: coming soon, no
+payment), hairline, measured actions, caption 14/19 "... more", date
+recent relative / old "3 Nov", ~19 air. Sheets stack over Posts (scroll
+kept); other-profile Posts is a layer (Back = same profile/scroll).
+Reels tab keeps Reels player; Search unchanged.

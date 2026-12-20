@@ -11,23 +11,26 @@ CG.pages.reels = function (el) {
       '<div class="rail">' +
         '<button class="a' + (liked ? ' liked' : '') + '" data-act="like" data-id="' + p.id + '" data-size="29" data-rail="1">' +
           CG.icon(liked ? 'heartF' : 'heart', 29, 1.6) +
-          '<p data-like-count="' + p.id + '">' + CG.compact(CG.likeCount(p)) + '</p></button>' +
+          '<p data-like-count="' + p.id + '">' + CG.countText(CG.likeCount(p)) + '</p></button>' +
         '<button class="a" data-act="comments" data-id="' + p.id + '">' + CG.icon('comment', 29, 1.6) +
-          '<p data-comment-count="' + p.id + '">' + CG.compact(p.comments || 0) + '</p></button>' +
+          '<p data-comment-count="' + p.id + '">' + CG.countText(p.comments || 0) + '</p></button>' +
         '<button class="a' + (p.reposted ? ' reposted' : '') + '" data-act="repost" data-id="' + p.id + '" data-size="29">' +
           CG.icon('repost', 29, p.reposted ? 2.2 : 1.6) +
-          '<p data-repost-count="' + p.id + '">' + CG.compact(p.reposts || 0) + '</p></button>' +
+          '<p data-repost-count="' + p.id + '">' + CG.countText(p.reposts || 0) + '</p></button>' +
         '<button class="a" data-act="share" data-id="' + p.id + '">' + CG.icon('send', 29, 1.6) +
-          '<p data-share-count="' + p.id + '">' + CG.compact(p.shares || 0) + '</p></button>' +
+          '<p data-share-count="' + p.id + '">' + CG.countText(p.shares || 0) + '</p></button>' +
         '<button class="a" data-act="save" data-id="' + p.id + '" data-size="29" data-rail="1">' +
-          CG.icon(CG.isSaved(p.id) ? 'bookmarkF' : 'bookmark', 29, 1.6) + '<p>' + CG.compact(p.saves || 0) + '</p></button>' +
+          CG.icon(CG.isSaved(p.id) ? 'bookmarkF' : 'bookmark', 29, 1.6) + '<p>' + CG.countText(p.saves || 0) + '</p></button>' +
         '<button class="a" style="height:30px;padding-top:8px" data-act="menu" data-id="' + p.id + '">' + CG.icon('lines', 23, 1.8) + '</button>' +
       '</div>' +
-      '<div class="r-bottom"><div class="r-user"><div class="ring"><img src="' + CG.avatarOf(p.user) + '" alt=""></div>' +
-        '<div style="min-width:0"><div class="u" data-act="user" data-user="' + CG.esc(p.user) + '">' + CG.esc(p.user) + '</div>' +
-        '<div class="r-music">' + CG.icon('music', 13, 1.7) + ' ' + CG.esc(p.audio || 'Original audio') + '</div></div>' +
+      '<div class="r-bottom"><div class="r-user"><div class="ring" data-act="user" data-user="' + CG.esc(p.user) + '"><img src="' + CG.avatarOf(p.user) + '" alt=""></div>' +
+        '<div class="r-who"><div class="u" data-act="user" data-user="' + CG.esc(p.user) + '"><span class="r-name">' + CG.esc(p.user) + '</span>' + CG.verified(p.user) + '</div>' +
+        '<div class="r-music">' + CG.icon('music', 13, 1.7) + '<span>' + CG.esc(p.audio || 'Original audio') + '</span></div></div>' +
         CG.followBtn(p.user) + '</div>' +
-        (p.caption ? '<div class="r-cap">' + CG.esc(p.caption) + '</div>' : '') + '</div></section>';
+        (p.caption ? '<div class="r-cap"><span class="r-cap-text">' + CG.esc(p.caption) + '</span>' +
+          (p.caption.length > 72 ? '<button class="r-more" data-more>more</button>' : '') + '</div>' : '') + '</div>' +
+      (p.mediaType === 'video' ? '<div class="r-progress" role="slider" aria-label="Video progress"><i></i></div><div class="r-loading" hidden></div>' : '') +
+      '</section>';
   }
 
   var body = CG.D.reels.length ? CG.D.reels.map(reel).join('')
@@ -49,6 +52,34 @@ CG.pages.reels = function (el) {
       v.muted = !v.muted;
       CG.toast(v.muted ? 'Muted' : 'Sound on');
     }
+  });
+  /* progress bars: dynamic, tap/drag to seek; loading spinner while buffering */
+  scroller.querySelectorAll('.reel').forEach(function (r) {
+    var v = r.querySelector('video'), bar = r.querySelector('.r-progress'), spin = r.querySelector('.r-loading');
+    if (!v || !bar) return;
+    var fill = bar.querySelector('i'), raf = 0;
+    function paint() { fill.style.width = (v.duration ? Math.min(100, v.currentTime / v.duration * 100) : 0) + '%'; }
+    function loop() { paint(); if (!v.paused) raf = requestAnimationFrame(loop); }
+    v.addEventListener('play', function () { cancelAnimationFrame(raf); loop(); if (spin) spin.hidden = true; });
+    v.addEventListener('pause', paint); v.addEventListener('timeupdate', paint);
+    v.addEventListener('loadedmetadata', paint); v.addEventListener('seeked', paint);
+    v.addEventListener('waiting', function () { if (spin) spin.hidden = false; });
+    ['playing','canplay','seeked','loadeddata','pause'].forEach(function (ev) { v.addEventListener(ev, function () { if (spin) spin.hidden = true; }); });
+    function seek(e) {
+      var b = bar.getBoundingClientRect();
+      if (v.duration) v.currentTime = Math.max(0, Math.min(1, (e.clientX - b.left) / b.width)) * v.duration;
+      paint();
+    }
+    bar.addEventListener('pointerdown', function (e) {
+      e.preventDefault(); e.stopPropagation(); bar.setPointerCapture(e.pointerId); seek(e);
+      var mv = function (x) { seek(x); };
+      bar.addEventListener('pointermove', mv);
+      bar.addEventListener('pointerup', function () { bar.removeEventListener('pointermove', mv); }, {once:true});
+    });
+  });
+  scroller.addEventListener('click', function (e) {
+    var m = e.target.closest && e.target.closest('[data-more]');
+    if (m) { var c = m.closest('.r-cap'); c.classList.toggle('open'); m.textContent = c.classList.contains('open') ? 'less' : 'more'; }
   });
   scroller.querySelectorAll('.reel').forEach(function (r) { r.dataset.dbl = r.dataset.reel; });
 };

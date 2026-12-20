@@ -217,3 +217,18 @@ fixed bottom bar stays (white, black on Reels) — only glyphs matched.
 SVG (24 box): `M5.05 9h13.9M5.05 15h9`, stroke-width 2.1 in the path
 (round caps included in widths). Same glyph proportionally in post detail
 (22 box) and Reels rail (23 box, white on black).
+
+## Reels correction (WA0018 reference vs WA0008 ours, 2026-12-20)
+
+PIL bright-pixel clusters. Ref 716x1600 scale .5447, nav top y1490; ours
+702x1600 scale .5556, nav y1520. Icon centres above nav (CSS): ref heart 352,
+comment 292, repost 230, share 167, save 106, menu 44 (pitch ~61-62, glyph
+~22, count digits 14px ref = 12px font, centre x363); ours were ~339/278/211/
+156/97/37 — same pitch, whole rail ~10px too low. Fixed: rail bottom 24->36,
+pitch 62, counts fixed 15px line, 0 = no number. Header titles already at
+x110 (ref 109); top 14->18, Friends dots O20 overlap 7. Creator avatar O41,
+Follow 63x29 outlined r8 (other users only), blue seal tick when verified,
+audio truncates before button. Caption 14/1.35, 2 lines + more/less.
+Progress: ref bright row y1487-1490 just above nav => 2px white track/fill at
+reel bottom, 14px touch area, rAF/timeupdate, tap/drag seek, buffering spinner.
+Short screens (<=620h): pitch 54, bottom 26.

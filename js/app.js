@@ -64,7 +64,7 @@ CG.paintCounts = function (id) {
   var it = CG.findItem(id); if (!it) return;
   [['like', it.likes], ['comment', it.comments], ['repost', it.reposts], ['share', it.shares]].forEach(function (k) {
     document.querySelectorAll('[data-' + k[0] + '-count="' + id + '"]').forEach(function (c) {
-      c.textContent = c.tagName === 'P' ? CG.compact(k[1] || 0) : CG.countText(k[1]);
+      c.textContent = CG.countText(k[1]); /* 0 = no number, Home and Reels alike */
     });
   });
   /* "View all X comments" under the caption is a count too — without this
@@ -143,7 +143,7 @@ CG.paintSave = function (id) {
   document.querySelectorAll('[data-act="save"][data-id="' + id + '"]').forEach(function (b) {
     var size = +b.dataset.size || 27;
     CG._swapIcon(b, on ? 'bookmarkF' : 'bookmark', size, 1.7);
-    var p = b.querySelector('p'); if (p) p.textContent = CG.compact(item ? (item.saves || 0) : 0);
+    var p = b.querySelector('p'); if (p) p.textContent = CG.countText(item ? (item.saves || 0) : 0);
   });
 };
 

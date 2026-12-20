@@ -164,6 +164,14 @@ input,textarea{font-family:inherit;color:var(--text)}
 @media(max-height:620px){.rail{bottom:26px}.rail .a{height:54px}.shade-b{height:150px}}
 
 /* ---------- inbox ---------- */
+/* FULL TEXT AUDIT 2026-12-20 v17 (WA0016 PIL, scale .5447; Inter cap
+   .7275em, x .5459em from font files). Caps img->px: username x-h 19img
+   =19/700 (width 147.6 exact, ls 0), search cap19=14, Filter cap17=13/600,
+   bubble cap13=10.5 lh12.5, notes labels cap15=11.5, Location cap12=9.5/600,
+   tabs cap15=11.5/600 ls-.6 ('Primary' 39.2 exact), chats cap17=13/400
+   (unread 600). Small text WAS 1.5-2px too big before - the main mismatch.
+   Inter runs 0% wider at 14-19px, ~10% at 10-12px; negative ls recovers
+   the word widths to within ~1px, letterforms stay Inter. */
 /* Re-measured 2026-12-20, WA0016 (716px, scale .5447, status bar out),
    light colours: header glyphs brief 20.7x18.5 x17, trend x57, dots
    13.6x2.7 x316, compose 20.2x20.7 x353, username 19/700 centred with
@@ -175,18 +183,18 @@ input,textarea{font-family:inherit;color:var(--text)}
    preview 14 grey, unread = 600 black + O8 red dot. */
 .i-head,.p-head{height:calc(52px + var(--sat));padding:var(--sat) 13px 0;position:relative;display:flex;align-items:center}
 .i-head .i-ic{padding:2px}
-.i-head .hname{padding:4px 2px}
+.i-head .hname{padding:4px 2px;letter-spacing:0;gap:4px}  /* Inter 19/700 width = ref 147.6 exactly; -.5 ls shrank it */
 .i-search{display:flex;align-items:center;gap:14px;padding:12px 15px 0}
 .i-search .pill{flex:1;height:41px;border-radius:21px;padding:0 15px;gap:11px;color:#262626}
-.i-search .pill input{font-size:15.5px}
-.filter{font-size:14.5px;font-weight:600;flex:none;letter-spacing:-.2px;padding:6px 0}
+.i-search .pill input{font-size:14px;letter-spacing:0}  /* cap 19img=10.3CSS -> 14.2px Inter; width exact */
+.filter{font-size:13px;font-weight:600;flex:none;letter-spacing:-.3px;padding:6px 0}  /* cap 17img, w30.0 */
 .notes{display:flex;align-items:flex-start;gap:11px;overflow-x:auto;scrollbar-width:none;padding:50px 12px 2px}
 .note{display:block;position:relative;width:80px;flex:none;text-align:center;padding:0}
-.note .bubble{top:-29px;left:3px;width:75px;padding:6px 7px;font-size:12px;line-height:1.22;border-radius:15px}
+.note .bubble{top:-25px;left:3px;width:75px;padding:6px 7px;font-size:10.5px;line-height:12.5px;letter-spacing:-.4px;border-radius:15px}  /* cap 13img=7.1, baselines 23img=12.5 apart, 'Unpopular' 47.9 */
 .note .ava{width:69px;height:69px;border-radius:50%;margin:0 auto}
 .note .globe{width:66px;height:66px;border-radius:50%;margin:1.5px auto 0;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:62px;line-height:1;filter:saturate(.88)}
-.note p{font-size:13.5px;line-height:16px;margin-top:3px;letter-spacing:-.2px}
-.note .loc{font-size:11px;line-height:13px;font-weight:600;color:#262626;white-space:nowrap}.note .loc b{color:var(--red);font-weight:700}
+.note p{font-size:11.5px;line-height:15px;margin-top:5px;letter-spacing:-.5px}  /* cap 15img=8.2, 'Your note' 47.4; margins keep section height/tabs Y */
+.note .loc{font-size:9.5px;line-height:12px;font-weight:600;letter-spacing:-.5px;color:#262626;white-space:nowrap}  /* cap 12img=6.5, w48.5 */.note .loc b{color:var(--red);font-weight:700}
 /* tabs re-measured 2026-12-20 (WA0016 PIL, 716px, scale .5447): pills
    x27/148/319/489, 109/158/156/199 img = 59.5/86/85/108.5 CSS, margins
    15/15, gaps 6.5-7.6, h55 img=30, corner fit ~15 img = r8 (was r9, too
@@ -197,7 +205,7 @@ input,textarea{font-family:inherit;color:var(--text)}
    11x19 img = 6x10.5 CSS, ~1.8 stroke, 7px after the word - a drawn SVG,
    not the font '>' glyph. Pill grey = search pill grey, as in reference. */
 .tabs{display:flex;gap:7px;padding:4px 15px 9px;overflow-x:auto;scrollbar-width:none}
-.tabs .tab{height:30px;border-radius:8px;background:var(--pill);display:flex;align-items:center;justify-content:center;gap:7px;font-size:12.5px;font-weight:600;letter-spacing:-.4px;padding:0 4px;flex:none;white-space:nowrap}
+.tabs .tab{height:30px;border-radius:8px;background:var(--pill);display:flex;align-items:center;justify-content:center;gap:7px;font-size:11.5px;font-weight:600;letter-spacing:-.6px;padding:0 4px;flex:none;white-space:nowrap}
 .tabs .tab .tchev{display:flex;flex:none;margin-right:-1px}
 .tabs .on{background:#000;color:#fff}
 .chat{display:flex;align-items:center;gap:18px;padding:0 16px 0 17px;height:69px;width:100%;text-align:left}
@@ -211,8 +219,8 @@ input,textarea{font-family:inherit;color:var(--text)}
    big, too spread. Now 13/400 both, line-height 16, ls-.35 (Inter wider
    than ref face: 'Sent a reel...' 160 CSS ref). Text block optical
    centre = avatar centre in ref, flex centre keeps that. */
-.chat .n{font-size:13px;font-weight:400;line-height:16px;letter-spacing:-.35px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.chat .m{display:flex;font-size:13px;font-weight:400;line-height:16px;color:#262626;letter-spacing:-.35px}
+.chat .n{font-size:13px;font-weight:400;line-height:16px;letter-spacing:-.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat .m{display:flex;font-size:13px;font-weight:400;line-height:16px;color:#262626;letter-spacing:-.3px}
 .chat .m .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .chat .m .w{flex:none;white-space:pre}
 .chat .reddot{width:8px;height:8px}
@@ -365,7 +373,7 @@ input,textarea{font-family:inherit;color:var(--text)}
 .empty-btns{display:flex;gap:10px;justify-content:center;margin-top:20px;flex-wrap:wrap}
 .empty-btns .primary,.empty-btns .ghost{width:auto;padding:11px 18px}
 .nav-badge{position:absolute;top:2px;right:2px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;
-  background:var(--red);color:#fff;font-size:10.5px;font-weight:700;display:flex;align-items:center;justify-content:center}
+  background:var(--red);color:#fff;font-size:10px;font-weight:700;letter-spacing:-.2px;display:flex;align-items:center;justify-content:center}
 .h-head .r{position:absolute}
 .user-list{padding:6px 14px 14px}
 .user-row{display:flex;align-items:center;gap:12px;padding:8px 0}

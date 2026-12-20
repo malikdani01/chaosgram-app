@@ -187,16 +187,32 @@ input,textarea{font-family:inherit;color:var(--text)}
 .note .globe{width:66px;height:66px;border-radius:50%;margin:1.5px auto 0;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:62px;line-height:1;filter:saturate(.88)}
 .note p{font-size:13.5px;line-height:16px;margin-top:3px;letter-spacing:-.2px}
 .note .loc{font-size:11px;line-height:13px;font-weight:600;color:#262626;white-space:nowrap}.note .loc b{color:var(--red);font-weight:700}
-.tabs{display:flex;gap:7px;padding:4px 13px 9px;overflow-x:auto;scrollbar-width:none}
-.tabs .tab{height:30px;border-radius:9px;background:var(--pill);display:flex;align-items:center;justify-content:center;gap:5px;font-size:13.5px;font-weight:600;letter-spacing:-.2px;padding:0 4px;flex:none}
-.tabs .tab span{font-size:15px;line-height:1;margin-top:-1px}
+/* tabs re-measured 2026-12-20 (WA0016 PIL, 716px, scale .5447): pills
+   x27/148/319/489, 109/158/156/199 img = 59.5/86/85/108.5 CSS, margins
+   15/15, gaps 6.5-7.6, h55 img=30, corner fit ~15 img = r8 (was r9, too
+   round). Text was the real mismatch: ref cap 16 img=8.7 CSS and
+   'Primary' only 39.2 wide inside an 86 pill (~23px air each side);
+   ours 13.5/600 gave 48 wide, cramped and chunky. Now 12.5/600 ls-.4
+   (Inter runs wider than the reference face). Requests chevron measured
+   11x19 img = 6x10.5 CSS, ~1.8 stroke, 7px after the word - a drawn SVG,
+   not the font '>' glyph. Pill grey = search pill grey, as in reference. */
+.tabs{display:flex;gap:7px;padding:4px 15px 9px;overflow-x:auto;scrollbar-width:none}
+.tabs .tab{height:30px;border-radius:8px;background:var(--pill);display:flex;align-items:center;justify-content:center;gap:7px;font-size:12.5px;font-weight:600;letter-spacing:-.4px;padding:0 4px;flex:none;white-space:nowrap}
+.tabs .tab .tchev{display:flex;flex:none;margin-right:-1px}
 .tabs .on{background:#000;color:#fff}
-.chat{display:flex;align-items:center;gap:17px;padding:0 16px 0 17px;height:69px;width:100%;text-align:left}
+.chat{display:flex;align-items:center;gap:18px;padding:0 16px 0 17px;height:69px;width:100%;text-align:left}
 .chat:active{background:#fafafa}
 .chat>div{flex:1;min-width:0}
 .chat img{width:49px;height:49px;border-radius:50%;flex:none}
-.chat .n{font-size:14.5px;font-weight:400;line-height:18px;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.chat .m{display:flex;font-size:14px;font-weight:400;line-height:17px;color:var(--sub);letter-spacing:-.2px}
+/* chat text re-measured 2026-12-20 (WA0016 PIL): name AND preview are the
+   SAME size - cap 17 img = 9.3 CSS both, baselines only 29 img = 15.8
+   apart, glyph stems 2-3 img (regular), preview sampled primary white
+   on dark, not faded grey. Ours was 14.5/14 on 18/17 line heights: too
+   big, too spread. Now 13/400 both, line-height 16, ls-.35 (Inter wider
+   than ref face: 'Sent a reel...' 160 CSS ref). Text block optical
+   centre = avatar centre in ref, flex centre keeps that. */
+.chat .n{font-size:13px;font-weight:400;line-height:16px;letter-spacing:-.35px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat .m{display:flex;font-size:13px;font-weight:400;line-height:16px;color:#262626;letter-spacing:-.35px}
 .chat .m .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .chat .m .w{flex:none;white-space:pre}
 .chat .reddot{width:8px;height:8px}
@@ -287,7 +303,7 @@ input,textarea{font-family:inherit;color:var(--text)}
    instead of clipping; at 412 the fluid grids/nav simply spread out. */
 @media(max-width:380px){
   .tabs{gap:5px;padding-left:10px;padding-right:10px}
-  .tabs .tab{width:auto!important;padding:0 13px}
+  .tabs .tab{width:auto!important;padding:0 16px}
   .hname{font-size:18px}
   .r-head .t{margin-left:38px}
   .r-head .f{margin-left:20px}
@@ -314,7 +330,7 @@ input,textarea{font-family:inherit;color:var(--text)}
 @media(max-width:345px){
   .hname{font-size:15px;gap:4px}
   .tabs{gap:4px;padding-left:8px;padding-right:8px}
-  .tabs .tab{padding:0 9px;font-size:13px}
+  .tabs .tab{padding:0 11px;font-size:12px}
   .word{font-size:27px}
   .r-head .t{margin-left:20px;font-size:18.5px}
   .r-head .f{margin-left:16px;font-size:18px}
@@ -357,7 +373,7 @@ input,textarea{font-family:inherit;color:var(--text)}
 .user-main img{width:46px;height:46px;border-radius:50%;flex:none}
 .user-main b{display:block;font-size:14.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .user-main small{display:block;font-size:13.5px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.chat.unread .n,.chat.unread .m{font-weight:600;color:var(--text)}  /* unread only; read stays regular/grey */
+.chat.unread .n,.chat.unread .m{font-weight:600;color:var(--text)}  /* unread only: 600 at 13px reads clearly bold, not chunky; read = regular */
 .p-btns button.follow-cta{background:var(--blue);color:#fff}
 /* skeleton while a profile loads */
 .skel{padding:16px}

@@ -250,3 +250,11 @@ all/unread, editable note (localStorage), archive/insights/more/account/map
 sheets, compose, tabs, unread clears on open. No presence in backend, so
 no fake online dot. DOM probe @390: pill 64/41, bubble 126, avatar 155 O69,
 tabs 262 h30, chat 301 avatar 311 O49 text 83 — exact.
+
+## Inbox tabs + chat text re-measured (WA0016 PIL, 2026-12-20)
+Pills x27/148/319/489 img, w109/158/156/199 = 59.5/86/85/108.5 CSS,
+margins 15/15, gaps ~7, h30, corner r8 (was r9). Tab text cap 8.7 CSS,
+Primary 39.2 wide in 86 pill: 12.5/600 ls-.4 (was 13.5, cramped).
+Requests chevron 6x10.5 SVG, 1.8 stroke, 7px gap. Chat name+preview
+same size: cap 9.3 both, baselines 15.8 apart, regular stems, preview
+primary colour sampled: 13/400 both lh16 ls-.35; unread 600 both.

@@ -10,7 +10,8 @@
    search filters, Filter = all/unread, note is editable, archive/insights/
    more/account open sheets, compose starts a chat. */
 CG.pages.inbox = function (el) {
-  var widths = {All:61, Primary:86, General:85, Requests:108};
+  var widths = {All:59.5, Primary:86, General:85, Requests:108.5};
+  var tchev = '<span class="tchev"><svg width="6" height="10.5" viewBox="0 0 6 10.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1.1 1.1 4.9 5.25 1.1 9.4"/></svg></span>';
   var note = 'Unpopular opinion…';
   try { note = localStorage.getItem('cg-note') || note; } catch (e) {}
   var globe = '🌍';
@@ -30,7 +31,7 @@ CG.pages.inbox = function (el) {
       '<button class="note" id="i-map"><div class="globe">' + globe + '</div><p>Map</p></button></div>' +
     '<div class="tabs" id="inbox-tabs">' + Object.keys(widths).map(function (t) {
         return '<button class="tab' + (CG.inboxTab === t ? ' on' : '') + '" style="width:' + widths[t] + 'px" data-tab="' + t + '">' +
-               t + (t === 'Requests' ? ' <span>›</span>' : '') + '</button>';
+               t + (t === 'Requests' ? tchev : '') + '</button>';
       }).join('') + '</div>' +
     '<div id="chat-list"></div>';
 

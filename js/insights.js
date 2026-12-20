@@ -14,7 +14,7 @@
 var PINK = '#ef009c', PURPLE = '#8c34ea';
 function info(t) {
   return '<button class="ins-info" data-ins-info="' + CG.esc(t) + '" aria-label="About this">' +
-    '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#555" stroke-width="1.7"><circle cx="12" cy="12" r="9.2"/><path d="M12 11v5.4" stroke-linecap="round"/><circle cx="12" cy="7.8" r="1.15" fill="#555" stroke="none"/></svg></button>';
+    '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#555" stroke-width="1.7"><circle cx="12" cy="12" r="9.2"/><path d="M12 11v5.4" stroke-linecap="round"/><circle cx="12" cy="7.8" r="1.15" fill="#555" stroke="none"/></svg></button>';
 }
 function h2(t, note) { return '<div class="ins-h"><h2>' + t + '</h2>' + info(note || t) + '</div>'; }
 function pct(n) { return (Math.round((Number(n) || 0) * 10) / 10).toFixed(1) + '%'; }
@@ -52,9 +52,13 @@ function chart(points, opts) {
   var fmt = opts.fmt || axis;
   var grid = [0, .5, 1].map(function (f) {
     var y = Y(max * f);
+    /* yInside (views chart, WA0030/33/39): top label sits ~8 BELOW its
+       gridline and 0 ~9 ABOVE the baseline; middle stays centred.
+       Retention/engagement labels are centred, so this is opt-in. */
+    var ly = y + 4 + (opts.yInside ? (f === 1 ? 8 : f === 0 ? -9 : 0) : 0);
     var lab = opts.yLabelAlign === 'start'
-      ? '<text x="0" y="' + (y + 4) + '" text-anchor="start" class="' + ax + '">' + fmt(max * f) + '</text>'
-      : '<text x="' + (L - 8) + '" y="' + (y + 4) + '" text-anchor="end" class="' + ax + '">' + fmt(max * f) + '</text>';
+      ? '<text x="0" y="' + ly + '" text-anchor="start" class="' + ax + '">' + fmt(max * f) + '</text>'
+      : '<text x="' + (L - 8) + '" y="' + ly + '" text-anchor="end" class="' + ax + '">' + fmt(max * f) + '</text>';
     return '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y + '" y2="' + y + '" stroke="' +
       (opts.grid || '#e3e3e3') + '" stroke-width="' + (opts.gridW || 1) + '"/>' + lab;
   }).join('');
@@ -153,7 +157,7 @@ CG.openInsights = function (id) {
       pts.push([Math.max(0, Math.min(1, (new Date(e.at).getTime() - start) / (end - start))), n]);
     });
     pts.push([1, n]);
-    return chart(pts, {t:37, plot:119, l:40, r:1, b:20, grid:'#e8e8e8', gridW:.8, xDy:16, stroke:2.4,
+    return chart(pts, {t:37, plot:119, l:40, r:1, b:20, grid:'#e8e8e8', gridW:.8, xDy:16, stroke:2.4, yInside:true,
       xLabels:[dayLabel(start), dayLabel((start + end) / 2), dayLabel(end)]});
   }
   function overview() {
@@ -192,10 +196,10 @@ CG.openInsights = function (id) {
           : CG.icon(r[0], r[0] === 'bookmarkP' ? 16 : r[0] === 'commentP' ? 21 : 19, 1.7);
         return '<div class="ins-rate"><span class="ins-rate-ic">' + ic + '</span><span class="ins-rate-name">' + r[1] + '</span><b>' + pct(r[2]) + '</b></div>';
       }).join('') + '</div>' +
-      (video ? '<div class="ins-sec">' + h2('How long people watched your ' + noun.toLowerCase()) +
+      (video ? '<div class="ins-sec ins-sec-ret">' + h2('How long people watched your ' + noun.toLowerCase()) +
         thumb('ins-thumb small', true) +
-        chart(ret, {max:100, fmt:function (n) { return Math.round(n) + '%'; }, t:67, plot:120, l:38, r:13, b:14}) + '</div>' : '') +
-      '<div class="ins-sec">' + h2('Top sources of views') +
+        chart(ret, {max:100, fmt:function (n) { return Math.round(n) + '%'; }, t:67, plot:120, l:38, r:13, b:14, yLabelAlign:'start'}) /* ref labels LEFT at x16.7, not right-aligned */ + '</div>' : '') +
+      '<div class="ins-sec ins-sec-src">' + h2('Top sources of views') +
       order.map(function (k) { return bar(k, rate(src[k] || 0, srcTotal)); }).join('') + '</div>' +
       '<div class="ins-sec ins-ad"><div class="ins-h"><h2>Ad</h2></div>' +
       '<button class="ins-boost" data-ins-boost>' + CG.icon('trend', 22, 1.8) +
@@ -210,7 +214,7 @@ CG.openInsights = function (id) {
     return (video ? '<div class="ins-sec">' + h2('When people liked your ' + noun.toLowerCase()) +
         chart(pts, {max:Math.max(20, ceiling(Math.max.apply(null, pts.map(function (x) { return x[1]; })))),
                     fmt:function (n) { return Math.round(n) + '%'; },
-                    xLabels:['0:00', '', dur ? clock(dur) : ''], t:60, plot:143, l:41, r:12, b:26,
+                    xLabels:['0:00', '', dur ? clock(dur) : ''], t:58.7, plot:143.4, l:41, r:12, b:26.9,
                     grid:'#dedede', stroke:2.9, yLabelAlign:'start', ax:'eng'}) + '</div>' : '') +
       '<div class="ins-sec ins-sec-late ins-sec-kv">' + h2('Actions after viewing') +
       kv('Follows', D.follows) + kv('Profile visits', D.profile_visits) + '</div>' +

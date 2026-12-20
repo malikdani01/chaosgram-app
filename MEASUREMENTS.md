@@ -258,3 +258,29 @@ Primary 39.2 wide in 86 pill: 12.5/600 ls-.4 (was 13.5, cramped).
 Requests chevron 6x10.5 SVG, 1.8 stroke, 7px gap. Chat name+preview
 same size: cap 9.3 both, baselines 15.8 apart, regular stems, preview
 primary colour sampled: 13/400 both lh16 ls-.35; unread 600 both.
+
+## Search correction (WA0020 reference vs WA0012 ours, 2026-12-20)
+
+Light theme ("Search with AI", only Reels dark). PIL pixel maps, 716px,
+scale .5447, status bar (y80) out: pill x20-635 y88-161 = x11 335x40.3
+capsule r21, grid top y188 = 58.8 (14.2 under pill); sparkle-search
+glyph 25x25 ref = 13.6 (circle O22 ref, gap+4-point star top-right,
+handle), 12 inside pill, text 9.3 after it; text cap 19 ref / width
+137.8 = 14.5/400 PRIMARY colour (white on dark shot -> #262626 light,
+not grey); bookmark x660-689 y108-141 = 16.3x18.5, near-square corners,
+stroke 2.2, deep V, 14.2 from right, 13.6 after pill (new `bookmarkS`).
+Grid exact already: tiles 236x316 ref = 128.5x172.1 (0.747, ~3:4),
+gutters 4 ref = 2.2, edge to edge, centre crop.
+Reel tiles: NO play badge anywhere in the reference (ours had one -
+removed from Search; Profile keeps its own). Eye is not an outline:
+thick upper-lid arc + filled pupil with highlight notch, 10.3x7.1,
+7.6 in / glyph bottom 10.9 above tile bottom; count x42 ref,
+digits 14 ref = 10.5/600 ls-.2 (2M/783K/37.4M widths within 1px),
+shade only under an overlay. Views: `views_count` (or old
+`view_count`), compact 783K/2M/6.3M, 0/missing = no overlay at all;
+POST /posts/:id/view once per reel per session when it actually plays
+in the Reels player (photo reels: on screen), silent on failure.
+Explore dedupes repeated media and separates same-user neighbours;
+reel tile -> Reels player on that reel, post -> detail, bookmark ->
+saved. DOM probe @390: pill 11/4.5 335x40.3, grid 59, tile 128.5x172,
+gutter 2.2, 0 play badges.

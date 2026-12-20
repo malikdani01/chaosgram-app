@@ -190,6 +190,7 @@ document.addEventListener('click', function (e) {
   else if (act === 'comments') CG.openComments(id);
   else if (act === 'menu') CG.openMenu(id);
   else if (act === 'detail') CG.openDetail(id);
+  else if (act === 'open-reel') CG.openReel(id);
   else if (act === 'chat') CG.openChat(id);
   else if (act === 'story') CG.openStory(b.dataset.user, b.dataset.img);
   else if (act === 'notifications') CG.openNotifications();

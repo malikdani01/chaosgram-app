@@ -186,15 +186,67 @@ CG.postCard = function (p) {
     CG.postActions(p) + CG.postMeta(p) + '</article>';
 };
 
-/* 3-column grid tile (Search + Profile): 128.5 x 172, gap 2.2 */
+/* 3-column grid tile (Search + Profile): 128.5 x 172, gap 2.2.
+   WA0020 re-measured 2026-12-20: Search reel tiles have NO play badge
+   top-right (all 12 visible tiles checked) - only eye + count bottom
+   left, and only when the count is real (>0). The play badge stays
+   opt-in for Profile, whose own reference does show it. The bottom
+   shade likewise only exists under a views overlay / caption, so
+   plain photos are not darkened. Centre crop = object-fit:cover. */
 CG.tile = function (item, opts) {
   opts = opts || {};
-  return '<button class="tile" data-act="detail" data-id="' + item.id + '">' + CG.media(item) +
-    '<div class="shade"></div>' +
-    (opts.play || item.mediaType === 'video' ? '<span class="playic">' + CG.icon('playBadge', 20, 1.8) + '</span>' : '') +
+  var views = item.kind === 'reel' && item.viewCount > 0 ? CG.compact(item.viewCount) : null;
+  var act = opts.reelNav && item.kind === 'reel' ? 'open-reel' : 'detail';
+  return '<button class="tile" data-act="' + act + '" data-id="' + item.id + '">' + CG.media(item) +
+    (views || (opts.caption && item.caption) ? '<div class="shade"></div>' : '') +
+    (opts.play ? '<span class="playic">' + CG.icon('playBadge', 20, 1.8) + '</span>' : '') +
     (opts.caption && item.caption ? '<div class="cap">' + CG.esc(item.caption) + '</div>' : '') +
-    (item.views != null ? '<div class="views">' + CG.icon('eye', 16, 1.8) + ' ' + CG.esc(item.views) + '</div>' : '') +
+    (views ? '<div class="views">' + CG.icon('eyeV', 11.5, 1.8) + '<span>' + CG.esc(views) + '</span></div>' : '') +
     '</button>';
+};
+
+/* Reel tile -> the Reels player, landed on that reel (not a detail page).
+   A reel found in Explore/search may not be in the loaded reels list yet,
+   so it is put at the front and the page re-rendered first. */
+CG.openReel = function (id) {
+  var it = CG.findItem(id); if (!it) return;
+  if (!CG.D.reels.some(function (r) { return String(r.id) === String(id); })) {
+    CG.D.reels.unshift(it);
+    CG.pages.reels(document.getElementById('page-reels'));
+  }
+  if (CG.go) CG.go('#/reels'); else location.hash = '#/reels';
+  var sec = document.querySelector('#page-reels .reel[data-reel="' + id + '"]');
+  var sc = document.getElementById('reel-scroll');
+  if (sec && sc) {
+    sc.scrollTop = sec.offsetTop;
+    var v = sec.querySelector('video');
+    if (v) { var p = v.play(); if (p) p.catch(function () {}); }
+  }
+};
+
+/* One view per reel per app session, registered only when the reel is
+   actually playing in the Reels player. Silent on any failure (older API
+   without the endpoint, offline) - a view count must never break playback.
+   The local count is updated from the server's answer when it gives one,
+   so the Explore eye appears without a reload. */
+CG._viewedReels = CG._viewedReels || {};
+CG.registerView = function (id) {
+  if (!id || CG._viewedReels[id]) return;
+  CG._viewedReels[id] = true;               /* debounce first: play fires often */
+  try {
+    CG.api('/posts/' + encodeURIComponent(id) + '/view', {method:'POST'})
+      .then(function (j) {
+        var it = CG.findItem(id); if (!it || !j) return;
+        var n = j.views_count !== undefined ? j.views_count
+              : j.view_count !== undefined ? j.view_count
+              : j.post && (j.post.views_count !== undefined ? j.post.views_count : j.post.view_count);
+        if (n !== undefined && n !== null) {
+          it.viewCount = Number(n) || 0;
+          it.views = it.viewCount > 0 ? CG.compact(it.viewCount) : null;
+        }
+      })
+      .catch(function () {});
+  } catch (e) {}
 };
 
 CG.empty = function (title, text) {

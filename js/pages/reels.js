@@ -60,7 +60,8 @@ CG.pages.reels = function (el) {
     var fill = bar.querySelector('i'), raf = 0;
     function paint() { fill.style.width = (v.duration ? Math.min(100, v.currentTime / v.duration * 100) : 0) + '%'; }
     function loop() { paint(); if (!v.paused) raf = requestAnimationFrame(loop); }
-    v.addEventListener('play', function () { cancelAnimationFrame(raf); loop(); if (spin) spin.hidden = true; });
+    v.addEventListener('play', function () { cancelAnimationFrame(raf); loop(); if (spin) spin.hidden = true;
+      if (CG.current === 'reels') CG.registerView(r.dataset.reel); });
     v.addEventListener('pause', paint); v.addEventListener('timeupdate', paint);
     v.addEventListener('loadedmetadata', paint); v.addEventListener('seeked', paint);
     v.addEventListener('waiting', function () { if (spin) spin.hidden = false; });
@@ -82,4 +83,14 @@ CG.pages.reels = function (el) {
     if (m) { var c = m.closest('.r-cap'); c.classList.toggle('open'); m.textContent = c.classList.contains('open') ? 'less' : 'more'; }
   });
   scroller.querySelectorAll('.reel').forEach(function (r) { r.dataset.dbl = r.dataset.reel; });
+  /* a photo reel has no play event: count it when it is the one on screen */
+  if (window.IntersectionObserver) {
+    var vio = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (e.isIntersecting && CG.current === 'reels' && !e.target.querySelector('video'))
+          CG.registerView(e.target.dataset.reel);
+      });
+    }, {root:scroller, threshold:0.6});
+    scroller.querySelectorAll('.reel').forEach(function (r) { vio.observe(r); });
+  }
 };

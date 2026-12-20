@@ -1,16 +1,37 @@
-/* MAIN PAGE 4 — Search (measured: capsule pill, 3 cols, gap 2.2, tiles 128.5x172)
+/* MAIN PAGE 4 — Search (WA0020: pill 335x40.3 capsule, sparkle-search, 3 cols, gap 2.2, tiles 128.5x172, no play badge, eye+real views only)
    Data: GET /explore, and GET /search?q= while typing (users + posts). */
 CG.pages.search = function (el) {
   el.innerHTML =
-    '<div class="s-head"><div class="pill">' + CG.icon('search', 19, 1.8) +
+    '<div class="s-head"><div class="pill">' + CG.icon('sparkSearch', 17, 1.9) +
       '<input id="search-q" placeholder="Search with AI" autocomplete="off" autocapitalize="none"></div>' +
-      '<button class="icon-btn" data-act="saved" aria-label="Saved">' + CG.icon('bookmark', 26, 1.55) + '</button></div>' +
+      '<button class="icon-btn" data-act="saved" aria-label="Saved">' + CG.icon('bookmarkS', 24, 1.8) + '</button></div>' +
     '<div id="search-body"></div>';
 
   var body = el.querySelector('#search-body'), input = el.querySelector('#search-q');
+  /* Explore order: the same photo uploaded twice (or returned twice) shows
+     ONCE - Ammar's shot had the dog and the strawberries repeated in the
+     first screen - and one person's posts are not left sitting next to
+     each other when something else is close by in the list. Ranking is
+     otherwise the server's. */
+  function tidy(items) {
+    var seen = {}, out = [];
+    items.forEach(function (i) {
+      var k = i.src || i.id;
+      if (seen[k] || seen['#' + i.id]) return;
+      seen[k] = seen['#' + i.id] = true; out.push(i);
+    });
+    for (var n = 1; n < out.length; n++) {
+      if (out[n].user !== out[n - 1].user) continue;
+      for (var m = n + 1; m < Math.min(out.length, n + 7); m++) {
+        if (out[m].user !== out[n - 1].user) { out.splice(n, 0, out.splice(m, 1)[0]); break; }
+      }
+    }
+    return out;
+  }
   function explore() {
-    body.innerHTML = CG.D.explore.length
-      ? '<div class="grid">' + CG.D.explore.map(function (i) { return CG.tile(i); }).join('') + '</div>'
+    var items = tidy(CG.D.explore);
+    body.innerHTML = items.length
+      ? '<div class="grid">' + items.map(function (i) { return CG.tile(i, {reelNav:true}); }).join('') + '</div>'
       : '<div class="empty"><b>Nothing here yet</b>When people share photos and reels, they will show up here.' +
         '<div class="empty-btns"><button class="primary" data-act="create">Share the first one</button></div></div>';
   }
@@ -32,7 +53,7 @@ CG.pages.search = function (el) {
         }
         body.innerHTML =
           (users.length ? '<div class="user-list">' + users.map(function (u) { return CG.userRow(u); }).join('') + '</div>' : '') +
-          (posts.length ? '<div class="grid">' + posts.map(function (i) { return CG.tile(i); }).join('') + '</div>' : '');
+          (posts.length ? '<div class="grid">' + posts.map(function (i) { return CG.tile(i, {reelNav:true}); }).join('') + '</div>' : '');
       }).catch(function (e) {
         if (mine !== seq) return;
         body.innerHTML = CG.empty('Search failed', e.message || 'Try again in a moment.');

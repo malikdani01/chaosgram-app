@@ -34,6 +34,16 @@ repost:'<path d="M4 14v-4a4.5 4.5 0 0 1 4.5-4.5H19"/><path d="m15.7 2.3 3.3 3.2-
 person:'<circle cx="12" cy="12" r="8.8"/><circle cx="12" cy="9.7" r="3"/><path d="M6.7 19.4c1-2.8 2.9-4.1 5.3-4.1s4.3 1.3 5.3 4.1"/>',
 personF:'<circle cx="12" cy="12" r="9" fill="currentColor" stroke="none"/><circle cx="12" cy="9.7" r="3" style="stroke:var(--cutout,#fff)"/><path d="M6.7 19.4c1-2.8 2.9-4.1 5.3-4.1s4.3 1.3 5.3 4.1" style="stroke:var(--cutout,#fff)"/>',
 eye:'<path d="M2.2 12S5.8 5.8 12 5.8 21.8 12 21.8 12 18.2 18.2 12 18.2 2.2 12 2.2 12Z"/><circle cx="12" cy="12" r="3.1"/>',
+/* Search (WA0020 pixel map, 716px, scale .5447). Views eye is NOT an
+   outline eye: only a thick upper-lid arc (x14-32, top 33 above tile
+   bottom, ends 26 above, stroke ~2.5 ref) + a FILLED pupil (x19-27,
+   O9 ref) with a small highlight notch at its top right. Glyph
+   19x13 ref = 10.3x7.1 CSS, drawn large in the 24 box and shown at
+   11.5. Header bookmark x660-689 y108-141 = 16.3x18.5 CSS, near-square
+   top corners, stroke 4 ref = 2.2, deep V (apex centre y129 ref);
+   drawn true-size in the 24 box, so the header shows it at 24. */
+eyeV:'<path stroke-width="2.7" d="M2.4 13.2C4.8 7.6 8.2 5 12 5s7.2 2.6 9.6 8.2"/><path fill="currentColor" stroke="none" fill-rule="evenodd" d="M12 10a5 5 0 1 0 0 10 5 5 0 1 0 0-10Zm3.1.2a1.9 1.9 0 1 0 0 3.8 1.9 1.9 0 1 0 0-3.8Z"/>',
+bookmarkS:'<path stroke-width="2.1" d="M4.9 20.2V4.4q0-.6.6-.6h13q.6 0 .6.6v15.8L12 14.2Z"/>',
 dots:'<circle cx="4.5" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="19.5" cy="12" r="1.7" fill="currentColor" stroke="none"/>',
 /* 2-line menu, re-measured 2026-12-20 from Ammar's WA0006 close-up
      (1080px wide, avatar ring 99px = app O36, scale .364): top line 44px

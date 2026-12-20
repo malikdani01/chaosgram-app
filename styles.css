@@ -57,8 +57,12 @@ input,textarea{font-family:inherit;color:var(--text)}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2.2px}
 .tile{position:relative;overflow:hidden;background:#efefef;aspect-ratio:128.5/172;padding:0;text-align:left}
 .tile img,.tile video{width:100%;height:100%}
-.tile .shade{position:absolute;left:0;right:0;bottom:0;height:38px;background:linear-gradient(transparent,rgba(0,0,0,.42));pointer-events:none}
-.views{position:absolute;left:7px;bottom:7px;display:flex;align-items:center;gap:4px;font-size:12px;font-weight:600;color:#fff;text-shadow:0 1px 5px rgba(0,0,0,.9);pointer-events:none}
+.tile .shade{position:absolute;left:0;right:0;bottom:0;height:36px;background:linear-gradient(transparent,rgba(0,0,0,.38));pointer-events:none}
+/* WA0020: eye x14 ref = 7.6 CSS in, glyph bottom 20 ref = 10.9 above the
+   tile bottom, count starts x42 ref (4.9 after the eye), digits 14 ref
+   = 7.6 CSS -> 10.5/600 Inter (widths: 2M/783K/37.4M within 1px). */
+.views{position:absolute;left:7.6px;bottom:9px;display:flex;align-items:center;gap:4.6px;font-size:10.5px;font-weight:600;letter-spacing:-.2px;line-height:1;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.85),0 0 2px rgba(0,0,0,.55);pointer-events:none}
+.views .ic{filter:drop-shadow(0 1px 2px rgba(0,0,0,.7))}
 .playic{position:absolute;top:7px;right:7px;color:#fff;filter:drop-shadow(0 1px 3px rgba(0,0,0,.7));pointer-events:none}
 .tile .cap{position:absolute;left:0;right:0;bottom:27px;text-align:center;font-size:11.5px;font-weight:700;color:#fff;padding:0 6px;text-shadow:0 1px 5px rgba(0,0,0,.95);line-height:1.25;pointer-events:none}
 .empty{padding:56px 32px;text-align:center;color:var(--sub);font-size:14.5px;line-height:1.55}
@@ -230,9 +234,18 @@ input,textarea{font-family:inherit;color:var(--text)}
 .i-stats span{font-size:12px;color:var(--sub)}
 
 /* ---------- search ---------- */
-.s-head{position:sticky;top:0;z-index:20;background:var(--bg);display:flex;align-items:center;gap:8px;padding:calc(4px + var(--sat)) 11px 15px 11px}
-.s-head .pill{flex:1}
-.s-head .icon-btn{padding:0}
+/* WA0020 pixel-measured (716px, .5447, status bar out): pill x20-635
+   y88-161 ref = x11, 335x40.3 capsule; grid top y188 ref = 58.8 CSS
+   (14.2 under the pill); bookmark glyph 16.3x18.5, 14.2 from the right
+   edge, 13.6 after the pill. Sparkle-search glyph 25x25 ref = 13.6,
+   12 inside the pill, text 9.3 after it; text cap 19 ref, width 137.8
+   -> 14.5/400, and it is PRIMARY colour in the reference (white on the
+   dark shot), so #262626 here, not grey. Light pill = app --pill. */
+.s-head{position:sticky;top:0;z-index:20;background:var(--bg);display:flex;align-items:center;gap:10px;padding:calc(4.5px + var(--sat)) 10px 14.2px 11px}
+.s-head .pill{flex:1;height:40.3px;border-radius:21px;padding:0 14px 0 11px;gap:7px;color:#262626}
+.s-head .pill input{font-size:14.5px;letter-spacing:0}
+.s-head .pill input::placeholder{color:#262626;opacity:1}
+.s-head .icon-btn{padding:0;color:#000}
 
 /* ---------- profile ---------- */
 .p-top{position:relative;display:flex;padding:30px 16px 0 18px}

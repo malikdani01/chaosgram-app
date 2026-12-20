@@ -237,6 +237,20 @@ document.addEventListener('click', function (e) {
              '<button class="menu-row danger" data-act="logout">' + CG.icon('back', 23, 1.7) + ' Log out</button>' +
              '<button class="menu-row" data-act="close">' + CG.icon('x', 23, 1.7) + ' Cancel</button>');
   }
+  else if (act === 'profile-note') {
+    var _n = ''; try { _n = localStorage.getItem('cg-note') || ''; } catch (e) {}
+    CG.sheet('<h2>Your note</h2><div class="field"><label>Note</label>' +
+      '<input id="note-input" maxlength="60" placeholder="Start your first note..." value="' + CG.esc(_n) + '"></div>' +
+      '<button class="primary" id="note-save" style="width:100%">Share note</button>' +
+      '<button class="menu-row" data-act="close">' + CG.icon('x', 22, 1.7) + ' Cancel</button>');
+    document.getElementById('note-save').onclick = function () {
+      var v = document.getElementById('note-input').value.trim();
+      try { if (v) localStorage.setItem('cg-note', v); else localStorage.removeItem('cg-note'); } catch (e) {}
+      CG.closeOverlay();
+      var pg = document.getElementById('page-profile'); if (pg) CG.pages.profile(pg);
+      CG.toast(v ? 'Note shared' : 'Note cleared');
+    };
+  }
   else if (act === 'banner') CG.toast('Banners are coming in a later update');
   else if (act === 'saved') CG.openSaved();
   else if (act === 'profile-menu') {
@@ -245,6 +259,7 @@ document.addEventListener('click', function (e) {
              '<button class="menu-row" data-act="edit">' + CG.icon('compose', 23, 1.7) + ' Edit profile</button>' +
              '<button class="menu-row" data-act="saved">' + CG.icon('bookmark', 23, 1.7) + ' Saved</button>' +
              '<button class="menu-row" data-act="create">' + CG.icon('plus', 23, 1.7) + ' Create</button>' +
+             '<button class="menu-row" data-act="highlight-new">' + CG.icon('person', 23, 1.7) + ' New highlight</button>' +
              '<button class="menu-row" data-act="refresh">' + CG.icon('repost', 23, 1.7) + ' Refresh</button>' +
              '<button class="menu-row danger" data-act="logout">' + CG.icon('back', 23, 1.7) + ' Log out</button>' +
              '<button class="menu-row" data-act="close">' + CG.icon('x', 23, 1.7) + ' Cancel</button>');

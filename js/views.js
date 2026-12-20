@@ -78,7 +78,8 @@ CG.openCreate = function (kind) {
   CG._createKind = kind || null;
   CG.sheet('<h2>' + (kind === 'story' ? 'Your story' : 'Create') + '</h2>' +
     '<button class="drop" id="pick-media">' + CG.icon('image', 40, 1.4) +
-    '<b>Add your photo or video</b>Choose from your device, then share it as a post, a reel or a story.</button>');
+    '<b>Add your photo or video</b>Choose from your device, then share it as a post, a reel or a story.</button>' +
+    (kind ? '' : '<button class="menu-row" data-act="highlight-new">' + CG.icon('plus', 23, 1.7) + ' New highlight</button>'));
   document.getElementById('pick-media').onclick = function () { document.getElementById('media-input').click(); };
 };
 
@@ -321,7 +322,7 @@ CG.loadDashboard = function () {
   }).catch(function () { return null; });
 };
 CG.openDashboard = function () {
-  CG.sheet('<h2>Professional dashboard</h2><div id="dash-rows"><div class="empty" style="padding:26px"><div class="spinner small"></div></div></div>');
+  CG.sheet('<h2>Your dashboard</h2><div id="dash-rows"><div class="empty" style="padding:26px"><div class="spinner small"></div></div></div>');
   CG._dashboard = null;
   CG.loadDashboard().then(function (d) {
     var el = document.getElementById('dash-rows'); if (!el) return;
@@ -342,7 +343,9 @@ CG.highlightsOf = function (user) {
 CG.paintHighlights = function (el, user, own) {
   if (!el) return;
   var list = CG.highlightsOf(user);
-  if (!own && !list.length) { el.innerHTML = ''; return; }
+  /* WA0053: no highlights = no row at all (tabs sit right under the
+     buttons). Creating one stays in the + sheet and the profile menu. */
+  if (!list.length) { el.innerHTML = ''; return; }
   el.innerHTML = (own
       ? '<button class="p-hl" data-act="highlight-new"><span class="p-hl-new">' + CG.icon('plus', 30, 1.5) + '</span><span class="p-hl-name">New</span></button>' : '') +
     list.map(function (h, i) {

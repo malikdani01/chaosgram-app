@@ -184,12 +184,12 @@ CG._postsItem = function (p) {
   var overlay = video ?
     '<div class="posts-ov"><img class="posts-ava" src="' + CG.avatarOf(p.user) + '" alt="" data-act="user" data-user="' + CG.esc(p.user) + '">' +
       '<div class="posts-who"><div class="posts-user" data-act="user" data-user="' + CG.esc(p.user) + '">' + CG.esc(p.user) + '</div>' +
-      '<div class="posts-audio">' + CG.icon('music', 13, 2) + '<span>' + CG.esc(p.user) + ' · ' + CG.esc(p.audio || 'Original audio') + '</span></div></div>' +
+      '<div class="posts-audio">' + CG.icon('music', 11, 2.2) + '<span>' + CG.esc(p.user) + ' · ' + CG.esc(p.audio || 'Original audio') + '</span></div></div>' +
       '<button class="icon-btn posts-menu" data-act="menu" data-id="' + p.id + '" aria-label="More options">' + CG.icon('lines', 24, 1.8) + '</button></div>' +
     '<button class="posts-mute" data-mute="' + p.id + '" aria-label="Sound">' + CG.icon(CG._postsMuted ? 'muted' : 'volume', 20, 1.8) + '</button>' : '';
   var insights = p.own ?
     '<div class="posts-insights"><button class="posts-views" data-act="insights" data-id="' + p.id + '">' +
-      CG.icon('eye', 23, 1.6) + '<span><span data-views-count="' + p.id + '">' + CG.compact(p.viewCount || 0) + '</span> · View insights</span></button>' +
+      CG.icon('eye', 16.5, 2) + '<span><span data-views-count="' + p.id + '">' + CG.compact(p.viewCount || 0) + '</span> · View insights</span></button>' +
       '<button class="posts-boost" data-act="boost" data-id="' + p.id + '">Boost post</button></div>' : '';
   return '<article class="post posts-item" data-post="' + p.id + '">' + head +
     '<div class="posts-media-wrap">' + CG.mediaBox(p, 'post-media', 'data-dbl="' + p.id + '"') + overlay + '</div>' +
@@ -201,7 +201,7 @@ CG.openPosts = function (items, id) {
   items = (items || []).filter(Boolean);
   if (!items.length) return;
   var html = '<div class="full posts-full"><div class="scroll posts-scroll">' +
-    '<div class="posts-head"><button class="icon-btn" data-act="posts-back" aria-label="Back">' + CG.icon('back', 24, 1.8) + '</button>' +
+    '<div class="posts-head"><button class="icon-btn" data-act="posts-back" aria-label="Back">' + CG.icon('back', 23.5, 1.8) + '</button>' +
     '<div class="posts-title">Posts</div></div>' +
     items.map(CG._postsItem).join('') + '<div class="posts-end"></div></div></div>';
   var o = document.getElementById('overlay'), root;

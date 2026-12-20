@@ -10,7 +10,7 @@ CG.pages.profile = function (el) {
       '<button class="icon-btn" style="position:absolute;right:53px" data-act="profile-at" aria-label="Username">' + CG.icon('at', 24, 2.2) + '</button>' +
       '<button class="icon-btn" style="position:absolute;right:8px" data-act="profile-menu" aria-label="Menu">' + CG.icon('menu', 24, 1.9) + '</button></div>' +
     '<div class="p-top"><div class="p-ava"><button class="bubble" data-act="create-story">Ask<br>friends<br>anything…</button>' +
-      '<img src="' + CG.avatarURL + '" alt=""><span class="plusbadge" data-act="create-story">+</span></div>' +
+      '<img src="' + CG.avatarURL + '" alt=""><span class="plusbadge" data-act="create-story">' + CG.icon('plus', 14.5, 1.7) + '</span></div>' +
       '<div class="p-info"><div class="p-name">' + CG.esc(u.display_name || CG.ME) + '<span class="dash">' + CG.icon('dashCheck', 15, 1.8) + '</span></div>' +
       '<div class="stats">' +
         '<div class="stat"><b>' + postsCount + '</b><span>posts</span></div>' +

@@ -193,13 +193,21 @@ CG.postMeta = function (p) {
 };
 
 /* Home feed post: SEPARATE white header row above full-width natural-ratio media
-   (no overlay, no gradient, no Following pill, no audio line — photos and
-   videos alike; audio labels belong on Reels). */
+   (no overlay, no gradient, no audio line — photos and videos alike; audio
+   labels belong on Reels). WA0022 (2026-12-20): a Follow pill 70x29 sits
+   before the 2-line menu, ONLY when the author is not followed (in the real
+   feed that is the backend's empty-feed fallback; followed and own posts
+   never show it). It is the real backend follow (CG.toggleFollow): the pill
+   flips to Following on tap, and on the next load it is gone, because that
+   author is followed now. */
 CG.postCard = function (p) {
+  var follow = p.user !== CG.ME && !CG.follows[p.user]
+    ? '<button class="follow post-follow" data-act="follow" data-user="' + CG.esc(p.user) + '">Follow</button>' : '';
   return '<article class="post" data-post="' + p.id + '">' +
     '<div class="post-head"><div class="ring" data-act="user" data-user="' + CG.esc(p.user) + '"><img src="' + CG.avatarOf(p.user) + '" alt=""></div>' +
       '<div class="u" data-act="user" data-user="' + CG.esc(p.user) + '">' + CG.esc(p.user) + CG.verified(p.user) + '</div>' +
-      '<button class="icon-btn" data-act="menu" data-id="' + p.id + '" aria-label="More options">' + CG.icon('lines', 24, 1.8) + '</button></div>' +
+      follow +
+      '<button class="icon-btn" data-act="menu" data-id="' + p.id + '" aria-label="More options">' + CG.icon('lines', 30, 1.8) + '</button></div>' +
     CG.mediaBox(p, 'post-media', 'data-dbl="' + p.id + '"') +
     CG.postActions(p) + CG.postMeta(p) + '</article>';
 };

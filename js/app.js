@@ -182,6 +182,26 @@ document.addEventListener('click', function (e) {
     if (act === 'save-close') { var sl = b.closest('.sheet-layer'); if (sl) sl.remove(); else CG.closeOverlay(); }
   }
   else if (act === 'follow') CG.toggleFollow(b.dataset.user);
+  else if (act === 'home-menu') {
+    /* logo chevron (WA0022): honest options only — they filter the real feed
+       that is already loaded, nothing is added or faked */
+    var row = function (f, icon, label) {
+      return '<button class="menu-row" data-act="home-filter" data-f="' + f + '">' +
+        CG.icon(icon, 23, 1.7) + ' <span style="flex:1">' + label + '</span>' +
+        (CG.homeFilter === f ? CG.icon('check', 20, 2.2) : '') + '</button>';
+    };
+    CG.sheet('<h2>Your feed</h2>' +
+             row('all', 'home', 'All posts') +
+             row('photos', 'image', 'Photos only') +
+             row('videos', 'reels', 'Videos only') +
+             '<button class="menu-row" data-act="close">' + CG.icon('x', 23, 1.7) + ' Cancel</button>');
+  }
+  else if (act === 'home-filter') {
+    CG.homeFilter = b.dataset.f || 'all';
+    CG.closeOverlay();
+    var hp = document.getElementById('page-home');
+    if (hp) { CG.pages.home(hp); hp.scrollTop = 0; }
+  }
   else if (act === 'user') CG.openUser(b.dataset.user);
   else if (act === 'message-user') CG.startChat(b.dataset.user);
   else if (act === 'create-story') CG.openCreate('story');

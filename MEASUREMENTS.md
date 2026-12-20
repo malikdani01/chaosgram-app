@@ -362,3 +362,30 @@ payment), hairline, measured actions, caption 14/19 "... more", date
 recent relative / old "3 Nov", ~19 air. Sheets stack over Posts (scroll
 kept); other-profile Posts is a layer (Back = same profile/scroll).
 Reels tab keeps Reels player; Search unchanged.
+
+## Home WA0022 (2026-12-20, v45)
+
+Source `IMG-20261219-WA0022-8468c950.jpg` 716x1522, scale .5447 to 390 CSS,
+PIL bboxes. Dark reference, Ammar's light theme kept (colours translated,
+layout measured). This reference has the BIG stories, superseding the O68
+light-sheet sizes for Home: rings O93.1 top68.1 x107.8/210.8/313.7 (pitch
+103, centres 51.5/154/257/360, 4th clipped), ring 3.3 + gap 2.7, own O78.4
+x12 top75.2, plus badge O22.3 (blue kept), labels glyph top165.6, post zone
+top183. Header: plus glyph 18 x13.1 y18, heart 20.7x18.5 x357.3, wordmark
+centred + chevron glyph 9.3x4.9 (Chaosgram 36px kept, chevron hangs off the
+right so the word stays centred; tap = All posts / Photos only / Videos only
+over the real feed). Post header: ring O34.9 x9.8 y190.1, username x52.8
+(13.5/600 Inter), Follow pill 70x29.4 r8 x279, 2-line menu glyph 18
+x360.6-378.6, stroke 1.6. Kept as a separate white row (h50, so the avatar
+lands at the reference y190.5) rather than the dark-video overlay; media
+therefore starts 50 lower than the reference's overlay. Follow pill shows
+only for non-followed authors — the backend feed is followed+own with an
+all-posts fallback when empty, so that is where it appears; real
+POST /users/:u/follow, flips to Following, gone on next load. Actions/
+caption/date are not visible in WA0022 (tall media) and keep their measured
+light values; natural ratio, like/comment glyphs, blue tick, orange-magenta
+rings, v44 nav Reels icon untouched. Nav in WA0022 is 58.8 incl. gesture
+area, glyphs ~20 — our 47+safe-area nav stays (all pages). Rendered probe
+390: rings x108/211/314 y68 O93, own 12.3/75.2, post ring 10/190.5 O35,
+username x53, pill 276/193.3 70x29.5, menu glyph ~360. 393 same, right
+anchored. Screenshots `home-wa0022-compare.png`, `home-v45-final.png`.

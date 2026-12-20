@@ -1,5 +1,13 @@
-/* MAIN PAGE 1 — Home (light, measured 2026-12-20: header 57, rings O68, white post header)
-   Data: GET /feed + GET /stories. UI values are exactly as measured. */
+/* MAIN PAGE 1 — Home (light; WA0022 layout re-measured 2026-12-20 at 390 CSS:
+   header glyphs cy27, logo centred + small chevron, story rings O93 pitch 103,
+   own O78.5, white post header 50 with O35 ring / Follow pill 70x29 / 2-line
+   menu. Dark reference translated to Ammar's confirmed light theme; the post
+   header stays a separate white row, as in his light reference, with the
+   WA0022 geometry inside it.)
+   Data: GET /feed + GET /stories. The backend feed is followed + own posts
+   (all-posts fallback only when that is empty), so the Follow pill appears
+   exactly when an author is not followed — nothing is inserted into the feed. */
+CG.homeFilter = CG.homeFilter || 'all';   /* all | photos | videos (logo chevron) */
 CG.pages.home = function (el) {
   var seen = {}, storyUsers = [];
   CG.D.stories.forEach(function (s) {          // one ring per person, newest story
@@ -13,18 +21,26 @@ CG.pages.home = function (el) {
         '<div class="ring"><img src="' + CG.avatarOf(s.user) + '" alt=""></div><p>' + CG.esc(s.user) + '</p></button>';
     }).join('');
 
-  var feed = CG.D.feed.length
-    ? CG.D.feed.map(CG.postCard).join('') +
+  /* chevron filter works over the real feed only (what is actually there) */
+  var posts = CG.D.feed.filter(function (p) {
+    return CG.homeFilter === 'all' ||
+      (CG.homeFilter === 'videos') === (p.mediaType === 'video');
+  });
+  var feed = posts.length
+    ? posts.map(CG.postCard).join('') +
       '<div class="empty" style="padding:26px 32px 44px"><b>You are all caught up</b>Tap + to add your own photo or reel.</div>'
-    : '<div class="empty"><b>Your feed is empty</b>Follow someone, or share your first photo — ' +
-      'posts from people you follow will show up here.' +
-      '<div class="empty-btns"><button class="primary" data-nav="search">Find people</button>' +
-      '<button class="ghost" data-act="create">Share a photo</button></div></div>';
+    : CG.D.feed.length
+      ? '<div class="empty"><b>No ' + CG.homeFilter + ' in your feed yet</b>Tap the Chaosgram logo and choose All posts to see everything.</div>'
+      : '<div class="empty"><b>Your feed is empty</b>Follow someone, or share your first photo — ' +
+        'posts from people you follow will show up here.' +
+        '<div class="empty-btns"><button class="primary" data-nav="search">Find people</button>' +
+        '<button class="ghost" data-act="create">Share a photo</button></div></div>';
 
   el.innerHTML =
     '<div class="h-head">' +
       '<button class="l icon-btn" data-act="create" aria-label="Create">' + CG.icon('plus', 28, 1.6) + '</button>' +
-      '<div class="logo"><span class="word">Chaosgram</span></div>' +
+      '<button class="logo" data-act="home-menu" aria-label="Feed options"><span class="word">Chaosgram</span>' +
+        '<span class="logo-chev">' + CG.icon('chevP', 16, 2.2) + '</span></button>' +
       '<button class="r icon-btn" data-act="notifications" aria-label="Notifications">' + CG.icon('heart', 27, 1.6) +
       (CG.D.unread ? '<span class="nav-badge">' + (CG.D.unread > 9 ? '9+' : CG.D.unread) + '</span>' : '') + '</button></div>' +
     '<div class="stories">' + stories + '</div>' +

@@ -14,8 +14,14 @@ plus:'<path d="M12 5v14M5 12h14"/>',
 chev:'<path d="m5 9 7 7 7-7"/>',
 heart:'<path d="M12 20.4C5.9 16 2.7 12.9 2.7 9.4c0-2.9 2.2-5.2 5-5.2 1.7 0 3.3.9 4.3 2.3 1-1.4 2.6-2.3 4.3-2.3 2.8 0 5 2.3 5 5.2 0 3.5-3.2 6.6-9.3 11Z"/>',
 heartF:'<path fill="currentColor" stroke="none" d="M12 20.4C5.9 16 2.7 12.9 2.7 9.4c0-2.9 2.2-5.2 5-5.2 1.7 0 3.3.9 4.3 2.3 1-1.4 2.6-2.3 4.3-2.3 2.8 0 5 2.3 5 5.2 0 3.5-3.2 6.6-9.3 11Z"/>',
-home:'<path d="M12 3.1c.5 0 .9.2 1.3.5l6 5.7c.5.4.7 1 .7 1.7v8a1.9 1.9 0 0 1-1.9 1.9H5.9A1.9 1.9 0 0 1 4 19v-8c0-.7.2-1.3.7-1.7l6-5.7c.4-.3.8-.5 1.3-.5Z"/><path d="M9.8 20.9v-4.4a2.2 2.2 0 0 1 4.4 0v4.4"/>',
-homeF:'<path fill="currentColor" stroke="none" d="M12 2.8c.6 0 1.1.2 1.5.6l6.2 5.9c.5.5.8 1.1.8 1.8v8a2 2 0 0 1-2 2h-4.1v-4.7a2.4 2.4 0 0 0-4.8 0v4.7H5.5a2 2 0 0 1-2-2v-8c0-.7.3-1.3.8-1.8l6.2-5.9c.4-.4.9-.6 1.5-.6Z"/>',
+/* Home (WA0017/WA0016 pixel map, 716px): glyph 37x37 img = SQUARE 20.2x20.2 CSS
+   (ours was narrow/tall .91, steep rounded roof, small low door, bottom line
+   across the doorway). Peak pointed, roof dx18/dy14 to eaves at 39%, straight
+   walls, stroke 3 img, small bottom corners, tall arched door (outer 38% wide,
+   arch top 47%) OPEN at the bottom - one path, no line across the door.
+   Filled (WA0002/WA0005): same square silhouette, door cutout 32% wide, top 56%. */
+home:'<path stroke-width="1.6" d="M12 3.7 20.2 10.2v8.6q0 1.4-1.4 1.4h-4.1v-5.4a2.7 2.7 0 0 0-5.4 0v5.4H5.2q-1.4 0-1.4-1.4v-8.6Z"/>',
+homeF:'<path fill="currentColor" stroke="none" d="M12 2.9q.6 0 1.1.5l7.1 6.2q.8.7.8 1.6v8.4q0 1.4-1.4 1.4h-4.7v-5.1a2.9 2.9 0 0 0-5.8 0V21H4.4Q3 21 3 19.6v-8.4q0-.9.8-1.6l7.1-6.2Q11.4 2.9 12 2.9Z"/>',
 send:'<path d="M4.4 5h15.2q1.9 0 1.1 1.7L11.6 19.9q-.7 1.4-1.4.1L7.6 12.5 3.3 6.7Q2.4 5 4.4 5Z"/><path d="M7.6 12.5 18 8"/>',
 sendF:'<path fill="currentColor" d="M4.4 5h15.2q1.9 0 1.1 1.7L11.6 19.9q-.7 1.4-1.4.1L7.6 12.5 3.3 6.7Q2.4 5 4.4 5Z"/><path d="M7.6 12.5 18 8" style="stroke:var(--cutout,#fff)"/>',
 search:'<circle cx="10.6" cy="10.6" r="7.1"/><path d="m15.7 15.7 4.5 4.5"/>',

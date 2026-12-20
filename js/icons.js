@@ -69,7 +69,7 @@ compose:'<path d="M12 20.5h8.5"/><path d="M16.7 3.8a2.3 2.3 0 0 1 3.3 3.3L8 19l-
    at 24 (they were 26/27, i.e. too big as well as the wrong shape). */
 brief:'<path d="M8.45 7.65V4.8a1.1 1.1 0 0 1 1.1-1.1h4.9a1.1 1.1 0 0 1 1.1 1.1v2.85"/><rect x="2.6" y="7.65" width="18.8" height="4.63" rx=".4"/><path d="M3.83 12.28v7.55a.5.5 0 0 0 .5.5h15.34a.5.5 0 0 0 .5-.5v-7.55"/><path stroke-width="2" d="M8.45 10.8v2.95M15.55 10.8v2.95"/>',
 trend:'<path d="m2.8 17.8 5.8-6.2 3.8 3.8 7.4-7.8"/><path d="M14.8 7.2h5.4v5.4"/>',
-composeSq:'<path d="M11.9 4.2H5.6a2.8 2.8 0 0 0-2.8 2.8v11.5a2.8 2.8 0 0 0 2.8 2.8h11.3a2.8 2.8 0 0 0 2.8-2.8v-6.4"/><path d="M6.6 13.9 17.8 2.7l3 3L9.5 17H6.6Z"/><path d="m15.35 5.05 3 3"/>',
+composeSq:'<path d="M11.9 4.2H5.6a2.8 2.8 0 0 0-2.8 2.8v11.5a2.8 2.8 0 0 0 2.8 2.8h11.3a2.8 2.8 0 0 0 2.8-2.8v-6.4"/><!-- pencil: flat straight-cut top end, sharp corners (Ammar 2026-12-20), not round joins --><path stroke-linejoin="miter" stroke-linecap="square" d="M6.6 13.9 17.8 2.7l3 3L9.5 17H6.6Z"/><path stroke-linecap="butt" d="m15.35 5.05 3 3"/>',
 sparkSearch:'<path d="M15.9 8.2a6.7 6.7 0 1 0 .7 4.1"/><path d="m15.4 15.6 4.3 4.3"/><path fill="currentColor" stroke="none" d="M17.6 2.4c.5 2.2 1 2.7 3.2 3.2-2.2.5-2.7 1-3.2 3.2-.5-2.2-1-2.7-3.2-3.2 2.2-.5 2.7-1 3.2-3.2Z"/>',
 tagged:'<rect x="3.5" y="3.5" width="17" height="17" rx="4"/><circle cx="12" cy="10.2" r="3.1"/><path d="M6.4 19.2c1.2-2.5 3.2-3.7 5.6-3.7s4.4 1.2 5.6 3.7"/>',
 at:'<circle cx="12" cy="12" r="3.6"/><path d="M15.6 9.2v4.3a2.6 2.6 0 0 0 5.2 0V12a8.8 8.8 0 1 0-3.4 6.9"/>',

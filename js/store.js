@@ -103,7 +103,14 @@ CG.mapItem = function (p) {
   if (p.is_following !== undefined) CG.follows[p.username] = !!p.is_following;
   var it = CG.items[p.id] || (CG.items[p.id] = {});
   it.id = p.id; it.kind = p.kind; it.user = p.username; it.own = p.username === CG.ME;
-  it.src = CG.mediaURL(p.media_url); it.mediaType = p.media_type || 'image';
+  var src = CG.mediaURL(p.media_url);
+  if (it.src && it.src !== src) { it.mediaWidth = 0; it.mediaHeight = 0; }  /* media replaced */
+  it.src = src; it.mediaType = p.media_type || 'image';
+  /* natural ratio: API dimensions win; absent fields keep anything already
+     learned on this phone (components.js CG.ratioFor) */
+  if (p.media_width > 0 && p.media_height > 0) {
+    it.mediaWidth = Number(p.media_width); it.mediaHeight = Number(p.media_height);
+  }
   it.caption = p.caption || '';
   it.audio = p.audio_label || 'Original audio';
   it.audioLabel = p.audio_label || '';

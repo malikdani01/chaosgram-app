@@ -5,7 +5,7 @@
 CG.NAV = [
   {name:'home',    on:function () { return CG.icon('homeF', 27); },        off:function () { return CG.icon('home', 27, 1.7); }},
   {name:'reels',   on:function () { return CG.icon('reelsF', 26); },       off:function () { return CG.icon('reels', 26, 1.7); }},
-  {name:'inbox',   on:function () { return CG.icon('sendF', 26, 1.7); },   off:function () { return CG.icon('send', 26, 1.7); }},
+  {name:'inbox',   on:function () { return CG.icon('sendF', 27, 1.7); },   off:function () { return CG.icon('send', 27, 1.7); }},
   {name:'search',  on:function () { return CG.icon('search', 26, 2.4); },  off:function () { return CG.icon('search', 26, 1.7); }},
   {name:'profile', on:function () { return '<img class="ava act" src="' + CG.avatarURL + '" alt="">'; },
                    off:function () { return '<img class="ava" src="' + CG.avatarURL + '" alt=""><span class="dot"></span>'; }}

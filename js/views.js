@@ -72,7 +72,7 @@ CG.createForm = function (file) {
   CG._createKind = null;
   var url = URL.createObjectURL(file);
   CG.sheet('<h2>New ' + (isVideo ? 'video' : 'photo') + '</h2>' +
-    '<div class="preview">' + (isVideo
+    '<div class="preview" id="up-preview">' + (isVideo
       ? '<video src="' + url + '" controls playsinline muted></video>'
       : '<img src="' + url + '" alt="">') + '</div>' +
     '<div class="seg" id="kind-seg"><button data-kind="post">Post</button>' +
@@ -81,9 +81,23 @@ CG.createForm = function (file) {
     '<p class="auth-note" id="up-note" hidden></p>' +
     '<button class="primary" id="publish" style="width:100%;height:44px">Share</button>');
   var seg = document.getElementById('kind-seg');
+  /* Natural ratio: read the file's own size once — the preview shows the
+     shape it will really have, and the size rides along on the upload so
+     every phone renders it right first time (backend fallback fields). */
+  var dims = null;
+  var dimsPromise = CG.fileDims(file, url).then(function (d) { dims = d; paintPreview(); return d; });
+  function paintPreview() {
+    var box = document.getElementById('up-preview');
+    if (!box || !dims) return;
+    /* post = feed clamps; reel/story may go full 9:16 tall */
+    var r = CG.clampRatio(dims[0], dims[1], isVideo ? 'video' : 'image',
+                          kind === 'post' ? null : CG.RATIO.videoMin);
+    if (r) box.style.setProperty('--r', r.toFixed(6));
+  }
   function paint() {
     seg.querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', b.dataset.kind === kind); });
     document.getElementById('cap-field').style.display = kind === 'story' ? 'none' : '';
+    paintPreview();
   }
   seg.onclick = function (e) { if (e.target.dataset.kind) { kind = e.target.dataset.kind; paint(); } };
   paint();
@@ -93,11 +107,16 @@ CG.createForm = function (file) {
       var n = document.getElementById('up-note');
       if (n) { n.hidden = false; n.textContent = 'Still uploading — big videos and a sleeping free server take a little while. Keep the app open.'; }
     };
+    var caption = document.getElementById('cap').value.trim();
+    /* wait for the size read (it times out to null, never blocks for long) */
+    dimsPromise.then(function () {
     var form = new FormData();
     form.append('media', file);
-    if (kind !== 'story') form.append('caption', document.getElementById('cap').value.trim());
+    if (dims) { form.append('media_width', dims[0]); form.append('media_height', dims[1]); }
+    if (kind !== 'story') form.append('caption', caption);
     var path = kind === 'story' ? '/stories' : kind === 'reel' ? '/reels' : '/posts';
-    CG.api(path, {method:'POST', form:form}).then(function () {
+    return CG.api(path, {method:'POST', form:form});
+    }).then(function () {
       CG.onSlowRequest = null;
       return CG.reload();
     }).then(function () {
@@ -117,8 +136,8 @@ CG.openDetail = function (id) {
   var p = CG.findItem(id); if (!p) return;
   function render() {
     CG.fullView(CG.esc(p.user),
-      '<div class="scroll"><div class="detail-media" data-dbl="' + p.id + '" style="position:relative">' +
-        CG.media(p, '', p.mediaType === 'video' ? 'controls' : '') + '</div>' +
+      '<div class="scroll">' +
+        CG.mediaBox(p, 'detail-media', 'data-dbl="' + p.id + '"', p.mediaType === 'video' ? 'controls' : '') +
       CG.postActions(p) + CG.postMeta(p) + '</div>',
       '<button class="icon-btn" data-act="menu" data-id="' + p.id + '">' + CG.icon('lines', 22, 1.8) + '</button>');
     var v = document.querySelector('#overlay video');

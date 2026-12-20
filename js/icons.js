@@ -1,26 +1,38 @@
-/* Chaosgram — custom SVG icons (drawn for this app, no third-party assets) */
+/* Chaosgram — custom SVG icons (drawn for this app, no third-party assets).
+   2026-12-20 glyphs redrawn to Ammar's two reference images: soft filled
+   home with arched doorway, rounded square + play triangle, flat-top paper
+   plane (wide top, point down, inner fold), thin magnifier, circle-person,
+   wide rounded heart, near-circle comment bubble with a small bottom-right
+   tail, two rounded-corner repost arrows. 24 box, ~1.7 stroke, round caps
+   and joins, currentColor so the same glyph works black-on-white and
+   white-on-black (Reels); --cutout is the surface colour for filled cutouts. */
 window.CG = window.CG || {};
 CG.pages = CG.pages || {};
 
 CG.PATHS = {
 plus:'<path d="M12 5v14M5 12h14"/>',
 chev:'<path d="m5 9 7 7 7-7"/>',
-heart:'<path d="M12 20.6C6.9 16.6 3 13.4 3 9.4 3 6.5 5.2 4.2 8 4.2c1.6 0 3.1.8 4 2.1.9-1.3 2.4-2.1 4-2.1 2.8 0 5 2.3 5 5.2 0 4-3.9 7.2-9 11.2Z"/>',
-heartF:'<path fill="currentColor" stroke="none" d="M12 20.6C6.9 16.6 3 13.4 3 9.4 3 6.5 5.2 4.2 8 4.2c1.6 0 3.1.8 4 2.1.9-1.3 2.4-2.1 4-2.1 2.8 0 5 2.3 5 5.2 0 4-3.9 7.2-9 11.2Z"/>',
-home:'<path d="M3.5 10.2 12 3l8.5 7.2V20a1.5 1.5 0 0 1-1.5 1.5h-4.2v-6.3H9.2v6.3H5A1.5 1.5 0 0 1 3.5 20Z"/>',
-homeF:'<path fill="currentColor" stroke="none" d="M12 2.6 21.5 10v9.6c0 1-.8 1.8-1.8 1.8h-4.4v-6.6h-6.6v6.6H4.3c-1 0-1.8-.8-1.8-1.8V10Z"/>',
-send:'<path d="M21.5 2.5 11 13"/><path d="M21.5 2.5 15 21.5l-4-8.5-8.5-4Z"/>',
-sendF:'<path fill="currentColor" d="M21.5 2.5 15 21.5l-4-8.5-8.5-4Z"/><path d="M21.5 2.5 11 13" style="stroke:var(--cutout,#fff)"/>',
-search:'<circle cx="11" cy="11" r="7.2"/><path d="m20.5 20.5-4.6-4.6"/>',
-bookmark:'<path d="M6.5 3.5h11V21L12 16.8 6.5 21Z"/>',
-bookmarkF:'<path fill="currentColor" stroke="none" d="M6.5 3.5h11V21L12 16.8 6.5 21Z"/>',
-comment:'<path d="M12 3.2a8.8 8.8 0 1 0 4.5 16.4L21 21l-1.3-4.3A8.8 8.8 0 0 0 12 3.2Z"/>',
-repost:'<path d="m16.5 3.8 3.7 3.7-3.7 3.7"/><path d="M20.2 7.5H8a4.5 4.5 0 0 0-4.5 4.5v1"/><path d="m7.5 20.2-3.7-3.7 3.7-3.7"/><path d="M3.8 16.5H16a4.5 4.5 0 0 0 4.5-4.5v-1"/>',
+heart:'<path d="M12 20.4C5.9 16 2.7 12.9 2.7 9.4c0-2.9 2.2-5.2 5-5.2 1.7 0 3.3.9 4.3 2.3 1-1.4 2.6-2.3 4.3-2.3 2.8 0 5 2.3 5 5.2 0 3.5-3.2 6.6-9.3 11Z"/>',
+heartF:'<path fill="currentColor" stroke="none" d="M12 20.4C5.9 16 2.7 12.9 2.7 9.4c0-2.9 2.2-5.2 5-5.2 1.7 0 3.3.9 4.3 2.3 1-1.4 2.6-2.3 4.3-2.3 2.8 0 5 2.3 5 5.2 0 3.5-3.2 6.6-9.3 11Z"/>',
+home:'<path d="M12 3.1c.5 0 .9.2 1.3.5l6 5.7c.5.4.7 1 .7 1.7v8a1.9 1.9 0 0 1-1.9 1.9H5.9A1.9 1.9 0 0 1 4 19v-8c0-.7.2-1.3.7-1.7l6-5.7c.4-.3.8-.5 1.3-.5Z"/><path d="M9.8 20.9v-4.4a2.2 2.2 0 0 1 4.4 0v4.4"/>',
+homeF:'<path fill="currentColor" stroke="none" d="M12 2.8c.6 0 1.1.2 1.5.6l6.2 5.9c.5.5.8 1.1.8 1.8v8a2 2 0 0 1-2 2h-4.1v-4.7a2.4 2.4 0 0 0-4.8 0v4.7H5.5a2 2 0 0 1-2-2v-8c0-.7.3-1.3.8-1.8l6.2-5.9c.4-.4.9-.6 1.5-.6Z"/>',
+send:'<path d="M4.4 5h15.2q1.9 0 1.1 1.7L11.6 19.9q-.7 1.4-1.4.1L7.6 12.5 3.3 6.7Q2.4 5 4.4 5Z"/><path d="M7.6 12.5 18 8"/>',
+sendF:'<path fill="currentColor" d="M4.4 5h15.2q1.9 0 1.1 1.7L11.6 19.9q-.7 1.4-1.4.1L7.6 12.5 3.3 6.7Q2.4 5 4.4 5Z"/><path d="M7.6 12.5 18 8" style="stroke:var(--cutout,#fff)"/>',
+search:'<circle cx="10.6" cy="10.6" r="7.1"/><path d="m15.7 15.7 4.5 4.5"/>',
+/* bookmark: reference measured 24x26px (w/h .92) — wide/short, deep notch, thicker stroke */
+bookmark:'<path stroke-width="1.9" d="M4.2 20.4V5.6A1.8 1.8 0 0 1 6 3.8h12a1.8 1.8 0 0 1 1.8 1.8v14.8L12 14.6Z"/>',
+bookmarkF:'<path fill="currentColor" stroke="none" d="M4.2 20.4V5.6A1.8 1.8 0 0 1 6 3.8h12a1.8 1.8 0 0 1 1.8 1.8v14.8L12 14.6Z"/>',
+comment:'<path d="M17.9 16.7 20.2 20.8l-5.3-1.7A8.2 8.2 0 1 1 17.9 16.7Z"/>',
+repost:'<path d="M4 14v-4a4.5 4.5 0 0 1 4.5-4.5H19"/><path d="m15.7 2.3 3.3 3.2-3.3 3.2"/><path d="M20 10v4a4.5 4.5 0 0 1-4.5 4.5H5"/><path d="m8.3 21.7-3.3-3.2 3.3-3.2"/>',
+person:'<circle cx="12" cy="12" r="8.8"/><circle cx="12" cy="9.7" r="3"/><path d="M6.7 19.4c1-2.8 2.9-4.1 5.3-4.1s4.3 1.3 5.3 4.1"/>',
+personF:'<circle cx="12" cy="12" r="9" fill="currentColor" stroke="none"/><circle cx="12" cy="9.7" r="3" style="stroke:var(--cutout,#fff)"/><path d="M6.7 19.4c1-2.8 2.9-4.1 5.3-4.1s4.3 1.3 5.3 4.1" style="stroke:var(--cutout,#fff)"/>',
 eye:'<path d="M2.2 12S5.8 5.8 12 5.8 21.8 12 21.8 12 18.2 18.2 12 18.2 2.2 12 2.2 12Z"/><circle cx="12" cy="12" r="3.1"/>',
 dots:'<circle cx="4.5" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="19.5" cy="12" r="1.7" fill="currentColor" stroke="none"/>',
-lines:'<path d="M4 8.5h16M8 15.5h12"/>',
-reels:'<rect x="3" y="3" width="18" height="18" rx="5.5"/><path d="M3.4 8.2h17.2M7.2 3.4 10 8.2M13.4 3.4l2.8 4.8"/><path fill="currentColor" stroke="none" d="m10.2 11.2 5 3-5 3Z"/>',
-reelsF:'<rect x="3" y="3" width="18" height="18" rx="5.5" fill="currentColor" stroke="none"/><path style="fill:var(--cutout,#fff)" stroke="none" d="m10.2 8.8 5.6 3.2-5.6 3.2Z"/>',
+/* 2-line menu, reference 2026-12-20: top line long, bottom shorter and
+     LEFT-aligned (both start together, bottom ends early) — not mirrored. */
+lines:'<path d="M4 8.5h16M4 15.5h11.5"/>',
+reels:'<rect x="3.2" y="3.2" width="17.6" height="17.6" rx="5.2"/><path d="M10.1 8.5l6.1 3.5-6.1 3.5Z"/>',
+reelsF:'<rect x="3.2" y="3.2" width="17.6" height="17.6" rx="5.2" fill="currentColor" stroke="none"/><path style="fill:var(--cutout,#fff)" stroke="none" d="M10.1 8.3l6.4 3.7-6.4 3.7Z"/>',
 grid:'<circle cx="5" cy="5" r="1.9" fill="currentColor" stroke="none"/><circle cx="12" cy="5" r="1.9" fill="currentColor" stroke="none"/><circle cx="19" cy="5" r="1.9" fill="currentColor" stroke="none"/><circle cx="5" cy="12" r="1.9" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.9" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.9" fill="currentColor" stroke="none"/><circle cx="5" cy="19" r="1.9" fill="currentColor" stroke="none"/><circle cx="12" cy="19" r="1.9" fill="currentColor" stroke="none"/><circle cx="19" cy="19" r="1.9" fill="currentColor" stroke="none"/>',
 menu:'<path d="M3.5 6.5h17M3.5 12h17M3.5 17.5h17"/>',
 compose:'<path d="M12 20.5h8.5"/><path d="M16.7 3.8a2.3 2.3 0 0 1 3.3 3.3L8 19l-4.4 1.2L4.8 15.8Z"/>',

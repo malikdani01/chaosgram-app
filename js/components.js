@@ -7,6 +7,129 @@ CG.media = function (item, cls, attrs) {
   return '<img class="' + cls + '" src="' + item.src + '" alt="" loading="lazy" ' + attrs + '>';
 };
 
+/* ---- Natural media ratio (Ammar, 2026-12-20) -----------------------------
+   Every feed/detail photo and video shows in its OWN ratio, full width,
+   never stretched and never forced square/long. Only extremes are clamped
+   (centre crop via object-fit:cover, exactly like a camera roll would):
+     photos      w/h in [0.8 (4:5)   .. 1.91]
+     feed videos w/h in [0.5625 (9:16) .. 1.91]
+   Inside the clamp the box ratio == the media ratio, so nothing is cropped.
+   Dimensions, in priority order: API media_width/media_height -> a
+   localStorage cache learned by media URL -> detected from the media itself
+   when it loads (then cached, so the next open renders it right first time).
+   Until known the box is 4:5 (CSS) — the most common feed shape, so the
+   one-time adjustment for old posts is as small as possible.
+   NOT applied to: Reels (full-screen cover), Search/Profile grids (uniform
+   tiles), stories (full-screen). */
+CG.RATIO = {photoMin:0.8, videoMin:9/16, max:1.91};
+CG.clampRatio = function (w, h, mediaType, min) {
+  w = Number(w); h = Number(h);
+  if (!(w > 0) || !(h > 0)) return null;
+  if (min == null) min = mediaType === 'video' ? CG.RATIO.videoMin : CG.RATIO.photoMin;
+  return Math.min(CG.RATIO.max, Math.max(min, w / h));
+};
+/* learned dimensions by media URL; small, capped, and never fatal */
+CG._dimsKey = 'cg-media-dims-v1';
+CG._dims = null;
+CG._loadDims = function () {
+  if (!CG._dims) {
+    CG._dims = {};
+    try { CG._dims = JSON.parse(localStorage.getItem(CG._dimsKey) || '{}') || {}; } catch (e) {}
+  }
+  return CG._dims;
+};
+CG.cacheDims = function (src, w, h) {
+  if (!src || !(w > 0) || !(h > 0)) return;
+  var d = CG._loadDims();
+  if (d[src] && d[src][0] === w && d[src][1] === h) return;
+  delete d[src]; d[src] = [Math.round(w), Math.round(h)];   /* re-insert = newest */
+  var keys = Object.keys(d);
+  while (keys.length > 400) delete d[keys.shift()];        /* ~60KB worst case */
+  try { localStorage.setItem(CG._dimsKey, JSON.stringify(d)); } catch (e) {}
+};
+CG.dimsFor = function (item) {
+  if (!item) return null;
+  if (item.mediaWidth > 0 && item.mediaHeight > 0) return [item.mediaWidth, item.mediaHeight];
+  var c = item.src && CG._loadDims()[item.src];
+  return c && c[0] > 0 && c[1] > 0 ? c : null;
+};
+CG.ratioFor = function (item) {
+  var d = CG.dimsFor(item);
+  return d ? CG.clampRatio(d[0], d[1], item.mediaType) : null;
+};
+/* A feed/detail media box. Known ratio is inlined at render (no jump at all);
+   unknown boxes carry data-cg-ratio and are fixed the moment media loads. */
+CG.mediaBox = function (item, cls, boxAttrs, mediaAttrs) {
+  var r = CG.ratioFor(item);
+  return '<div class="' + cls + '" data-cg-ratio="' + (item.mediaType === 'video' ? 'video' : 'image') +
+    '" data-cg-src="' + CG.esc(item.src || '') + '"' +
+    (r ? ' style="aspect-ratio:' + r.toFixed(6) + '"' : '') +
+    (boxAttrs ? ' ' + boxAttrs : '') + '>' + CG.media(item, '', mediaAttrs) + '</div>';
+};
+/* One global binder for EVERY render path (feed, detail overlay, future
+   pages): load/loadedmetadata do not bubble, but they do capture, so two
+   capture listeners catch all present and future media. A MutationObserver
+   covers the other case — media inserted already complete from cache, whose
+   load event may never be seen. */
+CG._applyDims = function (src, w, h) {
+  if (!(w > 0) || !(h > 0)) return;
+  CG.cacheDims(src, w, h);
+  Object.keys(CG.items || {}).forEach(function (id) {       /* detail opens right too */
+    var it = CG.items[id];
+    if (it.src === src && !(it.mediaWidth > 0)) { it.mediaWidth = w; it.mediaHeight = h; }
+  });
+  document.querySelectorAll('[data-cg-ratio]').forEach(function (box) {
+    if (box.dataset.cgSrc !== src) return;
+    var r = CG.clampRatio(w, h, box.dataset.cgRatio);
+    if (r) box.style.aspectRatio = r.toFixed(6);
+  });
+};
+CG._mediaLoaded = function (el) {
+  if (!el || (el.tagName !== 'IMG' && el.tagName !== 'VIDEO')) return;
+  var box = el.parentNode;
+  if (!box || !box.dataset || !box.dataset.cgRatio) return;  /* only ratio boxes */
+  var w = el.tagName === 'IMG' ? el.naturalWidth : el.videoWidth;
+  var h = el.tagName === 'IMG' ? el.naturalHeight : el.videoHeight;
+  if (w > 0 && h > 0) CG._applyDims(box.dataset.cgSrc, w, h);
+};
+CG.bindMediaRatios = function (root) {
+  (root || document).querySelectorAll('[data-cg-ratio] > img, [data-cg-ratio] > video')
+    .forEach(function (el) {
+      if (el.tagName === 'IMG' ? el.complete : el.readyState >= 1) CG._mediaLoaded(el);
+    });
+};
+document.addEventListener('load', function (e) { CG._mediaLoaded(e.target); }, true);
+document.addEventListener('loadedmetadata', function (e) { CG._mediaLoaded(e.target); }, true);
+if (window.MutationObserver) {
+  new MutationObserver(function (muts) {
+    muts.forEach(function (m) {
+      m.addedNodes.forEach(function (n) { if (n.nodeType === 1 && n.querySelectorAll) CG.bindMediaRatios(n); });
+    });
+  }).observe(document.documentElement, {childList:true, subtree:true});
+}
+/* Dimensions of a picked file, before upload (EXIF-rotated photos report
+   their display size in Chrome; video rotation likewise). Resolves null
+   rather than ever blocking an upload. */
+CG.fileDims = function (file, url) {
+  return new Promise(function (resolve) {
+    var done = false;
+    function finish(d) { if (!done) { done = true; resolve(d); } }
+    setTimeout(function () { finish(null); }, 4000);
+    if (file.type.indexOf('video') === 0) {
+      var v = document.createElement('video');
+      v.muted = true; v.preload = 'metadata';
+      v.onloadedmetadata = function () { finish(v.videoWidth ? [v.videoWidth, v.videoHeight] : null); };
+      v.onerror = function () { finish(null); };
+      v.src = url;
+    } else {
+      var i = new Image();
+      i.onload = function () { finish(i.naturalWidth ? [i.naturalWidth, i.naturalHeight] : null); };
+      i.onerror = function () { finish(null); };
+      i.src = url;
+    }
+  });
+};
+
 CG.followBtn = function (user) {
   if (user === CG.ME) return '';
   var on = !!CG.follows[user];
@@ -37,7 +160,7 @@ CG.postActions = function (p) {
     '<button data-act="comments" data-id="' + p.id + '" aria-label="Comments">' + CG.icon('comment', 26, 1.7) + cnt('comment', p.comments) + '</button>' +
     '<button class="' + (p.reposted ? 'reposted' : '') + '" data-act="repost" data-id="' + p.id + '" data-size="26" aria-label="Repost">' +
       CG.icon('repost', 26, p.reposted ? 2.2 : 1.7) + cnt('repost', p.reposts) + '</button>' +
-    '<button data-act="share" data-id="' + p.id + '" aria-label="Share">' + CG.icon('send', 25, 1.7) + cnt('share', p.shares) + '</button>' +
+    '<button data-act="share" data-id="' + p.id + '" aria-label="Share">' + CG.icon('send', 26, 1.7) + cnt('share', p.shares) + '</button>' +
     '<span class="sp"></span>' + CG.saveBtn(p, 25) + '</div>';
 };
 CG.postMeta = function (p) {
@@ -48,7 +171,7 @@ CG.postMeta = function (p) {
     '<div class="time">' + CG.esc(CG.longTime(p.created_at)) + '</div></div>';
 };
 
-/* Home feed post: SEPARATE white header row above full-width 4:5 media
+/* Home feed post: SEPARATE white header row above full-width natural-ratio media
    (no overlay, no gradient, no Following pill, no audio line — photos and
    videos alike; audio labels belong on Reels). */
 CG.postCard = function (p) {
@@ -56,7 +179,7 @@ CG.postCard = function (p) {
     '<div class="post-head"><div class="ring" data-act="user" data-user="' + CG.esc(p.user) + '"><img src="' + CG.avatarOf(p.user) + '" alt=""></div>' +
       '<div class="u" data-act="user" data-user="' + CG.esc(p.user) + '">' + CG.esc(p.user) + CG.verified(p.user) + '</div>' +
       '<button class="icon-btn" data-act="menu" data-id="' + p.id + '" aria-label="More options">' + CG.icon('lines', 24, 1.8) + '</button></div>' +
-    '<div class="post-media" data-dbl="' + p.id + '">' + CG.media(p) + '</div>' +
+    CG.mediaBox(p, 'post-media', 'data-dbl="' + p.id + '"') +
     CG.postActions(p) + CG.postMeta(p) + '</article>';
 };
 

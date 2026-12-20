@@ -128,3 +128,57 @@ Light theme: white bg, #000 text, #737373 secondary, #dbdbdb hairlines,
 white nav elsewhere. Repost active = deep green #0a7d42 + 2.2 stroke
 (bright #35d07f on Reels). Zero counts show no number on Home; Reels rail
 keeps its number. 0 comments = "Add a comment...".
+
+## Natural media ratio (Ammar's correction, 2026-12-20)
+
+Supersedes the 4:5 feed note above: feed media is **not** fixed square or
+long. Each photo/video displays in its **own ratio automatically**, full
+width, never stretched. Applies to Home feed + post detail + upload preview.
+
+- **Clamps** (only extremes, centre crop via `object-fit:cover`):
+  photos w/h **0.8 (4:5) .. 1.91**; feed videos **0.5625 (9:16) .. 1.91**.
+  Inside the clamp box ratio == media ratio, so nothing is cropped at all.
+  At 390: 1:1 = 390, 4:5 = 487.5, 16:9 = 219.4, 2.5:1 -> 204.2 (1.91),
+  9:16 photo -> 487.5, 9:16 video = 693.3 tall.
+- **Dimensions priority:** API `media_width`/`media_height` -> localStorage
+  cache by media URL (`cg-media-dims-v1`, learned, capped 400) -> detected
+  on load (`naturalWidth/Height`, `videoWidth/Height`), then cached.
+  Known ratio is inlined at render, so no jump. Unknown (old posts, first
+  sight): **4:5 placeholder** (most common feed shape), that one box
+  adjusts when its media loads. Global capture-phase `load`/
+  `loadedmetadata` listeners + a MutationObserver (already-cached media)
+  cover every render path: feed, detail overlay, future pages.
+- **Upload:** file size is read before upload and sent as
+  `media_width`/`media_height` form fields (all kinds). Preview shows the
+  natural ratio fitted in full-width x 340 and centred; Post uses the feed
+  clamps, Reel/Story may go full 9:16.
+- **Unchanged:** Reels full-screen cover, Search/Profile uniform 128.5x172
+  tiles, stories full-screen, skeleton 4:5.
+- Verified with generated media + mock API (screenshots `ratio-*.png`):
+  all 8 feed heights exact at 390 and 360, detail, preview, upload fields.
+
+## Icons (Ammar's two images, 2026-12-20)
+
+Clean custom SVGs redrawn in `js/icons.js` (no rasters, no third-party
+assets), 24 box, ~1.7 stroke, round caps/joins, `currentColor` (black on
+white, white on Reels black), `--cutout` for filled cutouts. Our measured
+fixed bottom bar stays (white, black on Reels) — only glyphs matched.
+
+- **Home:** soft rounded house, filled when active, arched doorway cutout.
+- **Reels:** rounded square + play triangle (was a clapper board); filled
+  square + cutout triangle when active. Also used on the Profile reels tab.
+- **Plane (inbox + share):** wide flat top, softly rounded corners, inner
+  vertex left of centre, point down, inner fold line to upper right.
+  Box +1 vs before (nav 27, action row 26) because the glyph is wide/short.
+- **Search:** thin circle + short diagonal handle; active = 2.4 stroke
+  (a magnifier has no sensible filled form).
+- **Person:** circle + head + shoulders (`person`/`personF`, fallback use).
+  Bottom-nav profile keeps the **real avatar** (initial-letter if none),
+  per the measured reference — not regressed to a glyph.
+- **Actions:** wide rounded heart (red filled when liked), near-circle
+  comment bubble with a small bottom-right tail, two rounded-corner repost
+  arrows (heads top-right / bottom-left), same flat-top plane, bookmark in
+  the same stroke (filled when saved), counts beside at 600.
+- Plus/heart in headers use the same glyphs/stroke. Icon box sizes otherwise
+  as measured. Screenshots: `icons-sheet/nav/action-row/light-closeup/
+  reels-dark/liked-saved.png`.

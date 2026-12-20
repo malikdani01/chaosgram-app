@@ -82,6 +82,9 @@ input,textarea{font-family:inherit;color:var(--text)}
 .post-head .ring{width:36px;height:36px;padding:2px;cursor:pointer}
 .post-head .ring img{border-width:2px}
 .post-head .u{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px;font-weight:600;letter-spacing:-.1px;cursor:pointer}
+/* natural ratio per post (inline aspect-ratio from CG.mediaBox); 4:5 here is
+   only the placeholder until dimensions are known. cover = exact fit inside
+   the clamps, centre crop outside them, never a stretch */
 .post-media{position:relative;width:100%;aspect-ratio:4/5;background:#efefef;overflow:hidden;user-select:none}
 .post-media>img,.post-media>video{width:100%;height:100%;object-fit:cover}
 .big-heart{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;pointer-events:none;z-index:4;filter:drop-shadow(0 4px 18px rgba(0,0,0,.45));animation:pop .72s ease forwards}
@@ -200,11 +203,13 @@ input,textarea{font-family:inherit;color:var(--text)}
 .seg{display:flex;background:#efefef;border:1px solid var(--line);border-radius:11px;padding:3px;margin-bottom:14px}
 .seg button{flex:1;height:36px;border-radius:8px;font-weight:600;font-size:14px;color:var(--sub)}
 .seg button.on{background:#fff;color:#000;box-shadow:0 1px 5px rgba(0,0,0,.14)}
-.preview{width:100%;max-height:340px;border-radius:14px;background:#efefef;margin-bottom:14px}
-.preview img,.preview video{width:100%;max-height:340px;border-radius:14px}
+/* upload preview: natural ratio (--r, set in views.js), fitted inside
+   full width x 340 tall and centred, so a tall video is not cropped flat */
+.preview{width:min(100%,calc(340px * var(--r,.8)));aspect-ratio:var(--r,.8);border-radius:14px;background:#efefef;margin:0 auto 14px;overflow:hidden}
+.preview img,.preview video{width:100%;height:100%}
 .drop{border:1.5px dashed #c7c7c7;border-radius:16px;padding:38px 20px;text-align:center;color:var(--sub);font-size:14.5px;line-height:1.55;width:100%}
 .drop b{display:block;color:var(--text);font-size:16px;margin:10px 0 4px}
-.detail-media{width:100%;aspect-ratio:4/5;background:#efefef;flex:none}
+.detail-media{position:relative;width:100%;aspect-ratio:4/5;background:#efefef;flex:none;overflow:hidden}
 .detail-media img,.detail-media video{width:100%;height:100%}
 .scroll{flex:1;overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain}
 .comment{display:flex;gap:11px;padding:10px 2px;font-size:14.5px;line-height:1.4}

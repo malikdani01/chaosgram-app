@@ -180,7 +180,7 @@ CG.openInsights = function (id) {
       ['bookmarkP', 'Save rate', rate(D.saves, D.views)],
       ['repost', 'Repost rate', rate(D.reposts, D.views)],
       ['commentP', 'Comment rate', rate(D.comments, D.views)]]);
-    return '<div class="ins-sec">' + h2('Summary') +
+    return '<div class="ins-sec ins-sec-summary">' + h2('Summary') +
       '<div class="ins-cards">' + cards.map(function (c) {
         return '<div class="ins-card"><span>' + c[0] + '</span><b>' + c[1] + '</b></div>';
       }).join('') + '</div></div>' +
@@ -193,7 +193,7 @@ CG.openInsights = function (id) {
       rates.map(function (r) {
         var ic = r[0] === 'clock'
           ? '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="8.6" stroke-dasharray="2.2 2.6"/><path d="M12 7.5V12l3.2 2"/></svg>'
-          : CG.icon(r[0], r[0] === 'bookmarkP' ? 16 : r[0] === 'commentP' ? 21 : 19, 1.7);
+          : CG.icon(r[0], r[0] === 'bookmarkP' ? 16 : r[0] === 'commentP' ? 21 : r[0] === 'send' ? 20.5 : 19, 1.7);
         return '<div class="ins-rate"><span class="ins-rate-ic">' + ic + '</span><span class="ins-rate-name">' + r[1] + '</span><b>' + pct(r[2]) + '</b></div>';
       }).join('') + '</div>' +
       (video ? '<div class="ins-sec ins-sec-ret">' + h2('How long people watched your ' + noun.toLowerCase()) +

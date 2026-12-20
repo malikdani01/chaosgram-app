@@ -243,7 +243,7 @@ CG.tile = function (item, opts) {
     (views || (opts.caption && item.caption) ? '<div class="shade"></div>' : '') +
     (opts.play ? '<span class="playic">' + CG.icon('playBadge', 24, 1.8) + '</span>' : '') +
     (opts.caption && item.caption ? '<div class="cap">' + CG.esc(item.caption) + '</div>' : '') +
-    (views ? '<div class="views">' + CG.icon('eyeV', 11.5, 1.8) + '<span>' + CG.esc(views) + '</span></div>' : '') +
+    (views ? '<div class="views">' + CG.icon('eyeV', 12.5, 1.8) + '<span>' + CG.esc(views) + '</span></div>' : '') +
     '</button>';
 };
 

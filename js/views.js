@@ -161,13 +161,13 @@ CG.createForm = function (file) {
    grey date, ~19px air to the next post. Photos keep the feed's white
    header row above the media (no audio line to overlay). */
 /* Sound ON by default (Ammar, WA0021): plain filled white speaker + two
-   sound arcs, bottom-right. Ammar 2026-12-20: bilkul plain icon - NO
-   background circle, NO drop-shadow, no dark anything behind it.
+   sound arcs, bottom-right, on the reference's very light translucent
+   grey circle (Ammar 2026-12-20; see .posts-mute) - no shadow.
    Muted keeps the plain speaker-x glyph that was already set up. */
 CG._postsMuted = false;
 CG._postsSoundIcon = function () {
-  if (CG._postsMuted) return CG.icon('muted', 20, 1.8);
-  return '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">' +
+  if (CG._postsMuted) return CG.icon('muted', 16.5, 1.8);
+  return '<svg width="16.5" height="16.5" viewBox="0 0 24 24" aria-hidden="true">' +
     '<path fill="#fff" d="M2.8 9.2v5.6c0 .7.5 1.2 1.2 1.2h2.5l5.2 4.3c.7.6 1.8.1 1.8-.9V4.6c0-1-1.1-1.5-1.8-.9L6.5 8H4c-.7 0-1.2.5-1.2 1.2Z"/>' +
     '<path fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" d="M16.4 9.3a3.8 3.8 0 0 1 0 5.4M19 6.9a7.2 7.2 0 0 1 0 10.2"/></svg>';
 };

@@ -38,7 +38,11 @@ input,textarea{font-family:inherit;color:var(--text)}
 #nav .dot{position:absolute;right:calc(50% - 16px);bottom:-2px;width:8px;height:8px;border-radius:50%;background:var(--red);border:1.5px solid var(--bg)}
 
 /* ---------- shared ---------- */
-.ring{border-radius:50%;padding:3px;background:conic-gradient(from 215deg,#feda75,#fa7e1e,#e1306c,#c13584,#833ab4,#405de6,#feda75);flex:none}
+/* story ring sampled 2026-12-20 from Ammar's close-ups (WA0006/0007): a LINEAR
+   bottom-left -> top-right gradient only (no purple/blue/yellow): orange
+   #ee7236 bottom-left, red #db2a4b through the sides, magenta #d11d74 /
+   #cc1d60 top and right. Ring ~6.5 + white gap ~5 on a 187px ring. */
+.ring{border-radius:50%;padding:3px;background:linear-gradient(45deg,#f07d2e 0%,#ee7236 14%,#e64a3d 32%,#db2a4b 54%,#d11d74 84%,#c2186e 100%);flex:none}
 .ring img{border-radius:50%;border:3px solid var(--bg);width:100%;height:100%}
 .follow{border:0;border-radius:8px;min-width:69px;height:29px;padding:0 12px;font-size:14px;font-weight:600;background:var(--blue);color:#fff;flex:none}
 .follow.following{background:#efefef;color:#000}
@@ -70,17 +74,17 @@ input,textarea{font-family:inherit;color:var(--text)}
 .word{font-family:'Grand Hotel',cursive;font-size:32px;line-height:1;letter-spacing:.3px}
 .stories{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;padding:4px 8px 16px;min-height:109px}
 .story{flex:none;width:80px;text-align:center;padding:0;color:var(--text)}
-.story .ring{width:68px;height:68px;padding:2.5px;margin:0 auto}
-.story .ring img{border-width:2px}
+.story .ring{width:68px;height:68px;padding:2.4px;margin:0 auto}
+.story .ring img{border-width:1.8px}
 .story p{font-size:12px;line-height:15px;margin-top:6px;color:#262626;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .story.me .plain{width:64px;height:64px;margin:2px auto 0;position:relative}
 .story.me .plain>img{width:100%;height:100%;border-radius:50%}
 .story.me p{margin-top:8px}
-.story.me .plusbadge{width:19px;height:19px;right:-2px;font-size:14px}
+.story.me .plusbadge{width:18px;height:18px;right:-1px;bottom:-1px;border-width:2px;background:#0099ff;font-size:13.5px}
 .post{position:relative;margin-bottom:18px}
 .post-head{height:46px;display:flex;align-items:center;padding:0 8px 0 12px;gap:10px;background:#fff}
-.post-head .ring{width:36px;height:36px;padding:2px;cursor:pointer}
-.post-head .ring img{border-width:2px}
+.post-head .ring{width:36px;height:36px;padding:1.8px;cursor:pointer}
+.post-head .ring img{border-width:1.8px}
 .post-head .u{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px;font-weight:600;letter-spacing:-.1px;cursor:pointer}
 /* natural ratio per post (inline aspect-ratio from CG.mediaBox); 4:5 here is
    only the placeholder until dimensions are known. cover = exact fit inside
@@ -261,7 +265,7 @@ input,textarea{font-family:inherit;color:var(--text)}
   border-radius:10px;padding:9px 15px}
 #install-banner .ib-x{flex:none;color:var(--muted);padding:6px 4px}
 /* 5px after the username, centred on its glyph box (measured reference) */
-.vbadge{display:inline-flex;vertical-align:-2.5px;margin-left:5px;color:var(--blue);flex:none}
+.vbadge{display:inline-flex;vertical-align:-2.5px;margin-left:5px;color:#0099ff;flex:none}
 /* very small Android (320) */
 @media(max-width:345px){
   .hname{font-size:15px;gap:4px}

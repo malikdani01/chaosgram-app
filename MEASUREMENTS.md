@@ -183,3 +183,17 @@ fixed bottom bar stays (white, black on Reels) — only glyphs matched.
 - Plus/heart in headers use the same glyphs/stroke. Icon box sizes otherwise
   as measured. Screenshots: `icons-sheet/nav/action-row/light-closeup/
   reels-dark/liked-saved.png`.
+
+## Blue tick + ring gradient (Ammar close-ups WA0006/0007, 2026-12-20)
+
+- **Ring is LINEAR, not conic rainbow** (old code had purple/blue/yellow — wrong).
+  Sampled on a 187px story ring: bottom-left orange `#ee7236`, left `#d76435`,
+  bottom `#e15f3d`, sides red `#db2a4b`, top `#cc1d60`, top-right magenta
+  `#d11d74`, right `#c91a5d`. CSS: `linear-gradient(45deg,#f07d2e,#ee7236 14%,
+  #e64a3d 32%,#db2a4b 54%,#d11d74 84%,#c2186e)`. Ring ~6.5px + white gap ~5px
+  on 187 => stories 2.4 + 1.8 at O68; post header 1.8 + 1.8 at O36.
+  No seen/grey ring in app yet; notes/profile have no rings. Your story: no
+  ring, blue plus O18 `#0099ff`, 2px white border, bottom-right.
+- **Verified tick:** 12-lobe scalloped/wavy seal, valley at top centre, sampled
+  blue `#0099ff`, thick white check; bbox 33x34 next to a 99px avatar ring
+  (glyph ~13 CSS at 14 box, gap 5). ONLY Home feed post header (Ammar's rule).

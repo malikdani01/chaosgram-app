@@ -161,8 +161,8 @@ CG.createForm = function (file) {
    grey date, ~19px air to the next post. Photos keep the feed's white
    header row above the media (no audio line to overlay). */
 /* Sound ON by default (Ammar, WA0021): plain filled white speaker + two
-   sound arcs, bottom-right, with NO background circle behind it (only the
-   button's soft drop-shadow, so it stays readable on bright video).
+   sound arcs, bottom-right. Ammar 2026-12-20: bilkul plain icon - NO
+   background circle, NO drop-shadow, no dark anything behind it.
    Muted keeps the plain speaker-x glyph that was already set up. */
 CG._postsMuted = false;
 CG._postsSoundIcon = function () {

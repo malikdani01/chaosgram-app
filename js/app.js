@@ -111,7 +111,7 @@ CG.toggleRepost = function (id) {
 CG.setLike = function (id, on) {
   var it = CG.findItem(id); if (!it || it.liked === on) { if (it) CG.paintLike(id); return; }
   it.liked = on; it.likes = Math.max(0, it.likes + (on ? 1 : -1)); CG.paintLike(id);
-  CG.api('/posts/' + encodeURIComponent(id) + '/like', {method:on ? 'POST' : 'DELETE'})
+  CG.api('/posts/' + encodeURIComponent(id) + '/like', {method:on ? 'POST' : 'DELETE', body:on && CG._videoProgressOf ? {video_progress:CG._videoProgressOf(id)} : undefined})
     .then(function (j) { it.liked = j.liked_by_me; it.likes = j.likes_count; CG.paintLike(id); })
     .catch(function (e) {
       it.liked = !on; it.likes = Math.max(0, it.likes + (on ? -1 : 1)); CG.paintLike(id); CG.apiError(e);
@@ -135,7 +135,9 @@ CG.toggleFollow = function (user) {
     });
   }
   paint();
-  return CG.api('/users/' + encodeURIComponent(user) + '/follow', {method:on ? 'POST' : 'DELETE'})
+  var _lv = CG._lastViewed;
+  return CG.api('/users/' + encodeURIComponent(user) + '/follow', {method:on ? 'POST' : 'DELETE',
+    body:on ? {post_id:(_lv && _lv.user === user && Date.now() - _lv.at < 600000) ? _lv.id : null} : undefined})
     .catch(function (e) { CG.follows[user] = !on; paint(); CG.apiError(e); });
 };
 CG.paintSave = function (id) {

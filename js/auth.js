@@ -132,6 +132,7 @@
       '<button id="setup-pick" style="color:var(--blue);font-weight:600;font-size:14.5px;margin-top:12px">Add profile photo</button></div>' +
       '<div class="field"><label for="setup-bio">BIO</label>' +
       '<textarea id="setup-bio" rows="4" placeholder="A few lines about you…"></textarea></div>' +
+      CG.audienceFields('setup', {}) +
       '<p class="auth-error" id="auth-error" hidden></p><p class="auth-note" id="auth-slow" hidden></p>' +
       '<button class="primary auth-btn" id="setup-save">Save and open Chaosgram</button>' +
       '<button class="auth-link" id="setup-skip" style="display:block;margin:16px auto 0">Skip for now</button>' +
@@ -145,10 +146,11 @@
     document.getElementById('setup-skip').onclick = function () { CG.enterApp(); };
     document.getElementById('setup-save').onclick = function () {
       var btn = this, bio = document.getElementById('setup-bio').value;
-      if (!file && !bio.trim()) { CG.enterApp(); return; }
+      /* optional fields may be the only thing filled */
       var form = new FormData();
       form.append('bio', bio);
       if (file) form.append('avatar', file);
+      CG.appendAudience(form, 'setup');
       busy(btn, true, 'Save and open Chaosgram');
       CG.api('/users/me/profile', {method:'PATCH', form:form})
         .then(function (j) { CG.setMe(j.user); CG.enterApp(); })

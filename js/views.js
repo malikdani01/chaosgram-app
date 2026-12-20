@@ -292,31 +292,13 @@ CG.openPosts = function (items, id) {
       entries.forEach(function (en) {
         var art = en.target, v = art.querySelector('video');
         if (en.isIntersecting) {
-          CG.registerView(art.dataset.post);
+          CG.registerView(art.dataset.post, 'profile');
           playPostsVideo(v);
         } else if (v) v.pause();
       });
     }, {root: sc, threshold: 0.35});
     sc.querySelectorAll('.posts-item').forEach(function (a) { io.observe(a); });
-  } else CG.registerView(id);
-};
-CG.openInsights = function (id) {
-  var p = CG.findItem(id); if (!p) return;
-  function paint() {
-    var rows = [['Views', p.viewCount || 0], ['Likes', p.likes], ['Comments', p.comments],
-                ['Reposts', p.reposts], ['Shares', p.shares], ['Saves', p.saves]];
-    var el = document.getElementById('insights-rows');
-    if (el) el.innerHTML = rows.map(function (r) {
-      return '<div class="insight-row"><span>' + r[0] + '</span><b>' + CG.fmt(r[1] || 0) + '</b></div>';
-    }).join('');
-    document.querySelectorAll('[data-views-count="' + id + '"]').forEach(function (c) {
-      c.textContent = CG.compact(p.viewCount || 0);
-    });
-  }
-  CG.sheet('<h2>Post insights</h2><div id="insights-rows"></div>' +
-    '<p class="sheet-note">Asal numbers hain, tumhari post ke. Views tab barhte hain jab koi post asal mein dekhta hai.</p>');
-  paint();
-  CG.api('/posts/' + encodeURIComponent(id)).then(function (j) { CG.mapItem(j.post); paint(); }).catch(function () {});
+  } else CG.registerView(id, 'profile');
 };
 CG.openBoost = function () {
   CG.sheet('<h2>Boost post</h2>' +
@@ -419,7 +401,7 @@ CG.openDetail = function (id) {
     if (v) { var pr = v.play(); if (pr) pr.catch(function () {}); }
   }
   render();
-  CG.registerView(id);   /* opening a post counts its view (photo or video) */
+  CG.registerView(id, CG.current === 'search' ? 'explore' : 'detail');   /* opening a post counts its view */
   CG.api('/posts/' + encodeURIComponent(id)).then(function (j) {  // fresh counts
     CG.mapItem(j.post);
     if (document.querySelector('#overlay .detail-media')) render();
@@ -431,6 +413,10 @@ CG.openUser = function (username) {
   if (!username) return;
   if (username === CG.ME) { CG.closeOverlay(); CG.go('#/profile'); return; }
   CG.fullView(CG.esc(username), '<div class="scroll">' + CG.skeleton(2) + '</div>');
+  /* real profile-visit tracking for insights (attributed to the post just viewed) */
+  var _lv = CG._lastViewed;
+  CG.api('/users/' + encodeURIComponent(username) + '/visit', {method:'POST',
+    body:{post_id:(_lv && _lv.user === username && Date.now() - _lv.at < 600000) ? _lv.id : null}}).catch(function () {});
   Promise.all([
     CG.api('/users/' + encodeURIComponent(username)),
     CG.api('/users/' + encodeURIComponent(username) + '/posts?limit=100')
@@ -685,6 +671,7 @@ CG.openEdit = function () {
     '<div class="field"><label>NAME</label><input id="edit-name" value="' + CG.esc(u.display_name || '') + '"></div>' +
     '<div class="field"><label>USERNAME</label><input value="' + CG.esc(CG.ME) + '" disabled style="opacity:.55"></div>' +
     '<div class="field"><label>BIO</label><textarea id="edit-bio" rows="4">' + CG.esc(u.bio || '') + '</textarea></div>' +
+    CG.audienceFields('edit', u) +
     '<button class="primary" id="edit-save" style="width:100%;height:44px">Save</button></div>');
   document.getElementById('change-ava').onclick = function () { document.getElementById('avatar-input').click(); };
   CG._avatarPicked = function (f) {
@@ -698,6 +685,7 @@ CG.openEdit = function () {
     form.append('display_name', document.getElementById('edit-name').value.trim());
     form.append('bio', document.getElementById('edit-bio').value);
     if (file) form.append('avatar', file);
+    CG.appendAudience(form, 'edit');
     CG.api('/users/me/profile', {method:'PATCH', form:form})
       .then(function (j) { CG.setMe(j.user); return CG.reload(true); })
       .then(function () { CG.closeOverlay(); CG.toast('Profile updated'); })

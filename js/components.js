@@ -264,11 +264,14 @@ CG.openReel = function (id) {
    The local count is updated from the server's answer when it gives one,
    so the Explore eye appears without a reload. */
 CG._viewedReels = CG._viewedReels || {};
-CG.registerView = function (id) {
+CG.registerView = function (id, source) {
+  var _it = CG.findItem(id);
+  if (_it) CG._lastViewed = {id:id, user:_it.user, at:Date.now()};
   if (!id || CG._viewedReels[id]) return;
+  source = source || ({reels:'reels', search:'explore', profile:'profile', home:'home'})[CG.current] || 'unknown';
   CG._viewedReels[id] = true;               /* debounce first: play fires often */
   try {
-    CG.api('/posts/' + encodeURIComponent(id) + '/view', {method:'POST'})
+    CG.api('/posts/' + encodeURIComponent(id) + '/view', {method:'POST', body:{source:source}})
       .then(function (j) {
         var it = CG.findItem(id); if (!it || !j) return;
         var n = j.views_count !== undefined ? j.views_count

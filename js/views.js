@@ -160,7 +160,16 @@ CG.createForm = function (file) {
    hairline, then the measured action row, caption 14/19 with "... more",
    grey date, ~19px air to the next post. Photos keep the feed's white
    header row above the media (no audio line to overlay). */
-CG._postsMuted = true;
+/* Sound ON by default (Ammar, WA0021): dark translucent circle, filled
+   white speaker + two sound arcs, bottom-right. Muted keeps the plain
+   speaker-x glyph that was already set up. */
+CG._postsMuted = false;
+CG._postsSoundIcon = function () {
+  if (CG._postsMuted) return CG.icon('muted', 20, 1.8);
+  return '<span class="posts-sound-on"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">' +
+    '<path fill="#fff" d="M2.8 9.2v5.6c0 .7.5 1.2 1.2 1.2h2.5l5.2 4.3c.7.6 1.8.1 1.8-.9V4.6c0-1-1.1-1.5-1.8-.9L6.5 8H4c-.7 0-1.2.5-1.2 1.2Z"/>' +
+    '<path fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" d="M16.4 9.3a3.8 3.8 0 0 1 0 5.4M19 6.9a7.2 7.2 0 0 1 0 10.2"/></svg></span>';
+};
 CG.postsDate = function (iso) {
   if (!iso) return '';
   var d = new Date(iso), s = (Date.now() - d.getTime()) / 1000;
@@ -186,7 +195,7 @@ CG._postsItem = function (p) {
       '<div class="posts-who"><div class="posts-user" data-act="user" data-user="' + CG.esc(p.user) + '">' + CG.esc(p.user) + '</div>' +
       '<div class="posts-audio">' + CG.icon('music', 11, 2.2) + '<span>' + CG.esc(p.user) + ' · ' + CG.esc(p.audio || 'Original audio') + '</span></div></div>' +
       '<button class="icon-btn posts-menu" data-act="menu" data-id="' + p.id + '" aria-label="More options">' + CG.icon('lines', 24, 1.8) + '</button></div>' +
-    '<button class="posts-mute" data-mute="' + p.id + '" aria-label="Sound">' + CG.icon(CG._postsMuted ? 'muted' : 'volume', 20, 1.8) + '</button>' : '';
+    '<button class="posts-mute" data-mute="' + p.id + '" aria-label="Sound">' + CG._postsSoundIcon() + '</button>' : '';
   var insights = p.own ?
     '<div class="posts-insights"><button class="posts-views" data-act="insights" data-id="' + p.id + '">' +
       CG.icon('eye', 16.5, 2) + '<span><span data-views-count="' + p.id + '">' + CG.compact(p.viewCount || 0) + '</span> · View insights</span></button>' +
@@ -200,6 +209,7 @@ CG._postsItem = function (p) {
 CG.openPosts = function (items, id) {
   items = (items || []).filter(Boolean);
   if (!items.length) return;
+  CG._postsMuted = false;   /* every Posts open starts with sound ON */
   var html = '<div class="full posts-full"><div class="scroll posts-scroll">' +
     '<div class="posts-head"><button class="icon-btn" data-act="posts-back" aria-label="Back">' + CG.icon('back', 23.5, 1.8) + '</button>' +
     '<div class="posts-title">Posts</div></div>' +
@@ -215,6 +225,32 @@ CG.openPosts = function (items, id) {
   var sc = root.querySelector('.posts-scroll');
   var target = sc.querySelector('[data-post="' + id + '"]');
   if (target && items[0] && String(items[0].id) !== String(id)) sc.scrollTop = target.offsetTop;
+  function paintSound() {
+    sc.querySelectorAll('[data-mute]').forEach(function (b) {
+      b.innerHTML = CG._postsSoundIcon();
+      b.setAttribute('aria-label', CG._postsMuted ? 'Unmute' : 'Mute');
+    });
+  }
+  function playPostsVideo(v) {
+    if (!v) return;
+    v.muted = CG._postsMuted;
+    var pr = v.play();
+    if (pr && pr.catch) pr.catch(function (err) {
+      /* Browsers may refuse sound before enough interaction. Never leave a
+         frozen video or a lying icon: fall back to muted playback, show the
+         muted glyph, and one tap on it (a real gesture) turns sound on. */
+      if (err && err.name === 'NotAllowedError' && !CG._postsMuted) {
+        CG._postsMuted = true;
+        sc.querySelectorAll('video').forEach(function (x) { x.muted = true; });
+        paintSound();
+        var again = v.play(); if (again && again.catch) again.catch(function () {});
+      }
+    });
+  }
+  /* Start the tapped post right here, still inside the thumbnail tap, so
+     Chrome's user-activation can allow sound instead of waiting for the
+     IntersectionObserver. */
+  if (target) playPostsVideo(target.querySelector('video'));
   /* caption "... more" expands in place */
   sc.addEventListener('click', function (e) {
     var m = e.target.closest('[data-more]');
@@ -227,24 +263,26 @@ CG.openPosts = function (items, id) {
     if (mu) {
       CG._postsMuted = !CG._postsMuted;
       sc.querySelectorAll('video').forEach(function (v) { v.muted = CG._postsMuted; });
-      sc.querySelectorAll('[data-mute]').forEach(function (b) {
-        b.innerHTML = CG.icon(CG._postsMuted ? 'muted' : 'volume', 20, 1.8);
-      });
+      paintSound();
+      if (!CG._postsMuted) {          /* this tap is a real gesture: sound may start */
+        var art = mu.closest('.posts-item'), cur = art && art.querySelector('video');
+        playPostsVideo(cur);
+      }
       return;
     }
     if (e.target.tagName === 'VIDEO') {
       var v = e.target;
-      if (v.paused) { var pr = v.play(); if (pr) pr.catch(function () {}); } else v.pause();
+      if (v.paused) playPostsVideo(v); else v.pause();
     }
   });
-  /* autoplay the video in view (muted), pause the rest, count real views */
+  /* autoplay the video in view (sound on by default), pause the rest, count real views */
   if (window.IntersectionObserver) {
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) {
         var art = en.target, v = art.querySelector('video');
         if (en.isIntersecting) {
           CG.registerView(art.dataset.post);
-          if (v) { v.muted = CG._postsMuted; var pr = v.play(); if (pr) pr.catch(function () {}); }
+          playPostsVideo(v);
         } else if (v) v.pause();
       });
     }, {root: sc, threshold: 0.35});

@@ -77,7 +77,7 @@ CG.paintLike = function (id) {
   var on = CG.isLiked(id);
   document.querySelectorAll('[data-act="like"][data-id="' + id + '"]').forEach(function (b) {
     b.classList.toggle('liked', on);
-    CG._swapIcon(b, on ? 'heartF' : 'heart', +b.dataset.size || 27, 1.7);
+    CG._swapIcon(b, on ? 'heartF' : 'heart', +b.dataset.size || 27, +b.dataset.stroke || 1.7);
   });
   CG.paintCounts(id);
 };
@@ -85,7 +85,7 @@ CG.paintRepost = function (id) {
   var it = CG.findItem(id), on = !!(it && it.reposted);
   document.querySelectorAll('[data-act="repost"][data-id="' + id + '"]').forEach(function (b) {
     b.classList.toggle('reposted', on);
-    CG._swapIcon(b, 'repost', +b.dataset.size || 26, on ? 2.2 : 1.7);
+    CG._swapIcon(b, 'repost', +b.dataset.size || 26, on ? 2.2 : (+b.dataset.stroke || 1.7));
   });
   CG.paintCounts(id);
 };
@@ -142,7 +142,7 @@ CG.paintSave = function (id) {
   var on = CG.isSaved(id), item = CG.findItem(id);
   document.querySelectorAll('[data-act="save"][data-id="' + id + '"]').forEach(function (b) {
     var size = +b.dataset.size || 27;
-    CG._swapIcon(b, on ? 'bookmarkF' : 'bookmark', size, 1.7);
+    CG._swapIcon(b, b.dataset.bm === 'r' ? (on ? 'bookmarkRF' : 'bookmarkR') : (on ? 'bookmarkF' : 'bookmark'), size, 1.7);
     var p = b.querySelector('p'); if (p) p.textContent = CG.countText(item ? (item.saves || 0) : 0);
   });
 };

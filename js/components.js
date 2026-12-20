@@ -221,9 +221,15 @@ CG.observeVideos = function (root, threshold) {
    Measured: 14px box (glyph O12.8), 5px after the username, centred on the
    name's glyph box. */
 CG.VERIFIED = CG.VERIFIED || {};  /* filled ONLY from an API verified flag — never faked */
-CG.verified = function (user) {
-  return CG.VERIFIED[user]
-    ? '<span class="vbadge" role="img" aria-label="Verified">' + CG.icon('verified', 14, 1.8) + '</span>' : '';
+/* variant 'white' = Reels (Ammar WA0009, 2026-12-20): on video the seal is
+   WHITE (sampled ~#f4f4f2) with a dark/black tick inside, never blue;
+   measured 21px on the 716px shot = O11.4 CSS, 5.4 after the name.
+   Home feed keeps the blue #0099ff seal with white tick. */
+CG.verified = function (user, variant) {
+  if (!CG.VERIFIED[user]) return '';
+  var white = variant === 'white';
+  return '<span class="vbadge' + (white ? ' white' : '') + '" role="img" aria-label="Verified">' +
+         CG.icon('verified', white ? 13 : 14, 1.8) + '</span>';
 };
 
 /* One user in search / compose / followers lists */

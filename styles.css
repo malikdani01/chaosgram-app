@@ -123,21 +123,30 @@ input,textarea{font-family:inherit;color:var(--text)}
 .r-head button{pointer-events:auto}
 .r-head .t{font-size:19.5px;font-weight:700;letter-spacing:-.4px;margin-left:68px;text-shadow:0 1px 6px rgba(0,0,0,.55)}
 .r-head .f{font-size:19px;font-weight:600;letter-spacing:-.4px;margin-left:26px;display:flex;align-items:center;gap:7px;text-shadow:0 1px 6px rgba(0,0,0,.55)}
-.fdots{display:flex}.fdots i{width:20px;height:20px;border-radius:50%;background:#b9bec6;border:1.5px solid rgba(0,0,0,.3);margin-left:-7px;overflow:hidden}.fdots i:first-child{margin:0}.fdots img{width:100%;height:100%}
+.fdots{display:flex}.fdots i{width:19px;height:19px;border-radius:50%;background:#b9bec6;border:1.5px solid rgba(0,0,0,.3);margin-left:-4px;overflow:hidden}.fdots i:first-child{margin:0}.fdots img{width:100%;height:100%}
 .rail{position:absolute;right:6px;bottom:36px;display:flex;flex-direction:column;align-items:center;z-index:5;width:42px}
 .rail .a{text-align:center;height:62px;color:#fff;padding:0;width:100%}
-.rail .a p{font-size:12px;font-weight:600;margin-top:2px;height:15px;line-height:15px;text-shadow:0 1px 4px rgba(0,0,0,.7)}
+.rail .a p{font-size:12px;font-weight:600;margin-top:6px;height:15px;line-height:15px;text-shadow:0 1px 4px rgba(0,0,0,.7)}
 .rail .liked{color:var(--red)}
+/* rail glyphs re-measured 2026-12-20 (WA0018 716px, scale .5447; WA0009 crop
+   same width): heart 23.4x24.5, comment 21.8x21.8, repost 20.2x26.1, share
+   21.8x20.2, bookmark 18.0x20.7, menu 17.4/12.0 lines 2.0 thick, stroke core
+   3px = 1.63 CSS (~1.9 with AA), centre 27.5 from right, count digits 8.2
+   high with ~12.5 gap under the glyph. Sizes per icon in reels.js; fixed
+   29px slot keeps centres/pitch (62) put, heart slightly taller/narrower
+   bookmark is its own narrower reels glyph (bookmarkR). Soft shadow as on video. */
+.rail .a .ic{display:flex;height:29px;align-items:center;justify-content:center;filter:drop-shadow(0 1px 3px rgba(0,0,0,.5))}
+.rail .r-heart .ic svg{transform:scale(.96,1.09)}
 .r-bottom{position:absolute;left:14px;right:62px;bottom:20px;z-index:5}
 .r-user{display:flex;align-items:center;gap:8px}
 .r-user .ring{width:41px;height:41px;padding:2px}
 .r-user .ring img{border-width:2px;border-color:#000}
-.r-user .follow{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.65)}
+.r-user .follow{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.88)}
 .r-user .follow.following{background:rgba(255,255,255,.18);color:#fff;border-color:transparent}
 #page-reels .empty{color:#c7c7c7}#page-reels .empty b{color:#fff}
 .r-user .u{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px;font-weight:700;letter-spacing:-.2px;text-shadow:0 1px 4px rgba(0,0,0,.6)}
-.r-user .follow{min-width:63px;height:29px;border-radius:8px;padding:0 12px;margin-left:8px;font-size:14px}
-.r-music{display:flex;align-items:center;gap:6px;font-size:13.5px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 4px rgba(0,0,0,.7)}
+.r-user .follow{min-width:0;height:27px;border-radius:8px;padding:0 9px;margin-left:8px;font-size:13px;letter-spacing:-.2px;font-weight:600}
+.r-music{display:flex;align-items:center;gap:5px;font-size:13px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 4px rgba(0,0,0,.7)}
 .r-who{min-width:0;flex:0 1 auto}
 .r-user .u{display:flex;align-items:center;min-width:0}
 .r-name{overflow:hidden;text-overflow:ellipsis}
@@ -280,6 +289,7 @@ input,textarea{font-family:inherit;color:var(--text)}
 #install-banner .ib-x{flex:none;color:var(--muted);padding:6px 4px}
 /* 5px after the username, centred on its glyph box (measured reference) */
 .vbadge{display:inline-flex;vertical-align:-2.5px;margin-left:5px;color:#0099ff;flex:none}
+.vbadge.white{color:#fff;--vtick:#000;filter:drop-shadow(0 1px 3px rgba(0,0,0,.45))}
 /* very small Android (320) */
 @media(max-width:345px){
   .hname{font-size:15px;gap:4px}

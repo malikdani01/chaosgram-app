@@ -9,23 +9,23 @@ CG.pages.reels = function (el) {
     return '<section class="reel" data-reel="' + p.id + '">' +
       CG.media(p, 'reel-bg') + '<div class="shade-t"></div><div class="shade-b"></div>' +
       '<div class="rail">' +
-        '<button class="a' + (liked ? ' liked' : '') + '" data-act="like" data-id="' + p.id + '" data-size="29" data-rail="1">' +
+        '<button class="a r-heart' + (liked ? ' liked' : '') + '" data-act="like" data-id="' + p.id + '" data-size="29" data-stroke="1.6" data-rail="1">' +
           CG.icon(liked ? 'heartF' : 'heart', 29, 1.6) +
           '<p data-like-count="' + p.id + '">' + CG.countText(CG.likeCount(p)) + '</p></button>' +
         '<button class="a" data-act="comments" data-id="' + p.id + '">' + CG.icon('comment', 29, 1.6) +
           '<p data-comment-count="' + p.id + '">' + CG.countText(p.comments || 0) + '</p></button>' +
-        '<button class="a' + (p.reposted ? ' reposted' : '') + '" data-act="repost" data-id="' + p.id + '" data-size="29">' +
+        '<button class="a' + (p.reposted ? ' reposted' : '') + '" data-act="repost" data-id="' + p.id + '" data-size="29" data-stroke="1.6">' +
           CG.icon('repost', 29, p.reposted ? 2.2 : 1.6) +
           '<p data-repost-count="' + p.id + '">' + CG.countText(p.reposts || 0) + '</p></button>' +
-        '<button class="a" data-act="share" data-id="' + p.id + '">' + CG.icon('send', 29, 1.6) +
+        '<button class="a" data-act="share" data-id="' + p.id + '">' + CG.icon('send', 27.5, 1.65) +
           '<p data-share-count="' + p.id + '">' + CG.countText(p.shares || 0) + '</p></button>' +
-        '<button class="a" data-act="save" data-id="' + p.id + '" data-size="29" data-rail="1">' +
-          CG.icon(CG.isSaved(p.id) ? 'bookmarkF' : 'bookmark', 29, 1.6) + '<p>' + CG.countText(p.saves || 0) + '</p></button>' +
-        '<button class="a" style="height:30px;padding-top:8px" data-act="menu" data-id="' + p.id + '">' + CG.icon('lines', 23, 1.8) + '</button>' +
+        '<button class="a r-save" data-act="save" data-id="' + p.id + '" data-size="26" data-bm="r" data-rail="1">' +
+          CG.icon(CG.isSaved(p.id) ? 'bookmarkRF' : 'bookmarkR', 26, 1.6) + '<p>' + CG.countText(p.saves || 0) + '</p></button>' +
+        '<button class="a" style="height:30px;padding-top:1px" data-act="menu" data-id="' + p.id + '">' + CG.icon('lines', 26, 1.8) + '</button>' +
       '</div>' +
       '<div class="r-bottom"><div class="r-user"><div class="ring" data-act="user" data-user="' + CG.esc(p.user) + '"><img src="' + CG.avatarOf(p.user) + '" alt=""></div>' +
-        '<div class="r-who"><div class="u" data-act="user" data-user="' + CG.esc(p.user) + '"><span class="r-name">' + CG.esc(p.user) + '</span>' + CG.verified(p.user) + '</div>' +
-        '<div class="r-music">' + CG.icon('music', 13, 1.7) + '<span>' + CG.esc(p.audio || 'Original audio') + '</span></div></div>' +
+        '<div class="r-who"><div class="u" data-act="user" data-user="' + CG.esc(p.user) + '"><span class="r-name">' + CG.esc(p.user) + '</span>' + CG.verified(p.user, 'white') + '</div>' +
+        '<div class="r-music">' + CG.icon('music', 12.5, 1.7) + '<span>' + CG.esc(p.audio || 'Original audio') + '</span></div></div>' +
         CG.followBtn(p.user) + '</div>' +
         (p.caption ? '<div class="r-cap"><span class="r-cap-text">' + CG.esc(p.caption) + '</span>' +
           (p.caption.length > 72 ? '<button class="r-more" data-more>more</button>' : '') + '</div>' : '') + '</div>' +
@@ -38,7 +38,7 @@ CG.pages.reels = function (el) {
       '<div class="empty-btns"><button class="primary" data-act="create">Share a reel</button></div></div>';
   el.innerHTML =
     '<div class="reel-scroll" id="reel-scroll">' + body + '</div>' +
-    '<div class="r-head"><button class="icon-btn" data-act="create" aria-label="Create">' + CG.icon('plus', 29, 1.55) + '</button>' +
+    '<div class="r-head"><button class="icon-btn" data-act="create" aria-label="Create">' + CG.icon('plus', 28, 1.6) + '</button>' +
     '<span class="t">Reels</span><span class="f">Friends <span class="fdots">' +
     CG.D.reels.slice(0, 3).map(function (r) { return '<i><img src="' + CG.avatarOf(r.user) + '" alt=""></i>'; }).join('') +
     '</span></span></div>';

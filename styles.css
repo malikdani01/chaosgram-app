@@ -74,8 +74,8 @@ input,textarea{font-family:inherit;color:var(--text)}
 .h-head{position:sticky;top:0;z-index:20;height:calc(57px + var(--sat));padding-top:var(--sat);background:#fff}
 .h-head .l{position:absolute;left:10px;top:calc(13px + var(--sat))}
 .h-head .r{position:absolute;right:10px;top:calc(13px + var(--sat))}
-.h-head .logo{position:absolute;left:50%;top:calc(12px + var(--sat));transform:translateX(-50%);display:flex;align-items:center;gap:6px}
-.word{font-family:'Grand Hotel',cursive;font-size:32px;line-height:1;letter-spacing:.3px}
+.h-head .logo{position:absolute;left:50%;top:calc(10px + var(--sat));transform:translateX(-50%);display:flex;align-items:center;gap:6px}
+.word{font-family:'Grand Hotel',cursive;font-size:36px;line-height:1;letter-spacing:.3px;-webkit-text-stroke:.55px currentColor} /* Ammar: logo bara+mota, header/stories same */
 .stories{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;padding:4px 8px 16px;min-height:109px}
 .story{flex:none;width:80px;text-align:center;padding:0;color:var(--text)}
 .story .ring{width:68px;height:68px;padding:2.4px;margin:0 auto}

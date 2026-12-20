@@ -81,8 +81,18 @@ brief:'<path d="M8.45 7.65V4.8a1.1 1.1 0 0 1 1.1-1.1h4.9a1.1 1.1 0 0 1 1.1 1.1v2
 trend:'<path d="m2.8 17.8 5.8-6.2 3.8 3.8 7.4-7.8"/><path d="M14.8 7.2h5.4v5.4"/>',
 composeSq:'<path d="M11.9 4.2H5.6a2.8 2.8 0 0 0-2.8 2.8v11.5a2.8 2.8 0 0 0 2.8 2.8h11.3a2.8 2.8 0 0 0 2.8-2.8v-6.4"/><!-- pencil: flat straight-cut top end, sharp corners (Ammar 2026-12-20), not round joins --><path stroke-linejoin="miter" stroke-linecap="square" d="M6.6 13.9 17.8 2.7l3 3L9.5 17H6.6Z"/><path stroke-linecap="butt" d="m15.35 5.05 3 3"/>',
 sparkSearch:'<path d="M15.9 8.2a6.7 6.7 0 1 0 .7 4.1"/><path d="m15.4 15.6 4.3 4.3"/><path fill="currentColor" stroke="none" d="M17.6 2.4c.5 2.2 1 2.7 3.2 3.2-2.2.5-2.7 1-3.2 3.2-.5-2.2-1-2.7-3.2-3.2 2.2-.5 2.7-1 3.2-3.2Z"/>',
-tagged:'<path d="M8.5 5.2c.6-2 1.8-3.2 3.5-3.2s2.9 1.2 3.5 3.2h2.3a4.5 4.5 0 0 1 4.5 4.5v7.8a4.5 4.5 0 0 1-4.5 4.5H6.2a4.5 4.5 0 0 1-4.5-4.5V9.7a4.5 4.5 0 0 1 4.5-4.5Z"/><circle cx="12" cy="11.2" r="3.3"/><path d="M6.2 20.6c1-3 3.1-4.5 5.8-4.5s4.8 1.5 5.8 4.5"/>',
-at:'<circle cx="12" cy="12" r="3.6"/><path d="M15.6 9.2v4.3a2.6 2.6 0 0 0 5.2 0V12a8.8 8.8 0 1 0-3.4 6.9"/>',
+/* Profile tab icons round 2 (WA0017 pixel map, 716px scale .5447):
+   REPOST TAB is NOT the feed glyph — 16.3x20.7 CSS, two narrow U arrows,
+   verticals x433/461, horizontals y653/677, tips x456/439 (tips stop
+   SHORT of the opposite vertical), small sharp wings, stroke 3 img=1.9.
+   TAGGED 20.2x20.2: near-square frame x608-644, top y653 with a small
+   POINTED centre bump (peak y647, base x621-632), head circle O7.6
+   centre y662, shoulders arc from y673 MEETING the bottom edge.
+   @ 18.0x20.7, stroke 4 img=2.2: tall generic @, almost-full outer
+   circle open top-right, inner a. Own drawings. */
+repostP:'<path d="M4.6 13.4V8.7A3.5 3.5 0 0 1 8.1 5.2h8.6"/><path d="m13.2 2 3.8 3.2-3.8 3.2"/><path d="M19.4 10.6v4.7a3.5 3.5 0 0 1-3.5 3.5H7.3"/><path d="m10.8 22-3.8-3.2 3.8-3.2"/>',
+tagged:'<path d="M9.2 5.4c.8-1.9 1.7-3 2.8-3s2 1.1 2.8 3H18a3.2 3.2 0 0 1 3.2 3.2V18a3.2 3.2 0 0 1-3.2 3.2H6A3.2 3.2 0 0 1 2.8 18V8.6A3.2 3.2 0 0 1 6 5.4Z"/><circle cx="12" cy="10.6" r="3.1"/><path d="M5.7 21.2c1.2-3.4 3.5-5 6.3-5s5.1 1.6 6.3 5"/>',
+at:'<circle stroke-width="2.1" cx="11.7" cy="13.7" r="3.4"/><path stroke-width="2.1" d="M15.1 10.3v5.3a2.7 2.7 0 0 0 5.4 0v-2.4a8.7 9.8 0 1 0-3.2 7.7"/>',
 music:'<path d="M9 18.5V6l11-2.2v12.4"/><circle cx="6.2" cy="18.5" r="2.9"/><circle cx="17.2" cy="16.2" r="2.9"/>',
 edits:'<rect x="3" y="3" width="18" height="18" rx="5"/><path d="m10 8.5 6 3.5-6 3.5Z"/>',
 play:'<path fill="currentColor" stroke="none" d="M7 4.8v14.4c0 .8.9 1.3 1.6.9l11-7.2c.6-.4.6-1.3 0-1.7l-11-7.2c-.7-.5-1.6 0-1.6.8Z"/>',

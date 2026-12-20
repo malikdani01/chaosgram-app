@@ -342,3 +342,11 @@ overlay REMOVED (reference text is inside the video). His 3-line bio vs
 reference 4th referral line: air under bio, sections stay on reference Ys.
 Probe @390: bubble 21/55, avatar 21/82 O69, stats 111/188.3/287.5, banner
 234, buttons 267, grid 341, 0 overflow 320/390/430.
+
+## Profile icons round 2 + Home logo (2026-12-20, v24)
+WA0017 pixel map: tab repost 16.3x20.7 (narrow U arrows, tips short of
+opposite vertical, separate repostP; feed glyph untouched), tagged
+20.2x20.2 (pointed centre bump, head O7.6, shoulders meeting bottom),
+@ 18.0x20.7 stroke 2.2 generic tall @ (was thin 25px). Rest of profile
+re-audited, v23 measured Ys/fonts/numbers unchanged (already 0-1px).
+Home logo 32->36px + .55px text-stroke (Ammar), header 57/stories same.

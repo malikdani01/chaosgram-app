@@ -45,9 +45,12 @@ comment:'<path d="M17.9 16.7 20.2 20.8l-5.3-1.7A8.2 8.2 0 1 1 17.9 16.7Z"/>',
    near-square top corners (r~1.2, ours 1.9), DEEPER V (apex centreline
    y2142 = 59% down, ours 65%), straight sides, pointed tips.
    Repost untouched - Ammar said it is correct. */
-commentP:'<path d="M17.9 16.7 19.7 20.1l-4.8-1A8.2 8.2 0 1 1 17.9 16.7Z"/>',
-bookmarkP:'<path stroke-width="2.08" d="M4.34 20.31V4.19q0-.5.5-.5h14.32q.5 0 .5.5v16.12L12 13.5Z"/>',
-bookmarkPF:'<path fill="currentColor" stroke="none" d="M4.34 20.31V4.19q0-.5.5-.5h14.32q.5 0 .5.5v16.12L12 13.5Z"/>',
+/* v33 (Ammar): tail a little smaller again (tip 19.5,19.8, bubble same);
+   bookmark top corners FULLY straight/square - radius 0 + miter join, the
+   round global join was still curving them. Stroke/notch/size unchanged. */
+commentP:'<path d="M17.9 16.7 19.5 19.8l-4.6-.7A8.2 8.2 0 1 1 17.9 16.7Z"/>',
+bookmarkP:'<path stroke-width="2.08" stroke-linejoin="miter" d="M4.34 20.31V3.69h15.32v16.62L12 13.5Z"/>',
+bookmarkPF:'<path fill="currentColor" stroke="none" d="M4.34 20.31V3.69h15.32v16.62L12 13.5Z"/>',
 repost:'<path d="M4 14v-4a4.5 4.5 0 0 1 4.5-4.5H19"/><path d="m15.7 2.3 3.3 3.2-3.3 3.2"/><path d="M20 10v4a4.5 4.5 0 0 1-4.5 4.5H5"/><path d="m8.3 21.7-3.3-3.2 3.3-3.2"/>',
 person:'<circle cx="12" cy="12" r="8.8"/><circle cx="12" cy="9.7" r="3"/><path d="M6.7 19.4c1-2.8 2.9-4.1 5.3-4.1s4.3 1.3 5.3 4.1"/>',
 personF:'<circle cx="12" cy="12" r="9" fill="currentColor" stroke="none"/><circle cx="12" cy="9.7" r="3" style="stroke:var(--cutout,#fff)"/><path d="M6.7 19.4c1-2.8 2.9-4.1 5.3-4.1s4.3 1.3 5.3 4.1" style="stroke:var(--cutout,#fff)"/>',

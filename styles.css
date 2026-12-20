@@ -641,6 +641,13 @@ input::placeholder,textarea::placeholder{color:#737373}
 .ins-who .ins-bar-line b{width:56px}
 .ins-bar-st{margin-bottom:16px}
 .ins-bar-st:last-child{margin-bottom:0}
+/* v42 audience drift (WA0038 PIL): Who heading was exact but stacked-bar
+   pitch short - ref who 60.3/age 58.5 CSS vs ours 53.5/54, so Audience
+   details sat 9.8 up and 25-34 bar 15.5 up. Who label gap +2.5, bar
+   pitch +4.5 in both blocks, details heading gap -3 (was 3.8 too tall). */
+.ins-who .ins-bar-lab{margin-bottom:9.5px}
+.ins-who .ins-bar-st:not(:last-child),.ins-details .ins-bar-st:not(:last-child){margin-bottom:20.5px}
+.ins-details .ins-h{margin-bottom:17px}
 .ins-bar-lab{font-size:13.5px;margin-bottom:7px;letter-spacing:-.2px}
 .ins-bar-line{display:flex;align-items:center;gap:12px}
 .ins-kv{display:flex;align-items:center;justify-content:space-between;height:38.5px;font-size:14.5px;letter-spacing:-.15px}

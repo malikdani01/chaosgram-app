@@ -18,13 +18,21 @@ CG.pages.profile = function (el) {
         '<button class="stat" data-act="following" data-user="' + CG.esc(CG.ME) + '"><b>' + CG.compact(u.following_count || 0) + '</b><span>following</span></button></div></div></div>' +
     (u.bio ? '<div class="bio">' + CG.esc(u.bio) + '</div>' : '') +
     '<button class="banner" data-act="banner">' + CG.icon('plus', 13, 2) + 'Add banners</button>' +
+    '<button class="p-dash" data-act="dashboard"><b>Professional dashboard</b><span id="dash-views">' +
+      CG.compact((CG._dashboard && CG._dashboard.views_30d) || 0) + ' views in the last 30 days.</span></button>' +
     '<div class="p-btns"><button data-act="edit">Edit profile</button><button data-act="share-profile">Share profile</button></div>' +
+    '<div class="p-highlights" id="p-highlights"></div>' +
     '<div class="p-tabs" id="profile-tabs">' + tabs.map(function (t) {
         return '<button class="t' + (CG.profileTab === t[0] ? ' on' : '') + '" data-ptab="' + t[0] + '" aria-label="' + t[0] + '">' +
                CG.icon(t[1], 24, 1.9) + '</button>';
       }).join('') + '</div>' +
     '<div id="profile-body"></div>';
 
+  CG.paintHighlights(el.querySelector('#p-highlights'), CG.ME, true);
+  CG.loadDashboard().then(function (d) {
+    var v = el.querySelector('#dash-views');
+    if (v && d) v.textContent = CG.compact(d.views_30d || 0) + ' views in the last 30 days.';
+  });
   var body = el.querySelector('#profile-body');
   function paint() {
     var items;

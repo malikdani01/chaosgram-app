@@ -275,6 +275,88 @@ CG.openBoost = function () {
     '<button class="ghost" data-act="close">Theek hai</button>');
 };
 
+/* ---------- Professional dashboard + highlights (WA0022, 2026-12-20) ----
+   Card measured 702px scale .5556: x12, h59, #f0f0f0, r~10, text x25;
+   New circle O71 x12 thin outline, plus glyph ~19, label 12 under it.
+   Dashboard numbers come from GET /me/dashboard (real DB totals;
+   views_30d = distinct viewer/post views touched in 30 days, because
+   post_views keeps one row per viewer+post). Highlights are saved on this
+   phone per username for now (no backend table yet) -- the circle, name
+   and chosen posts persist and open as a Posts list. */
+CG.loadDashboard = function () {
+  if (CG._dashboard) return Promise.resolve(CG._dashboard);
+  return CG.api('/me/dashboard').then(function (j) {
+    CG._dashboard = j.dashboard || null; return CG._dashboard;
+  }).catch(function () { return null; });
+};
+CG.openDashboard = function () {
+  CG.sheet('<h2>Professional dashboard</h2><div id="dash-rows"><div class="empty" style="padding:26px"><div class="spinner small"></div></div></div>');
+  CG._dashboard = null;
+  CG.loadDashboard().then(function (d) {
+    var el = document.getElementById('dash-rows'); if (!el) return;
+    if (!d) { el.innerHTML = CG.empty('Dashboard did not load', 'Try again in a moment.'); return; }
+    var rows = [['Views in the last 30 days', d.views_30d], ['Total views', d.views_total],
+                ['Posts', d.posts], ['Likes', d.likes], ['Comments', d.comments], ['Followers', d.followers]];
+    el.innerHTML = rows.map(function (r) {
+      return '<div class="insight-row"><span>' + r[0] + '</span><b>' + CG.fmt(r[1] || 0) + '</b></div>';
+    }).join('') + '<p class="sheet-note">Sab asal numbers hain, tumhare account ke.</p>';
+    var v = document.getElementById('dash-views');
+    if (v) v.textContent = CG.compact(d.views_30d || 0) + ' views in the last 30 days.';
+  });
+};
+CG._hlKey = function (user) { return 'cg-highlights-' + user; };
+CG.highlightsOf = function (user) {
+  try { return JSON.parse(localStorage.getItem(CG._hlKey(user)) || '[]') || []; } catch (e) { return []; }
+};
+CG.paintHighlights = function (el, user, own) {
+  if (!el) return;
+  var list = CG.highlightsOf(user);
+  if (!own && !list.length) { el.innerHTML = ''; return; }
+  el.innerHTML = (own
+      ? '<button class="p-hl" data-act="highlight-new"><span class="p-hl-new">' + CG.icon('plus', 30, 1.5) + '</span><span class="p-hl-name">New</span></button>' : '') +
+    list.map(function (h, i) {
+      var cover = CG.findItem(h.items && h.items[0]);
+      return '<button class="p-hl" data-act="highlight" data-user="' + CG.esc(user) + '" data-idx="' + i + '">' +
+        '<span class="p-hl-ring">' + (cover ? CG.media(cover) : '') + '</span>' +
+        '<span class="p-hl-name">' + CG.esc(h.name || 'Highlight') + '</span></button>';
+    }).join('');
+};
+CG.createHighlight = function () {
+  var items = CG.D.profileItems || [];
+  if (!items.length) { CG.toast('Pehle ek post ya reel add karo'); return; }
+  var picked = {};
+  CG.sheet('<h2>New highlight</h2>' +
+    '<div class="field"><label>NAME</label><input id="hl-name" maxlength="30" placeholder="Highlight"></div>' +
+    '<p class="sheet-note" style="margin:0 0 10px">Apni posts choose karo. Pehli wali cover hogi.</p>' +
+    '<div class="hl-grid" id="hl-grid">' + items.map(function (i) {
+      return '<button class="hl-pick" data-pick="' + i.id + '">' + CG.media(i) + '<span class="hl-check">✓</span></button>';
+    }).join('') + '</div>' +
+    '<button class="primary" id="hl-save" style="width:100%;height:44px;margin-top:16px">Done</button>');
+  document.getElementById('hl-grid').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-pick]'); if (!b) return;
+    var id = b.dataset.pick;
+    if (picked[id]) delete picked[id]; else picked[id] = true;
+    b.classList.toggle('on', !!picked[id]);
+  });
+  document.getElementById('hl-save').onclick = function () {
+    var ids = items.filter(function (i) { return picked[i.id]; }).map(function (i) { return i.id; });
+    if (!ids.length) { CG.toast('Kam se kam ek post choose karo'); return; }
+    var name = document.getElementById('hl-name').value.trim() || 'Highlight';
+    var list = CG.highlightsOf(CG.ME);
+    list.push({name:name, items:ids});
+    try { localStorage.setItem(CG._hlKey(CG.ME), JSON.stringify(list)); } catch (e) {}
+    CG.closeOverlay();
+    CG.paintHighlights(document.getElementById('p-highlights'), CG.ME, true);
+    CG.toast('Highlight added');
+  };
+};
+CG.openHighlight = function (user, idx) {
+  var h = CG.highlightsOf(user)[idx]; if (!h) return;
+  var items = (h.items || []).map(function (id) { return CG.findItem(id); }).filter(Boolean);
+  if (items.length) CG.openPosts(items, items[0].id);
+  else CG.toast('Ye posts ab available nahi hain');
+};
+
 /* ---------- post detail ---------- */
 CG.openDetail = function (id) {
   var p = CG.findItem(id); if (!p) return;
@@ -320,10 +402,12 @@ CG.openUser = function (username) {
         '<button id="u-follow" class="' + (CG.follows[u.username] ? '' : 'follow-cta') + '">' +
           (CG.follows[u.username] ? 'Following' : 'Follow') + '</button>' +
         '<button data-act="message-user" data-user="' + CG.esc(u.username) + '">Message</button></div>' +
+      '<div class="p-highlights" id="u-highlights"></div>' +
       (items.length
         ? '<div class="grid">' + items.map(function (i) { return CG.tile(i, {play:i.kind === 'reel', reelViews:true, postsList:CG._userList || (CG._userList = CG.registerPostList(items))}); }).join('') + '</div>'
         : CG.empty('No posts yet', '@' + u.username + ' has not shared anything yet.')) +
       '</div>');
+    CG.paintHighlights(document.getElementById('u-highlights'), u.username, false);
     var fb = document.getElementById('u-follow');
     fb.onclick = function () {
       CG.toggleFollow(u.username).then(function () {

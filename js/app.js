@@ -197,6 +197,9 @@ document.addEventListener('click', function (e) {
   }
   else if (act === 'insights') CG.openInsights(id);
   else if (act === 'boost') CG.openBoost(id);
+  else if (act === 'dashboard') CG.openDashboard();
+  else if (act === 'highlight-new') CG.createHighlight();
+  else if (act === 'highlight') CG.openHighlight(b.dataset.user, +b.dataset.idx);
   else if (act === 'comments') CG.openComments(id);
   else if (act === 'menu') CG.openMenu(id);
   else if (act === 'detail') CG.openDetail(id);

@@ -366,7 +366,7 @@ CG.paintHighlights = function (el, user, own) {
     list.map(function (h, i) {
       var cover = CG.findItem(h.items && h.items[0]);
       return '<button class="p-hl" data-act="highlight" data-user="' + CG.esc(user) + '" data-idx="' + i + '">' +
-        '<span class="p-hl-ring">' + (cover ? CG.media(cover) : '') + '</span>' +
+        '<span class="p-hl-ring">' + (cover ? CG.thumb(cover) : '') + '</span>' +
         '<span class="p-hl-name">' + CG.esc(h.name || 'Highlight') + '</span></button>';
     }).join('');
 };
@@ -378,7 +378,7 @@ CG.createHighlight = function () {
     '<div class="field"><label>NAME</label><input id="hl-name" maxlength="30" placeholder="Highlight"></div>' +
     '<p class="sheet-note" style="margin:0 0 10px">Apni posts choose karo. Pehli wali cover hogi.</p>' +
     '<div class="hl-grid" id="hl-grid">' + items.map(function (i) {
-      return '<button class="hl-pick" data-pick="' + i.id + '">' + CG.media(i) + '<span class="hl-check">✓</span></button>';
+      return '<button class="hl-pick" data-pick="' + i.id + '">' + CG.thumb(i) + '<span class="hl-check">✓</span></button>';
     }).join('') + '</div>' +
     '<button class="primary" id="hl-save" style="width:100%;height:44px;margin-top:16px">Done</button>');
   document.getElementById('hl-grid').addEventListener('click', function (e) {
@@ -647,7 +647,7 @@ CG.openNotifications = function () {
       return '<div class="comment" data-act="user" data-user="' + CG.esc(n.actor_username) + '">' +
         '<img src="' + CG.avatarOf(n.actor_username) + '" alt=""><div style="flex:1"><b>' + CG.esc(n.actor_username) + '</b> ' +
         CG.esc(words[n.type] || n.type) + '<div class="when">' + CG.timeAgo(n.created_at) + '</div></div>' +
-        (n.post_media_url ? '<img src="' + CG.esc(CG.mediaURL(n.post_media_url)) + '" style="width:42px;height:42px;border-radius:7px" alt="">' : '') +
+        (n.post_media_url ? '<img src="' + CG.esc(CG.thumbURL(CG.mediaURL(n.post_media_url), CG.isVideoURL(n.post_media_url)) || CG.mediaURL(n.post_media_url)) + '" style="width:42px;height:42px;border-radius:7px" alt="">' : '') +
         '</div>';
     }).join('') : CG.empty('No notifications yet', 'Likes, comments and new followers will show up here.');
     CG.api('/notifications/read', {method:'POST'}).catch(function () {});

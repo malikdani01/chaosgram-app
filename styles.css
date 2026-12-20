@@ -55,7 +55,7 @@ input,textarea{font-family:inherit;color:var(--text)}
 .plusbadge{position:absolute;right:-3px;bottom:0;width:21px;height:21px;border-radius:50%;background:var(--blue);color:#fff;border:2.5px solid #fff;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600;line-height:1}
 .hname{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:5px;font-size:19px;font-weight:700;letter-spacing:-.5px;white-space:nowrap}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2.2px}
-.tile{position:relative;overflow:hidden;background:#efefef;aspect-ratio:128.5/172;padding:0;text-align:left}
+.tile{position:relative;overflow:hidden;background:#efefef;aspect-ratio:128.5/172;padding:0;text-align:left;contain:layout paint style} /* tile ka kaam tile tak, scroll halka */
 .tile img,.tile video{width:100%;height:100%}
 .tile .shade{position:absolute;left:0;right:0;bottom:0;height:36px;background:linear-gradient(transparent,rgba(0,0,0,.38));pointer-events:none}
 /* WA0020: eye x14 ref = 7.6 CSS in, glyph bottom 20 ref = 10.9 above the

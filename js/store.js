@@ -61,6 +61,35 @@ CG.mediaURL = function (u) {
   return u.charAt(0) === '/' ? CG.API_ORIGIN + u : u;
 };
 
+/* ---- Performance (2026-12-20, Ammar: Search/Profile scroll lag) ---------
+   Asal wajah: har grid tile ORIGINAL upload load/decode kar rahi thi, aur har
+   video tile ek asal <video preload=metadata> thi - Search par darjanon
+   video decoders + bari photos ek sath, is liye scroll atak raha tha.
+   Cloudinary har size URL se hi bana deta hai: grid ko chhoti thumbnail,
+   avatar ko chhota crop, feed ko screen-size photo, video ko poster frame.
+   Look/measurements bilkul wahi - sizes phone ki DPR se oopar rakhe hain.
+   Ghair-Cloudinary URL (dev uploads, data:) waisay ke waisay guzar jate hain. */
+CG.cld = function (u, t) {
+  if (!u || u.indexOf('res.cloudinary.com/') < 0) return u || '';
+  var i = u.indexOf('/upload/');
+  if (i < 0) return u;
+  var rest = u.slice(i + 8);
+  if (/^(w_|h_|c_|f_|q_|so_)/.test(rest)) return u;   /* pehle se transformed */
+  return u.slice(0, i + 8) + t + '/' + rest;
+};
+CG.isVideoURL = function (u) { return /\/video\/upload\//.test(u || '') || /\.(mp4|mov|webm|m4v)(\?|$)/i.test(u || ''); };
+/* Video ka pehla frame, photo ki tarah. Cloudinary par hi mumkin hai. */
+CG.posterURL = function (u, t) {
+  if (!u || u.indexOf('res.cloudinary.com/') < 0) return '';
+  return CG.cld(u, 'so_0,' + t).replace(/\.(mp4|mov|webm|m4v|avi|mkv)(\?.*)?$/i, '.jpg');
+};
+/* Grid thumbnail: tile ~128x172 CSS, 360px wide = DPR ~2.8 tak saaf. */
+CG.thumbURL = function (u, isVideo) {
+  var t = 'w_360,h_482,c_fill,f_auto,q_auto';
+  return isVideo ? (CG.posterURL(u, t) || '') : CG.cld(u, t);
+};
+CG.avaURL = function (u) { return CG.cld(u, 'w_256,h_256,c_fill,f_auto,q_auto'); };
+
 /* No profile photo yet? A clean initial-letter avatar, never a broken image. */
 CG.initialAvatar = function (name) {
   var s = String(name || '?').trim();
@@ -85,9 +114,9 @@ CG.rememberUser = function (u) {
   else if (u.verified) CG.VERIFIED[u.username] = true;  /* only if the API says so */
 };
 CG.avatarOf = function (user, url) {
-  if (url) return CG.mediaURL(url);
+  if (url) return CG.avaURL(CG.mediaURL(url));
   if (user === CG.ME && CG.avatarURL) return CG.avatarURL;
-  return CG.avatars[user] || CG.initialAvatar(user);
+  return CG.avatars[user] ? CG.avaURL(CG.avatars[user]) : CG.initialAvatar(user);
 };
 
 CG.toast = function (msg) {
@@ -146,7 +175,7 @@ CG.setMe = function (u) {
   CG.user = u; CG.ME = u ? u.username : '';
   if (u) {
     CG.rememberUser(u);
-    CG.avatarURL = u.avatar_url ? CG.mediaURL(u.avatar_url) : CG.initialAvatar(u.display_name || u.username);
+    CG.avatarURL = u.avatar_url ? CG.avaURL(CG.mediaURL(u.avatar_url)) : CG.initialAvatar(u.display_name || u.username);
   }
 };
 

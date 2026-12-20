@@ -16,7 +16,7 @@
  * and his login tokens in localStorage — the service worker touches
  * neither, so updates cannot wipe his data or log him out. */
 'use strict';
-var VERSION = 'chaosgram-v38-posts-sound-shape';
+var VERSION = 'chaosgram-v39-performance';
 var SHELL = [
   './', 'index.html', 'styles.css', 'manifest.webmanifest',
   'js/icons.js', 'js/config.js', 'js/api.js', 'js/store.js', 'js/components.js',

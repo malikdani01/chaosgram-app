@@ -2,9 +2,27 @@
    New pages Ammar sends later should reuse these (post card, tile, follow, media). */
 CG.media = function (item, cls, attrs) {
   cls = cls || ''; attrs = attrs || '';
-  if (item.mediaType === 'video')
-    return '<video class="' + cls + '" src="' + item.src + '" loop muted playsinline preload="metadata" ' + attrs + '></video>';
-  return '<img class="' + cls + '" src="' + item.src + '" alt="" loading="lazy" ' + attrs + '>';
+  if (item.mediaType === 'video') {
+    /* preload=none + poster: chhupi hui / neeche wali videos kuch download
+       nahi kartin, frame foran dikhta hai, aur jab IntersectionObserver
+       ya tap play karta hai tab hi video load hoti hai. Pehle har video
+       metadata ke liye network + decoder pakarti thi. */
+    var poster = CG.posterURL(item.src, 'w_720,c_limit,f_auto,q_auto');
+    return '<video class="' + cls + '" src="' + item.src + '" loop muted playsinline preload="none"' +
+      (poster ? ' poster="' + poster + '"' : '') + ' ' + attrs + '></video>';
+  }
+  /* feed/detail photo: screen se bari kabhi nahi (1080 = 390 CSS x ~2.8),
+     ratio wahi rehta hai, f_auto/q_auto se bytes bohot kam */
+  return '<img class="' + cls + '" src="' + CG.cld(item.src, 'w_1080,c_limit,f_auto,q_auto') +
+    '" alt="" loading="lazy" decoding="async" ' + attrs + '>';
+};
+/* Grid tile hamesha ek halki photo hai, kabhi <video> nahi: video ka poster
+   frame aata hai. Yehi Search/Profile lag ka sab se bara fix hai. Sirf
+   dev (ghair-Cloudinary) video par poster nahi ban sakta, wahan preload=none. */
+CG.thumb = function (item) {
+  var u = CG.thumbURL(item.src, item.mediaType === 'video');
+  if (!u) return '<video src="' + item.src + '" muted playsinline preload="none"></video>';
+  return '<img src="' + u + '" alt="" loading="lazy" decoding="async">';
 };
 
 /* ---- Natural media ratio (Ammar, 2026-12-20) -----------------------------
@@ -213,7 +231,7 @@ CG.tile = function (item, opts) {
             : item.kind === 'reel' && item.viewCount > 0 ? CG.compact(item.viewCount) : null;
   var act = opts.postsList ? 'posts' : opts.reelNav && item.kind === 'reel' ? 'open-reel' : 'detail';
   return '<button class="tile" data-act="' + act + '" data-id="' + item.id + '"' +
-    (opts.postsList ? ' data-list="' + opts.postsList + '"' : '') + '>' + CG.media(item) +
+    (opts.postsList ? ' data-list="' + opts.postsList + '"' : '') + '>' + CG.thumb(item) +
     (views || (opts.caption && item.caption) ? '<div class="shade"></div>' : '') +
     (opts.play ? '<span class="playic">' + CG.icon('playBadge', 24, 1.8) + '</span>' : '') +
     (opts.caption && item.caption ? '<div class="cap">' + CG.esc(item.caption) + '</div>' : '') +
@@ -280,6 +298,12 @@ CG.observeVideos = function (root, threshold) {
     });
   }, {root: root.classList.contains('reel-scroll') ? root : null, threshold: threshold || 0.55});
   vids.forEach(function (v) { io.observe(v); });
+  /* qareeb aane wali video pehle se buffer kar lo, taake scroll par foran
+     chale - door wali aur chhupi hui videos phir bhi kuch load nahi kartin */
+  var near = new IntersectionObserver(function (es) {
+    es.forEach(function (e) { if (e.isIntersecting) { e.target.preload = 'auto'; near.unobserve(e.target); } });
+  }, {root: root.classList.contains('reel-scroll') ? root : null, rootMargin: '700px 0px'});
+  vids.forEach(function (v) { near.observe(v); });
 };
 
 /* Blue verified tick. ONLY the Home feed post header for now — Ammar was

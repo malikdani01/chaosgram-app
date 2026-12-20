@@ -61,7 +61,7 @@ input,textarea{font-family:inherit;color:var(--text)}
 /* WA0020: eye x14 ref = 7.6 CSS in, glyph bottom 20 ref = 10.9 above the
    tile bottom, count starts x42 ref (4.9 after the eye), digits 14 ref
    = 7.6 CSS -> 10.5/600 Inter (widths: 2M/783K/37.4M within 1px). */
-.views{position:absolute;left:7.6px;bottom:9px;display:flex;align-items:center;gap:4.6px;font-size:10.5px;font-weight:600;letter-spacing:-.2px;line-height:1;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.85),0 0 2px rgba(0,0,0,.55);pointer-events:none}
+.views{position:absolute;left:7.6px;bottom:9px;display:flex;align-items:center;gap:4.6px;font-size:11px;font-weight:400;letter-spacing:-.15px;line-height:1;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.85),0 0 2px rgba(0,0,0,.55);pointer-events:none}
 .views .ic{filter:drop-shadow(0 1px 2px rgba(0,0,0,.7))}
 .playic{position:absolute;top:7px;right:7px;color:#fff;filter:drop-shadow(0 1px 3px rgba(0,0,0,.7));pointer-events:none}
 .tile .cap{position:absolute;left:0;right:0;bottom:27px;text-align:center;font-size:11.5px;font-weight:700;color:#fff;padding:0 6px;text-shadow:0 1px 5px rgba(0,0,0,.95);line-height:1.25;pointer-events:none}
@@ -80,16 +80,16 @@ input,textarea{font-family:inherit;color:var(--text)}
 .story{flex:none;width:80px;text-align:center;padding:0;color:var(--text)}
 .story .ring{width:68px;height:68px;padding:2.4px;margin:0 auto}
 .story .ring img{border-width:1.8px}
-.story p{font-size:12px;line-height:15px;margin-top:6px;color:#262626;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.story p{font-size:10.5px;line-height:13px;letter-spacing:-.3px;margin-top:5px;color:#000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .story.me .plain{width:64px;height:64px;margin:2px auto 0;position:relative}
 .story.me .plain>img{width:100%;height:100%;border-radius:50%}
-.story.me p{margin-top:8px}
+.story.me p{margin-top:7px}
 .story.me .plusbadge{width:18px;height:18px;right:-1px;bottom:-1px;border-width:2px;background:#0099ff;font-size:13.5px}
 .post{position:relative;margin-bottom:18px}
 .post-head{height:46px;display:flex;align-items:center;padding:0 10px 0 12px;gap:10px;background:#fff} /* right 10+2 btn+4 glyph inset = menu 16 from edge (WA0006) */
 .post-head .ring{width:36px;height:36px;padding:1.8px;cursor:pointer}
 .post-head .ring img{border-width:1.8px}
-.post-head .u{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px;font-weight:600;letter-spacing:-.1px;cursor:pointer}
+.post-head .u{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12.5px;font-weight:500;letter-spacing:-.35px;cursor:pointer}
 /* natural ratio per post (inline aspect-ratio from CG.mediaBox); 4:5 here is
    only the placeholder until dimensions are known. cover = exact fit inside
    the clamps, centre crop outside them, never a stretch */
@@ -100,7 +100,7 @@ input,textarea{font-family:inherit;color:var(--text)}
 .actions{display:flex;align-items:center;gap:18px;padding:6px 12px 4px;min-height:36px}
 .actions .sp{flex:1}
 .actions button{padding:0;display:inline-flex;align-items:center;gap:5px}
-.actions .cnt{font-size:14px;font-weight:600;letter-spacing:-.2px}
+.actions .cnt{font-size:12.5px;font-weight:500;letter-spacing:-.45px}
 .actions .liked{color:var(--red)}
 .actions .reposted{color:#0a7d42}
 /* only the glyph changes colour — the count beside it stays black
@@ -108,10 +108,10 @@ input,textarea{font-family:inherit;color:var(--text)}
 .actions .liked .cnt,.actions .reposted .cnt{color:var(--text)}
 .rail .reposted{color:#35d07f}
 .rail .liked p,.rail .reposted p{color:#fff}
-.post-meta{padding:2px 12px 0;font-size:14px;line-height:19px;letter-spacing:-.1px}
+.post-meta{padding:2px 12px 0;font-size:14px;line-height:19px;letter-spacing:-.55px}
 .post-meta .cap b{font-weight:600}
-.post-meta .dim{color:#737373;font-size:14px;display:block;text-align:left;padding:3px 0 0}
-.post-meta .time{color:#737373;font-size:10.5px;letter-spacing:.2px;margin-top:5px;text-transform:uppercase}
+.post-meta .dim{color:#737373;font-size:14px;display:block;text-align:left;padding:5.5px 0 0}
+.post-meta .time{color:#737373;font-size:10px;letter-spacing:.2px;margin-top:5px;text-transform:uppercase}
 
 /* ---------- reels ---------- */
 #page-reels{overflow:hidden;background:#000;color:#fff}
@@ -125,12 +125,12 @@ input,textarea{font-family:inherit;color:var(--text)}
 .shade-b{position:absolute;bottom:0;left:0;right:0;height:190px;background:linear-gradient(transparent,rgba(0,0,0,.66));pointer-events:none;z-index:2}
 .r-head{position:absolute;top:calc(18px + var(--sat));left:9px;right:0;display:flex;align-items:center;z-index:6;pointer-events:none}
 .r-head button{pointer-events:auto}
-.r-head .t{font-size:19.5px;font-weight:700;letter-spacing:-.4px;margin-left:68px;text-shadow:0 1px 6px rgba(0,0,0,.55)}
-.r-head .f{font-size:19px;font-weight:600;letter-spacing:-.4px;margin-left:26px;display:flex;align-items:center;gap:7px;text-shadow:0 1px 6px rgba(0,0,0,.55)}
+.r-head .t{font-size:18px;font-weight:600;letter-spacing:0;margin-left:68px;text-shadow:0 1px 6px rgba(0,0,0,.55)}
+.r-head .f{font-size:18px;font-weight:600;letter-spacing:0;margin-left:29px;display:flex;align-items:center;gap:7px;text-shadow:0 1px 6px rgba(0,0,0,.55)}
 .fdots{display:flex}.fdots i{width:19px;height:19px;border-radius:50%;background:#b9bec6;border:1.5px solid rgba(0,0,0,.3);margin-left:-4px;overflow:hidden}.fdots i:first-child{margin:0}.fdots img{width:100%;height:100%}
 .rail{position:absolute;right:6px;bottom:36px;display:flex;flex-direction:column;align-items:center;z-index:5;width:42px}
 .rail .a{text-align:center;height:62px;color:#fff;padding:0;width:100%}
-.rail .a p{font-size:12px;font-weight:600;margin-top:6px;height:15px;line-height:15px;text-shadow:0 1px 4px rgba(0,0,0,.7)}
+.rail .a p{font-size:11px;font-weight:600;letter-spacing:-.5px;margin-top:5.5px;height:15px;line-height:15px;text-shadow:0 1px 4px rgba(0,0,0,.7)}
 .rail .liked{color:var(--red)}
 /* rail glyphs re-measured 2026-12-20 (WA0018 716px, scale .5447; WA0009 crop
    same width): heart 23.4x24.5, comment 21.8x21.8, repost 20.2x26.1, share
@@ -148,18 +148,18 @@ input,textarea{font-family:inherit;color:var(--text)}
 .r-user .follow{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.88)}
 .r-user .follow.following{background:rgba(255,255,255,.18);color:#fff;border-color:transparent}
 #page-reels .empty{color:#c7c7c7}#page-reels .empty b{color:#fff}
-.r-user .u{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px;font-weight:700;letter-spacing:-.2px;text-shadow:0 1px 4px rgba(0,0,0,.6)}
-.r-user .follow{min-width:0;height:27px;border-radius:8px;padding:0 9px;margin-left:8px;font-size:13px;letter-spacing:-.2px;font-weight:600}
-.r-music{display:flex;align-items:center;gap:5px;font-size:13px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 4px rgba(0,0,0,.7)}
+.r-user .u{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13.5px;font-weight:600;letter-spacing:-.3px;line-height:16px;text-shadow:0 1px 4px rgba(0,0,0,.6)}
+.r-user .follow{min-width:0;height:26px;border-radius:8px;padding:0 11px;margin-left:8px;font-size:13px;letter-spacing:-.15px;font-weight:600}
+.r-music{display:flex;align-items:center;gap:5px;font-size:11.5px;letter-spacing:-.65px;line-height:14px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 4px rgba(0,0,0,.7)}
 .r-who{min-width:0;flex:0 1 auto}
 .r-user .u{display:flex;align-items:center;min-width:0}
 .r-name{overflow:hidden;text-overflow:ellipsis}
 .r-user .vbadge{flex:none}
 .r-music span{overflow:hidden;text-overflow:ellipsis}
-.r-cap{font-size:14px;margin-top:12px;line-height:1.35;text-shadow:0 1px 4px rgba(0,0,0,.7);display:flex;align-items:flex-end;gap:5px}
+.r-cap{font-size:13px;letter-spacing:-.15px;margin-top:8px;line-height:17.5px;text-shadow:0 1px 4px rgba(0,0,0,.7);display:flex;align-items:flex-end;gap:5px}
 .r-cap-text{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-width:0}
 .r-cap.open .r-cap-text{-webkit-line-clamp:unset;max-height:38vh;overflow:auto}
-.r-more{color:#d6d6d6;font-size:14px;flex:none;padding:0}
+.r-more{color:#d6d6d6;font-size:13px;flex:none;padding:0}
 .r-progress{position:absolute;left:0;right:0;bottom:0;height:14px;z-index:7;cursor:pointer;touch-action:none}
 .r-progress:before{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:rgba(255,255,255,.28)}
 .r-progress i{position:absolute;left:0;bottom:0;height:2px;width:0;background:#fff;display:block}
@@ -243,7 +243,7 @@ input,textarea{font-family:inherit;color:var(--text)}
    dark shot), so #262626 here, not grey. Light pill = app --pill. */
 .s-head{position:sticky;top:0;z-index:20;background:var(--bg);display:flex;align-items:center;gap:10px;padding:calc(4.5px + var(--sat)) 10px 14.2px 11px}
 .s-head .pill{flex:1;height:40.3px;border-radius:21px;padding:0 14px 0 10px;gap:5.3px;color:#262626}
-.s-head .pill input{font-size:14px;letter-spacing:-.2px}  /* v21 line audit: cap 19 ref = 10.3 CSS -> 14 Inter (was 14.5, ~6% big); text starts x45.8 */
+.s-head .pill input{font-size:14px;letter-spacing:.3px}  /* v21 line audit: cap 19 ref = 10.3 CSS -> 14 Inter (was 14.5, ~6% big); text starts x45.8 */
 .s-head .pill input::placeholder{color:#262626;opacity:1}
 .s-head .icon-btn{padding:0;color:#000}
 
@@ -374,8 +374,8 @@ input,textarea{font-family:inherit;color:var(--text)}
   .tabs{gap:4px;padding-left:8px;padding-right:8px}
   .tabs .tab{padding:0 11px;font-size:12px}
   .word{font-size:27px}
-  .r-head .t{margin-left:20px;font-size:18.5px}
-  .r-head .f{margin-left:16px;font-size:18px}
+  .r-head .t{margin-left:20px;font-size:17px}
+  .r-head .f{margin-left:16px;font-size:17px}
   .stat span{font-size:12px}
   #install-banner .ib-text span{display:none}
 }
@@ -405,8 +405,8 @@ input,textarea{font-family:inherit;color:var(--text)}
 @media(prefers-reduced-motion:reduce){.spinner{animation-duration:1.6s}}
 .empty-btns{display:flex;gap:10px;justify-content:center;margin-top:20px;flex-wrap:wrap}
 .empty-btns .primary,.empty-btns .ghost{width:auto;padding:11px 18px}
-.nav-badge{position:absolute;top:2px;right:2px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;
-  background:var(--red);color:#fff;font-size:10px;font-weight:700;letter-spacing:-.2px;display:flex;align-items:center;justify-content:center}
+.nav-badge{position:absolute;top:2px;right:2px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;
+  background:var(--red);color:#fff;font-size:9px;font-weight:700;letter-spacing:-.2px;display:flex;align-items:center;justify-content:center}
 .h-head .r{position:absolute}
 .user-list{padding:6px 14px 14px}
 .user-row{display:flex;align-items:center;gap:12px;padding:8px 0}
@@ -511,3 +511,14 @@ input::placeholder,textarea::placeholder{color:#737373}
    bubble cap 13img -> 10px; username ls-.4, name ls-.8 (Inter bold wider than
    ref font, cap exact); banner ls-.3. Stats 14.5/700+13, buttons 13.5/600,
    views 10.5/600, badge 10/700 verified within ~1px, untouched. */
+
+/* FINAL TEXT AUDIT v27 (2026-12-20): cap/stem/width PIL, Inter cap .7275.
+   HOME (WA0002 right + WA0016 split): story 12->10.5 #000, username
+   14/600->12.5/500, counts 14/600->12.5/500, caption 14 correct ls -.55
+   (Inter ~8% wide), dim gap 3->5.5, time 10, badge digit 9/700 18h.
+   REELS (WA0018/WA0009): Reels/Friends 18/600 same size, counts 11/600,
+   username 13.5/600, Follow 13 correct h26, audio 11.5 ls-.65,
+   caption 13 mt8. SEARCH: placeholder 14 correct ls +.3, views 11/400
+   (stem 1.0 CSS; shadow makes it read bold). Inbox v17 + Profile v26
+   audits re-verified, untouched. Taste fallbacks if phone feels light:
+   reels header/username 700, views 500, home username/counts 600. */

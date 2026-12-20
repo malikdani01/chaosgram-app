@@ -2,7 +2,7 @@
    Data: GET /explore, and GET /search?q= while typing (users + posts). */
 CG.pages.search = function (el) {
   el.innerHTML =
-    '<div class="s-head"><div class="pill">' + CG.icon('sparkSearch', 17, 1.9) +
+    '<div class="s-head"><div class="pill">' + CG.icon('sparkSearch', 18.5, 2.1) +
       '<input id="search-q" placeholder="Search with AI" autocomplete="off" autocapitalize="none"></div>' +
       '<button class="icon-btn" data-act="saved" aria-label="Saved">' + CG.icon('bookmarkS', 24, 1.8) + '</button></div>' +
     '<div id="search-body"></div>';

@@ -242,8 +242,8 @@ input,textarea{font-family:inherit;color:var(--text)}
    -> 14.5/400, and it is PRIMARY colour in the reference (white on the
    dark shot), so #262626 here, not grey. Light pill = app --pill. */
 .s-head{position:sticky;top:0;z-index:20;background:var(--bg);display:flex;align-items:center;gap:10px;padding:calc(4.5px + var(--sat)) 10px 14.2px 11px}
-.s-head .pill{flex:1;height:40.3px;border-radius:21px;padding:0 14px 0 11px;gap:7px;color:#262626}
-.s-head .pill input{font-size:14.5px;letter-spacing:0}
+.s-head .pill{flex:1;height:40.3px;border-radius:21px;padding:0 14px 0 10px;gap:5.3px;color:#262626}
+.s-head .pill input{font-size:14px;letter-spacing:-.2px}  /* v21 line audit: cap 19 ref = 10.3 CSS -> 14 Inter (was 14.5, ~6% big); text starts x45.8 */
 .s-head .pill input::placeholder{color:#262626;opacity:1}
 .s-head .icon-btn{padding:0;color:#000}
 

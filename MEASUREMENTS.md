@@ -284,3 +284,11 @@ Explore dedupes repeated media and separates same-user neighbours;
 reel tile -> Reels player on that reel, post -> detail, bookmark ->
 saved. DOM probe @390: pill 11/4.5 335x40.3, grid 59, tile 128.5x172,
 gutter 2.2, 0 play badges.
+
+### Search header line-by-line audit (v21, 2026-12-20)
+Previous side-by-side scaled both to same HEIGHT + status crop offset, so
+rows drifted (~4px/row) — unfair. Apples-to-apples at 390 CSS width:
+pill/grid/tiles exact (guide lines align); real fixes: text 14.5->14
+(cap 10.3), sparkle glyph 12.5->14, bookmark stroke 2.1->1.7 (ref 1.6),
+text x45.8. Ref nav 59 CSS incl. Android gesture area; ours 47 per light
+Home reference. Ammar phone CSS ~393 (WA0012 nav/pill/tile ratios).

@@ -51,7 +51,8 @@ CG.timeAgo = function (iso) {
   if (s < 604800) return Math.floor(s / 86400) + ' d ago';
   return Math.floor(s / 604800) + ' w ago';
 };
-CG.shortTime = function (iso) { return iso ? CG.timeAgo(iso).replace(' ago', '').replace('just now', 'now') : ''; };
+/* Inbox style, no spaces: now / 5m / 1h / 2d / 1w (reference shows \u00b7 1w) */
+CG.shortTime = function (iso) { return iso ? CG.timeAgo(iso).replace(' ago', '').replace('just now', 'now').replace(' min', 'm').replace(/ ([hdw])$/, '$1') : ''; };
 
 /* Dev uploads come back as /uploads/x.jpg (relative to the API);
    Cloudinary URLs are absolute. Front-end assets stay relative. */

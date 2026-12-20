@@ -232,3 +232,21 @@ audio truncates before button. Caption 14/1.35, 2 lines + more/less.
 Progress: ref bright row y1487-1490 just above nav => 2px white track/fill at
 reel bottom, 14px touch area, rAF/timeupdate, tap/drag seek, buffering spinner.
 Short screens (<=620h): pitch 54, bottom 26.
+
+## Inbox correction (WA0016 reference vs WA0011 ours, 2026-12-20)
+
+Ammar confirmed LIGHT theme (dark screenshot = layout only), "Search or ask
+AI" (no third-party AI name). PIL, 716px, scale .5447, status bar out:
+briefcase+clasp 20.7x18.5 x17, trend x57, dots 13.6x2.7 x316, compose
+pencil-in-rounded-square 20.2x20.7 x353 (was bare pencil), username 19/700
+centred + chevron + O7 red; pill x15 y64 314x41, sparkle-magnifier glyph 14,
+Filter 14.5/600; note avatar O69, map O66 pitch 91, bubble 75 at y126,
+labels 13.5, Location off 11/600; tabs y262 h30 r9 gap7 61/86/85/108
+13.5/600 selected black; chats pitch 69, avatar O49 x17 y311, text x83.
+Biggest fix: read name 14.5/400 + preview 14/400 grey, unread 600 black +
+O8 red dot (was 500/700, everything looked bold). Time "· 1h/1w" no space,
+always visible (message truncates). All controls real: search, Filter
+all/unread, editable note (localStorage), archive/insights/more/account/map
+sheets, compose, tabs, unread clears on open. No presence in backend, so
+no fake online dot. DOM probe @390: pill 64/41, bubble 126, avatar 155 O69,
+tabs 262 h30, chat 301 avatar 311 O49 text 83 — exact.

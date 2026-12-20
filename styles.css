@@ -164,26 +164,46 @@ input,textarea{font-family:inherit;color:var(--text)}
 @media(max-height:620px){.rail{bottom:26px}.rail .a{height:54px}.shade-b{height:150px}}
 
 /* ---------- inbox ---------- */
+/* Re-measured 2026-12-20, WA0016 (716px, scale .5447, status bar out),
+   light colours: header glyphs brief 20.7x18.5 x17, trend x57, dots
+   13.6x2.7 x316, compose 20.2x20.7 x353, username 19/700 centred with
+   chevron + O7 red dot; pill x15 y64 314x41 capsule, sparkle-search
+   glyph 14, text 15.5, Filter 14.5/600; notes avatar O69 x20, map O66,
+   pitch 91, bubble 75 wide above, labels 13.5, Location off 11/600;
+   tabs y262 h30 r9 gap7 (61/86/85/108) 13.5/600, selected black on
+   light; chats pitch 69, avatar O49 x17, text x83, name 14.5 REGULAR,
+   preview 14 grey, unread = 600 black + O8 red dot. */
 .i-head,.p-head{height:calc(52px + var(--sat));padding:var(--sat) 13px 0;position:relative;display:flex;align-items:center}
-.i-search{display:flex;align-items:center;gap:15px;padding:13px 13px 0 15px}
-.i-search .pill{flex:1}
-.filter{font-size:14px;font-weight:500;flex:none}
-.notes{display:flex;gap:15px;overflow-x:auto;scrollbar-width:none;padding:49px 12px 4px}
-.note{position:relative;width:80px;flex:none;text-align:center}
-.note .bubble{top:-30px;left:2px;width:76px}
-.note .ava,.note .globe{width:67px;height:67px;border-radius:50%;margin:0 auto}
-.note .globe{background:radial-gradient(circle at 35% 30%,#2f6396,#143a5e 70%);display:flex;align-items:center;justify-content:center;font-size:60px;overflow:hidden}
-.note p{font-size:13.5px;margin-top:6px}
-.note .loc{font-size:11px;color:#737373;margin-top:1px;white-space:nowrap}.note .loc b{color:var(--red)}
-.tabs{display:flex;gap:7px;padding:1px 15px 9px;overflow-x:auto;scrollbar-width:none}
-.tabs .tab{height:29px;border-radius:9px;background:var(--pill);display:flex;align-items:center;justify-content:center;gap:6px;font-size:14px;font-weight:600;padding:0 4px;flex:none}
+.i-head .i-ic{padding:2px}
+.i-head .hname{padding:4px 2px}
+.i-search{display:flex;align-items:center;gap:14px;padding:12px 15px 0}
+.i-search .pill{flex:1;height:41px;border-radius:21px;padding:0 15px;gap:11px;color:#262626}
+.i-search .pill input{font-size:15.5px}
+.filter{font-size:14.5px;font-weight:600;flex:none;letter-spacing:-.2px;padding:6px 0}
+.notes{display:flex;align-items:flex-start;gap:11px;overflow-x:auto;scrollbar-width:none;padding:50px 12px 2px}
+.note{display:block;position:relative;width:80px;flex:none;text-align:center;padding:0}
+.note .bubble{top:-29px;left:3px;width:75px;padding:6px 7px;font-size:12px;line-height:1.22;border-radius:15px}
+.note .ava{width:69px;height:69px;border-radius:50%;margin:0 auto}
+.note .globe{width:66px;height:66px;border-radius:50%;margin:1.5px auto 0;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:62px;line-height:1;filter:saturate(.88)}
+.note p{font-size:13.5px;line-height:16px;margin-top:3px;letter-spacing:-.2px}
+.note .loc{font-size:11px;line-height:13px;font-weight:600;color:#262626;white-space:nowrap}.note .loc b{color:var(--red);font-weight:700}
+.tabs{display:flex;gap:7px;padding:4px 13px 9px;overflow-x:auto;scrollbar-width:none}
+.tabs .tab{height:30px;border-radius:9px;background:var(--pill);display:flex;align-items:center;justify-content:center;gap:5px;font-size:13.5px;font-weight:600;letter-spacing:-.2px;padding:0 4px;flex:none}
+.tabs .tab span{font-size:15px;line-height:1;margin-top:-1px}
 .tabs .on{background:#000;color:#fff}
-.chat{display:flex;align-items:center;gap:17px;padding:0 17px;height:69px;width:100%;text-align:left}
+.chat{display:flex;align-items:center;gap:17px;padding:0 16px 0 17px;height:69px;width:100%;text-align:left}
 .chat:active{background:#fafafa}
 .chat>div{flex:1;min-width:0}
-.chat img{width:50px;height:50px;border-radius:50%;flex:none}
-.chat .n{font-size:15px;font-weight:500;letter-spacing:-.2px}
-.chat .m{font-size:14px;color:var(--sub);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.2px}
+.chat img{width:49px;height:49px;border-radius:50%;flex:none}
+.chat .n{font-size:14.5px;font-weight:400;line-height:18px;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat .m{display:flex;font-size:14px;font-weight:400;line-height:17px;color:var(--sub);letter-spacing:-.2px}
+.chat .m .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.chat .m .w{flex:none;white-space:pre}
+.chat .reddot{width:8px;height:8px}
+.i-stats{display:flex;gap:10px;margin-bottom:10px}
+.i-stats div{flex:1;background:#efefef;border-radius:12px;padding:14px 6px;text-align:center}
+.i-stats b{display:block;font-size:19px;font-weight:700}
+.i-stats span{font-size:12px;color:var(--sub)}
 
 /* ---------- search ---------- */
 .s-head{position:sticky;top:0;z-index:20;background:var(--bg);display:flex;align-items:center;gap:8px;padding:calc(4px + var(--sat)) 11px 15px 11px}
@@ -337,7 +357,7 @@ input,textarea{font-family:inherit;color:var(--text)}
 .user-main img{width:46px;height:46px;border-radius:50%;flex:none}
 .user-main b{display:block;font-size:14.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .user-main small{display:block;font-size:13.5px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.chat.unread .n,.chat.unread .m{font-weight:700;color:var(--text)}
+.chat.unread .n,.chat.unread .m{font-weight:600;color:var(--text)}  /* unread only; read stays regular/grey */
 .p-btns button.follow-cta{background:var(--blue);color:#fff}
 /* skeleton while a profile loads */
 .skel{padding:16px}

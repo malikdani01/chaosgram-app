@@ -49,8 +49,14 @@ reelsF:'<rect x="3.2" y="3.2" width="17.6" height="17.6" rx="5.2" fill="currentC
 grid:'<circle cx="5" cy="5" r="1.9" fill="currentColor" stroke="none"/><circle cx="12" cy="5" r="1.9" fill="currentColor" stroke="none"/><circle cx="19" cy="5" r="1.9" fill="currentColor" stroke="none"/><circle cx="5" cy="12" r="1.9" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.9" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.9" fill="currentColor" stroke="none"/><circle cx="5" cy="19" r="1.9" fill="currentColor" stroke="none"/><circle cx="12" cy="19" r="1.9" fill="currentColor" stroke="none"/><circle cx="19" cy="19" r="1.9" fill="currentColor" stroke="none"/>',
 menu:'<path d="M3.5 6.5h17M3.5 12h17M3.5 17.5h17"/>',
 compose:'<path d="M12 20.5h8.5"/><path d="M16.7 3.8a2.3 2.3 0 0 1 3.3 3.3L8 19l-4.4 1.2L4.8 15.8Z"/>',
-brief:'<rect x="2.8" y="7.5" width="18.4" height="12.5" rx="2.2"/><path d="M8.5 7.5V6a2.5 2.5 0 0 1 2.5-2.5h2A2.5 2.5 0 0 1 15.5 6v1.5M2.8 13h18.4"/>',
-trend:'<path d="m3 17.5 6-6 4 4 8-8.5"/><path d="M14.5 6.8H21v6.5"/>',
+/* Inbox header, WA0016 close-up 2026-12-20: briefcase WITH centre clasp
+   (glyph 20.7x18.5), zig-zag trend arrow (20.7x12), compose = pencil inside
+   a rounded SQUARE (20.2x20.7, was a bare pencil), search = magnifier with
+   a 4-point sparkle at its top right (glyph 14.2 in the pill). */
+brief:'<rect x="2.5" y="7" width="19" height="13.2" rx="1.8"/><path d="M8.8 7V5.4a1.9 1.9 0 0 1 1.9-1.9h2.6a1.9 1.9 0 0 1 1.9 1.9V7M2.5 11.6h7.6M13.9 11.6h7.6"/><rect x="10.1" y="10.2" width="3.8" height="3.2" rx=".8"/>',
+trend:'<path d="m2.8 17.8 5.8-6.2 3.8 3.8 7.4-7.8"/><path d="M14.8 7.2h5.4v5.4"/>',
+composeSq:'<rect x="3.2" y="3.2" width="17.6" height="17.6" rx="4.6"/><path d="m7 17.2.9-3.4 6.6-6.6a1.9 1.9 0 0 1 2.7 2.7l-6.6 6.6Z"/><path d="m13.4 8.3 2.7 2.7"/>',
+sparkSearch:'<path d="M15.9 8.2a6.7 6.7 0 1 0 .7 4.1"/><path d="m15.4 15.6 4.3 4.3"/><path fill="currentColor" stroke="none" d="M17.6 2.4c.5 2.2 1 2.7 3.2 3.2-2.2.5-2.7 1-3.2 3.2-.5-2.2-1-2.7-3.2-3.2 2.2-.5 2.7-1 3.2-3.2Z"/>',
 tagged:'<rect x="3.5" y="3.5" width="17" height="17" rx="4"/><circle cx="12" cy="10.2" r="3.1"/><path d="M6.4 19.2c1.2-2.5 3.2-3.7 5.6-3.7s4.4 1.2 5.6 3.7"/>',
 at:'<circle cx="12" cy="12" r="3.6"/><path d="M15.6 9.2v4.3a2.6 2.6 0 0 0 5.2 0V12a8.8 8.8 0 1 0-3.4 6.9"/>',
 music:'<path d="M9 18.5V6l11-2.2v12.4"/><circle cx="6.2" cy="18.5" r="2.9"/><circle cx="17.2" cy="16.2" r="2.9"/>',

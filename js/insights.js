@@ -14,7 +14,7 @@
 var PINK = '#ef009c', PURPLE = '#8c34ea';
 function info(t) {
   return '<button class="ins-info" data-ins-info="' + CG.esc(t) + '" aria-label="About this">' +
-    '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#737373" stroke-width="1.7"><circle cx="12" cy="12" r="9.2"/><path d="M12 11v5.4" stroke-linecap="round"/><circle cx="12" cy="7.8" r="1.15" fill="#737373" stroke="none"/></svg></button>';
+    '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#555" stroke-width="1.7"><circle cx="12" cy="12" r="9.2"/><path d="M12 11v5.4" stroke-linecap="round"/><circle cx="12" cy="7.8" r="1.15" fill="#555" stroke="none"/></svg></button>';
 }
 function h2(t, note) { return '<div class="ins-h"><h2>' + t + '</h2>' + info(note || t) + '</div>'; }
 function pct(n) { return (Math.round((Number(n) || 0) * 10) / 10).toFixed(1) + '%'; }
@@ -39,23 +39,33 @@ function axis(n) { return n >= 1000 ? CG.compact(n) : String(Math.round(n * 10) 
    under. points = [[x01, value], ...]; opts: max, fmt, xLabels [l,m,r] */
 function chart(points, opts) {
   opts = opts || {};
-  var W = 358, H = opts.h || 172, L = 40, R = 4, T = 10, B = 26;
+  /* v41 audit geometry per chart: opts t/l/r/b, plot height, grid colour/
+     width, pink stroke, yLabelAlign ('end' default | 'start' at x0),
+     xDy = x labels below baseline, ax = axis class. */
+  var W = 358, L = opts.l != null ? opts.l : 40, R = opts.r != null ? opts.r : 4,
+      T = opts.t != null ? opts.t : 10, B = opts.b != null ? opts.b : 26;
+  var H = opts.plot ? T + opts.plot + B : (opts.h || 172);
+  var ax = 'ins-ax' + (opts.ax ? ' ' + opts.ax : '');
   var max = opts.max || ceiling(Math.max.apply(null, points.map(function (p) { return p[1]; }).concat([0])));
   function X(x) { return L + x * (W - L - R); }
   function Y(v) { return T + (1 - Math.min(1, v / max)) * (H - T - B); }
   var fmt = opts.fmt || axis;
   var grid = [0, .5, 1].map(function (f) {
     var y = Y(max * f);
-    return '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y + '" y2="' + y + '" stroke="#e3e3e3" stroke-width="1"/>' +
-      '<text x="' + (L - 8) + '" y="' + (y + 4) + '" text-anchor="end" class="ins-ax">' + fmt(max * f) + '</text>';
+    var lab = opts.yLabelAlign === 'start'
+      ? '<text x="0" y="' + (y + 4) + '" text-anchor="start" class="' + ax + '">' + fmt(max * f) + '</text>'
+      : '<text x="' + (L - 8) + '" y="' + (y + 4) + '" text-anchor="end" class="' + ax + '">' + fmt(max * f) + '</text>';
+    return '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y + '" y2="' + y + '" stroke="' +
+      (opts.grid || '#e3e3e3') + '" stroke-width="' + (opts.gridW || 1) + '"/>' + lab;
   }).join('');
   var d = points.map(function (p, i) { return (i ? 'L' : 'M') + X(p[0]).toFixed(1) + ' ' + Y(p[1]).toFixed(1); }).join(' ');
   var xl = opts.xLabels || [];
-  var texts = xl.length ? '<text x="' + L + '" y="' + (H - 4) + '" class="ins-ax">' + CG.esc(xl[0] || '') + '</text>' +
-    (xl[1] ? '<text x="' + ((L + W - R) / 2) + '" y="' + (H - 4) + '" text-anchor="middle" class="ins-ax">' + CG.esc(xl[1]) + '</text>' : '') +
-    '<text x="' + (W - R) + '" y="' + (H - 4) + '" text-anchor="end" class="ins-ax">' + CG.esc(xl[2] || '') + '</text>' : '';
+  var xy = opts.xDy != null ? (H - B + opts.xDy) : H - 4;
+  var texts = xl.length ? '<text x="' + L + '" y="' + xy + '" class="' + ax + '">' + CG.esc(xl[0] || '') + '</text>' +
+    (xl[1] ? '<text x="' + ((L + W - R) / 2) + '" y="' + xy + '" text-anchor="middle" class="' + ax + '">' + CG.esc(xl[1]) + '</text>' : '') +
+    '<text x="' + (W - R) + '" y="' + xy + '" text-anchor="end" class="' + ax + '">' + CG.esc(xl[2] || '') + '</text>' : '';
   return '<svg class="ins-chart" viewBox="0 0 ' + W + ' ' + H + '">' + grid +
-    '<path d="' + d + '" fill="none" stroke="' + PINK + '" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>' +
+    '<path d="' + d + '" fill="none" stroke="' + PINK + '" stroke-width="' + (opts.stroke || 2.4) + '" stroke-linejoin="round" stroke-linecap="round"/>' +
     texts + '</svg>';
 }
 function bar(label, value, color, stacked) {
@@ -79,9 +89,9 @@ CG.openInsights = function (id) {
   var shell = '<div class="full ins-full"><div class="scroll ins-scroll"><div class="ins-head">' +
     '<button class="icon-btn" data-ins-back aria-label="Back">' + CG.icon('back', 25, 1.8) + '</button>' +
     '<div class="ins-title">' + noun + ' insights</div><span class="sp"></span>' +
-    '<button class="icon-btn" data-ins-boost aria-label="Boost">' + CG.icon('trend', 25, 1.8) + '</button>' +
+    '<button class="icon-btn" data-ins-boost aria-label="Boost">' + CG.icon('trend', 22, 1.8) + '</button>' +
     '<button class="icon-btn ins-dots" data-ins-menu aria-label="More">' +
-      '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="12" cy="19" r="1.9"/></svg></button></div>' +
+      '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5.8" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="12" cy="18.2" r="1.9"/></svg></button></div>' +
     '<div class="ins-body">' +
     '<div class="empty" style="padding:70px"><div class="spinner small"></div></div></div></div></div>';
   if (!o.hidden) { root = document.createElement('div'); root.className = 'posts-layer ins-layer'; root.innerHTML = shell; o.appendChild(root); }
@@ -118,13 +128,13 @@ CG.openInsights = function (id) {
   function thumb(cls, play) {
     var u = CG.thumbURL(p.src, video);
     return '<div class="' + cls + '">' + (u ? '<img src="' + CG.esc(u) + '" alt="">' : '') +
-      (play ? '<button class="ins-play" data-ins-play aria-label="Play">' + CG.icon('play', 20) + '</button>' : '') + '</div>';
+      (play ? '<button class="ins-play" data-ins-play aria-label="Play">' + CG.icon('play', 15) + '</button>' : '') + '</div>';
   }
   function top() {
-    var rows = [['heart', D.likes], ['commentP', D.comments], ['repost', D.reposts], ['send', D.shares], ['bookmarkP', D.saves]];
+    var rows = [['heart', D.likes, 25], ['commentP', D.comments, 29], ['repost', D.reposts, 24.5], ['send', D.shares, 27], ['bookmarkP', D.saves, 24]];
     return thumb('ins-thumb') +
       '<div class="ins-counts">' + rows.map(function (r) {
-        return '<div class="ins-count">' + CG.icon(r[0], 26, 1.7) + '<span>' + CG.fmt(r[1] || 0) + '</span></div>';
+        return '<div class="ins-count"><span class="ins-count-ic">' + CG.icon(r[0], r[2], 1.7) + '</span><span>' + CG.fmt(r[1] || 0) + '</span></div>';
       }).join('') + '</div>' +
       '<div class="ins-tabs">' + [['overview','Overview'],['engagement','Engagement'],['audience','Audience']].map(function (t) {
         return '<button class="' + (tab === t[0] ? 'on' : '') + '" data-ins-tab="' + t[0] + '">' + t[1] + '</button>';
@@ -143,7 +153,8 @@ CG.openInsights = function (id) {
       pts.push([Math.max(0, Math.min(1, (new Date(e.at).getTime() - start) / (end - start))), n]);
     });
     pts.push([1, n]);
-    return chart(pts, {xLabels:[dayLabel(start), dayLabel((start + end) / 2), dayLabel(end)]});
+    return chart(pts, {t:37, plot:119, l:40, r:1, b:20, grid:'#e8e8e8', gridW:.8, xDy:16, stroke:2.4,
+      xLabels:[dayLabel(start), dayLabel((start + end) / 2), dayLabel(end)]});
   }
   function overview() {
     var cards = [['Views', CG.fmt(D.views)], ['Viewers', CG.fmt(D.viewers)]];
@@ -169,26 +180,26 @@ CG.openInsights = function (id) {
       '<div class="ins-cards">' + cards.map(function (c) {
         return '<div class="ins-card"><span>' + c[0] + '</span><b>' + c[1] + '</b></div>';
       }).join('') + '</div></div>' +
-      '<div class="ins-sec">' + h2('Views over time') +
+      '<div class="ins-sec ins-sec-views">' + h2('Views over time') +
       '<div class="ins-pills">' + [['all','All'],['followers','Followers'],['non','Non-followers']].map(function (f) {
         return '<button class="' + (vFilter === f[0] ? 'on' : '') + '" data-ins-filter="' + f[0] + '">' + f[1] + '</button>';
       }).join('') + '</div>' + viewsChart() + '</div>' +
-      '<div class="ins-sec">' + h2('What affects your views') +
+      '<div class="ins-sec ins-sec-late">' + h2('What affects your views') +
       '<p class="ins-sub">Rates are listed in order of importance to reach.</p>' +
       rates.map(function (r) {
         var ic = r[0] === 'clock'
           ? '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="8.6" stroke-dasharray="2.2 2.6"/><path d="M12 7.5V12l3.2 2"/></svg>'
-          : CG.icon(r[0], 19, 1.7);
+          : CG.icon(r[0], r[0] === 'bookmarkP' ? 16 : r[0] === 'commentP' ? 21 : 19, 1.7);
         return '<div class="ins-rate"><span class="ins-rate-ic">' + ic + '</span><span class="ins-rate-name">' + r[1] + '</span><b>' + pct(r[2]) + '</b></div>';
       }).join('') + '</div>' +
       (video ? '<div class="ins-sec">' + h2('How long people watched your ' + noun.toLowerCase()) +
         thumb('ins-thumb small', true) +
-        chart(ret, {max:100, fmt:function (n) { return Math.round(n) + '%'; }, h:158}) + '</div>' : '') +
+        chart(ret, {max:100, fmt:function (n) { return Math.round(n) + '%'; }, t:67, plot:120, l:38, r:13, b:14}) + '</div>' : '') +
       '<div class="ins-sec">' + h2('Top sources of views') +
       order.map(function (k) { return bar(k, rate(src[k] || 0, srcTotal)); }).join('') + '</div>' +
       '<div class="ins-sec ins-ad"><div class="ins-h"><h2>Ad</h2></div>' +
       '<button class="ins-boost" data-ins-boost>' + CG.icon('trend', 22, 1.8) +
-      '<span>Boost this ' + noun + '</span><span class="ins-chev">›</span></button></div>';
+      '<span>Boost this ' + noun + '</span><span class="ins-chev"><svg width="3.5" height="7" viewBox="0 0 7 14" fill="none" stroke="#737373" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1.5 5.5 7 1 12.5"/></svg></span></button></div>';
   }
   function engagement() {
     var ev = (D.like_events || []).filter(function (e) { return e.progress !== null && e.progress !== undefined; });
@@ -199,19 +210,20 @@ CG.openInsights = function (id) {
     return (video ? '<div class="ins-sec">' + h2('When people liked your ' + noun.toLowerCase()) +
         chart(pts, {max:Math.max(20, ceiling(Math.max.apply(null, pts.map(function (x) { return x[1]; })))),
                     fmt:function (n) { return Math.round(n) + '%'; },
-                    xLabels:['0:00', '', dur ? clock(dur) : ''], h:190}) + '</div>' : '') +
-      '<div class="ins-sec">' + h2('Actions after viewing') +
+                    xLabels:['0:00', '', dur ? clock(dur) : ''], t:60, plot:143, l:41, r:12, b:26,
+                    grid:'#dedede', stroke:2.9, yLabelAlign:'start', ax:'eng'}) + '</div>' : '') +
+      '<div class="ins-sec ins-sec-late ins-sec-kv">' + h2('Actions after viewing') +
       kv('Follows', D.follows) + kv('Profile visits', D.profile_visits) + '</div>' +
-      '<div class="ins-sec">' + h2('Interactions') +
+      '<div class="ins-sec ins-sec-late ins-sec-kv">' + h2('Interactions') +
       kv('Likes', D.likes) + kv('Comments', D.comments) + kv('Reposts', D.reposts) +
       kv('Shares', D.shares) + kv('Saves', D.saves) + '</div>';
   }
   function audience() {
     var f = D.follower_views || 0, n = D.non_follower_views || 0, t = f + n;
-    return '<div class="ins-sec">' + h2('Who viewed your ' + noun.toLowerCase()) +
+    return '<div class="ins-sec ins-sec-aud ins-who">' + h2('Who viewed your ' + noun.toLowerCase()) +
       bar('Followers', rate(f, t), PINK, true) +
       bar('Non-followers', rate(n, t), PURPLE, true) + '</div>' +
-      '<div class="ins-sec">' + h2('Audience details') +
+      '<div class="ins-sec ins-sec-late ins-sec-aud ins-details">' + h2('Audience details') +
       '<div class="ins-pills outline">' + ['Age','Country','Gender'].map(function (a) {
         return '<button class="' + (aud === a ? 'on' : '') + '" data-ins-aud="' + a + '">' + a + '</button>';
       }).join('') + '</div>' +

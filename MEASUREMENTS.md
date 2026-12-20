@@ -105,6 +105,7 @@ those are ±2px. JPEG => ±1-2px.
 | 04 Post header (white row) | y416-476 = 60 | **45** | 46 |
 | Post avatar ring | 47x48 at x945 | **O36, left 13** | O36, left 12 |
 | Username / menu | glyph 16 at x1006 / 21 wide | 14/600, x59 / box 24 | 14/600, x58, box 24 |
+| Verified tick (post header only) | blue bbox x1064-1079, y434-450 = 16x17; text ends x1056, text y435-450 | **O12.8 glyph, 5px gap, centred on name** | 14 box, gap 5.0, centre dy +1, #0095f6 |
 | 05 Media | y478-997 = 519 x 520 wide | **389 (that post is 1:1)** | 390x487.5 = 4:5 per brief* |
 | 06 Action row | y999-1047 = 48 | **36** | 37 |
 | Icons (glyph) | comment/repost h30, send 25, bookmark 26 | ~20-23 glyph | boxes 27/26/26/25/25, stroke 1.7 |

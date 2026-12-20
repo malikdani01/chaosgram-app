@@ -14,7 +14,7 @@ CG.D = {feed:[], feedFallback:false, stories:[], reels:[], explore:[],
 CG.items = {};                   // id -> item, ONE object per post everywhere
 CG.avatars = {};                 // username -> avatar_url (may be null)
 CG.follows = {};
-CG.VERIFIED = CG.VERIFIED || {};                 // username -> true, from is_following
+CG.VERIFIED = CG.VERIFIED || {};                 // username -> bool, from the API verified flag
 
 CG.esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
   return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
@@ -80,7 +80,8 @@ CG.rememberUser = function (u) {
   if (!u || !u.username) return;
   if (u.avatar_url !== undefined) CG.avatars[u.username] = u.avatar_url ? CG.mediaURL(u.avatar_url) : null;
   if (u.is_following !== undefined) CG.follows[u.username] = !!u.is_following;
-  if (u.is_verified || u.verified) CG.VERIFIED[u.username] = true;  /* only if the API says so */
+  if (u.is_verified !== undefined) CG.VERIFIED[u.username] = !!u.is_verified;
+  else if (u.verified) CG.VERIFIED[u.username] = true;  /* only if the API says so */
 };
 CG.avatarOf = function (user, url) {
   if (url) return CG.mediaURL(url);
@@ -119,7 +120,10 @@ CG.mapItem = function (p) {
   it.saves = p.saves_count || 0;
   it.reposts = p.reposts_count || 0; it.reposted = !!p.reposted_by_me;
   it.shares = p.shares_count || 0;
-  if (p.is_verified || p.verified || p.author_verified) CG.VERIFIED[p.username] = true;
+  /* backend: author_verified on posts (the tick is the author's, not the
+     post's); authoritative both ways, so un-verifying also takes effect */
+  if (p.author_verified !== undefined) CG.VERIFIED[p.username] = !!p.author_verified;
+  else if (p.is_verified !== undefined) CG.VERIFIED[p.username] = !!p.is_verified;
   it.liked = !!p.liked_by_me; it.saved = !!p.saved_by_me;
   it.views = p.kind === 'reel' ? CG.compact(p.view_count || 0) : null;
   it.viewCount = p.view_count || 0;

@@ -52,7 +52,11 @@ trash:'<path d="M4.5 6.5h15M9.5 6.5v-2h5v2M6.5 6.5l1 13.5h9l1-13.5M10 10.5v6M14 
 share:'<path d="M12 15.5v-12M7.5 8 12 3.5 16.5 8"/><path d="M5 13.5V20a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 20v-6.5"/>',
 volume:'<path d="M4 9.5v5h3.5L12.5 19V5L7.5 9.5Z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.8a7.5 7.5 0 0 1 0 10.4"/>',
 playBadge:'<rect x="2.5" y="4" width="19" height="16" rx="5" fill="currentColor" stroke="none"/><path d="m10 8.8 5.4 3.2-5.4 3.2Z" fill="#000" stroke="none"/>',
-verified:'<path fill="currentColor" stroke="none" d="M12 1.8l2.4 2 3.1-.3 1 3 2.8 1.4-1.2 2.9 1.2 2.9-2.8 1.4-1 3-3.1-.3-2.4 2-2.4-2-3.1.3-1-3L3.7 13.7l1.2-2.9L3.7 7.9 6.5 6.5l1-3 3.1.3Z"/><path d="m8.6 12.3 2.3 2.3 4.5-4.7" stroke="#fff" stroke-width="2.2"/>',
+/* verified tick, measured 2026-12-20 from the reference post header: blue
+   disc O12.8 CSS next to a 14px username (sheet 16x17px x .75), white tick,
+   edges only softly lobed at that size. Drawn here (12 soft lobes, r 10.05-
+   10.9 of the 24 box) — no third-party asset. */
+verified:'<path fill="currentColor" stroke="none" d="M10.70 1.70Q12.00 1.10 13.30 1.70Q14.60 2.29 16.03 2.43Q17.45 2.56 18.28 3.73Q19.11 4.89 20.27 5.72Q21.44 6.55 21.57 7.97Q21.71 9.40 22.30 10.70Q22.90 12.00 22.30 13.30Q21.71 14.60 21.57 16.03Q21.44 17.45 20.27 18.28Q19.11 19.11 18.28 20.27Q17.45 21.44 16.03 21.57Q14.60 21.71 13.30 22.30Q12.00 22.90 10.70 22.30Q9.40 21.71 7.97 21.57Q6.55 21.44 5.72 20.27Q4.89 19.11 3.73 18.28Q2.56 17.45 2.43 16.03Q2.29 14.60 1.70 13.30Q1.10 12.00 1.70 10.70Q2.29 9.40 2.43 7.97Q2.56 6.55 3.73 5.72Q4.89 4.89 5.72 3.73Q6.55 2.56 7.97 2.43Q9.40 2.29 10.70 1.70Z"/><path d="m7.6 12.5 3 3 5.9-6.4" stroke="#fff" stroke-width="2.6" fill="none"/>',
 muted:'<path d="M4 9.5v5h3.5L12.5 19V5L7.5 9.5Z"/><path d="m15.5 9.5 5 5M20.5 9.5l-5 5"/>'
 };
 

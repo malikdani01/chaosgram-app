@@ -163,11 +163,14 @@ CG.postActions = function (p) {
     '<button data-act="share" data-id="' + p.id + '" aria-label="Share">' + CG.icon('send', 26, 1.7) + cnt('share', p.shares) + '</button>' +
     '<span class="sp"></span>' + CG.saveBtn(p, 25) + '</div>';
 };
+CG.commentsLabel = function (n) {
+  return n ? 'View all ' + CG.fmt(n) + (n === 1 ? ' comment' : ' comments') : 'Add a comment…';
+};
 CG.postMeta = function (p) {
   return '<div class="post-meta">' +
     (p.caption ? '<div class="cap"><b>' + CG.esc(p.user) + '</b> ' + CG.esc(p.caption) + '</div>' : '') +
     '<button class="dim" data-act="comments" data-id="' + p.id + '">' +
-      (p.comments ? 'View all ' + CG.fmt(p.comments) + ' comments' : 'Add a comment…') + '</button>' +
+      CG.commentsLabel(p.comments) + '</button>' +
     '<div class="time">' + CG.esc(CG.longTime(p.created_at)) + '</div></div>';
 };
 
@@ -211,10 +214,16 @@ CG.observeVideos = function (root, threshold) {
   vids.forEach(function (v) { io.observe(v); });
 };
 
-/* verified seal next to a username (reference: reels header) */
+/* Blue verified tick. ONLY the Home feed post header for now — Ammar was
+   explicit (2026-12-20): "jahan maine kaha hai wahan hi karna hai", so no
+   badge on profile / search / comments / inbox / reels / detail until he
+   asks for those pages. The backend already returns the flag everywhere.
+   Measured: 14px box (glyph O12.8), 5px after the username, centred on the
+   name's glyph box. */
 CG.VERIFIED = CG.VERIFIED || {};  /* filled ONLY from an API verified flag — never faked */
 CG.verified = function (user) {
-  return CG.VERIFIED[user] ? ' <span class="vbadge">' + CG.icon('verified', 14, 1.8) + '</span>' : '';
+  return CG.VERIFIED[user]
+    ? '<span class="vbadge" role="img" aria-label="Verified">' + CG.icon('verified', 14, 1.8) + '</span>' : '';
 };
 
 /* One user in search / compose / followers lists */

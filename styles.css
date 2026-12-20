@@ -95,7 +95,11 @@ input,textarea{font-family:inherit;color:var(--text)}
 .actions .cnt{font-size:14px;font-weight:600;letter-spacing:-.2px}
 .actions .liked{color:var(--red)}
 .actions .reposted{color:#0a7d42}
+/* only the glyph changes colour — the count beside it stays black
+   (reference: red heart, black number; same for the green repost) */
+.actions .liked .cnt,.actions .reposted .cnt{color:var(--text)}
 .rail .reposted{color:#35d07f}
+.rail .liked p,.rail .reposted p{color:#fff}
 .post-meta{padding:2px 12px 0;font-size:14px;line-height:19px;letter-spacing:-.1px}
 .post-meta .cap b{font-weight:600}
 .post-meta .dim{color:#737373;font-size:14px;display:block;text-align:left;padding:3px 0 0}
@@ -256,7 +260,8 @@ input,textarea{font-family:inherit;color:var(--text)}
 #install-banner .ib-go{flex:none;background:var(--blue);color:#fff;font-size:13.5px;font-weight:700;
   border-radius:10px;padding:9px 15px}
 #install-banner .ib-x{flex:none;color:var(--muted);padding:6px 4px}
-.vbadge{display:inline-flex;vertical-align:-2px;color:var(--blue)}
+/* 5px after the username, centred on its glyph box (measured reference) */
+.vbadge{display:inline-flex;vertical-align:-2.5px;margin-left:5px;color:var(--blue);flex:none}
 /* very small Android (320) */
 @media(max-width:345px){
   .hname{font-size:15px;gap:4px}

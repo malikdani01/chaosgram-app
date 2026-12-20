@@ -24,7 +24,7 @@ CG.pages.reels = function (el) {
         '<button class="a" style="height:30px;padding-top:8px" data-act="menu" data-id="' + p.id + '">' + CG.icon('lines', 23, 1.8) + '</button>' +
       '</div>' +
       '<div class="r-bottom"><div class="r-user"><div class="ring"><img src="' + CG.avatarOf(p.user) + '" alt=""></div>' +
-        '<div style="min-width:0"><div class="u" data-act="user" data-user="' + CG.esc(p.user) + '">' + CG.esc(p.user) + CG.verified(p.user) + '</div>' +
+        '<div style="min-width:0"><div class="u" data-act="user" data-user="' + CG.esc(p.user) + '">' + CG.esc(p.user) + '</div>' +
         '<div class="r-music">' + CG.icon('music', 13, 1.7) + ' ' + CG.esc(p.audio || 'Original audio') + '</div></div>' +
         CG.followBtn(p.user) + '</div>' +
         (p.caption ? '<div class="r-cap">' + CG.esc(p.caption) + '</div>' : '') + '</div></section>';

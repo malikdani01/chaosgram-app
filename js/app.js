@@ -67,6 +67,11 @@ CG.paintCounts = function (id) {
       c.textContent = c.tagName === 'P' ? CG.compact(k[1] || 0) : CG.countText(k[1]);
     });
   });
+  /* "View all X comments" under the caption is a count too — without this
+     it kept the old number after posting a comment */
+  document.querySelectorAll('.post-meta .dim[data-id="' + id + '"]').forEach(function (c) {
+    c.textContent = CG.commentsLabel(it.comments);
+  });
 };
 CG.paintLike = function (id) {
   var on = CG.isLiked(id);
@@ -145,7 +150,9 @@ CG.paintSave = function (id) {
 CG.share = function (title) {
   var data = {title:'Chaosgram', text:title || 'Chaosgram', url:location.href};
   if (navigator.share) { navigator.share(data).catch(function () {}); return; }
-  if (navigator.clipboard) navigator.clipboard.writeText(location.href).then(function () { CG.toast('Link copied'); });
+  if (navigator.clipboard) navigator.clipboard.writeText(location.href)
+    .then(function () { CG.toast('Link copied'); })
+    .catch(function () { CG.toast('Link ready to copy: ' + location.href); });
   else CG.toast('Link ready to copy: ' + location.href);
 };
 
@@ -155,7 +162,12 @@ document.addEventListener('click', function (e) {
     if (CG.current === nav.dataset.nav) {           // tap active tab = back to top
       var el = document.getElementById('page-' + nav.dataset.nav);
       (el.querySelector('.reel-scroll') || el).scrollTo({top:0, behavior:'smooth'});
-    } else location.hash = '#/' + nav.dataset.nav;
+    } else if (CG.go) CG.go('#/' + nav.dataset.nav);
+    /* CG.go, not location.hash: after closing an overlay (comments, menu,
+       notifications) a stale history entry is current, and a bare hash
+       change fires popstate first — the overlay handler read that as Back
+       and bounced straight back, so the first nav tap did nothing. */
+    else location.hash = '#/' + nav.dataset.nav;
     return;
   }
   var b = e.target.closest('[data-act]');

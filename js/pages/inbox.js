@@ -11,7 +11,7 @@
    more/account open sheets, compose starts a chat. */
 CG.pages.inbox = function (el) {
   var widths = {All:59.5, Primary:86, General:85, Requests:108.5};
-  var tchev = '<span class="tchev"><svg width="6" height="10.5" viewBox="0 0 6 10.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1.1 1.1 4.9 5.25 1.1 9.4"/></svg></span>';
+  var tchev = '<span class="tchev"><svg width="6.3" height="10" viewBox="0 0 6.3 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1 5 5 1 9"/></svg></span>';
   var note = 'Unpopular opinion…';
   try { note = localStorage.getItem('cg-note') || note; } catch (e) {}
   var globe = '🌍';
@@ -27,7 +27,7 @@ CG.pages.inbox = function (el) {
       '<button class="filter" id="i-filter">Filter</button></div>' +
     '<div class="notes">' +
       '<button class="note" id="i-note"><div class="bubble">' + CG.esc(note) + '</div><img class="ava" src="' + CG.avatarURL + '" alt="">' +
-        '<p>Your note</p><div class="loc"><b>✕</b> Location off</div></button>' +
+        '<p>Your note</p><div class="loc"><svg class="locoff" width="8" height="8" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.6 2.4 2.2 10.6l7 3.3 1.9 7.9z" fill="#ff3040" stroke="#ff3040" stroke-width="1.6" stroke-linejoin="round"/><path d="M4.2 3.4 20.6 17.6" stroke="var(--bg)" stroke-width="4" stroke-linecap="round"/><path d="M4.2 3.4 20.6 17.6" stroke="#ff3040" stroke-width="2.2" stroke-linecap="round"/></svg><span>Location off</span></div></button>' +
       '<button class="note" id="i-map"><div class="globe">' + globe + '</div><p>Map</p></button></div>' +
     '<div class="tabs" id="inbox-tabs">' + Object.keys(widths).map(function (t) {
         return '<button class="tab' + (CG.inboxTab === t ? ' on' : '') + '" style="width:' + widths[t] + 'px" data-tab="' + t + '">' +

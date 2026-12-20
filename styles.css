@@ -194,7 +194,7 @@ input,textarea{font-family:inherit;color:var(--text)}
 .note .ava{width:69px;height:69px;border-radius:50%;margin:0 auto}
 .note .globe{width:66px;height:66px;border-radius:50%;margin:1.5px auto 0;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:62px;line-height:1;filter:saturate(.88)}
 .note p{font-size:11.5px;line-height:15px;margin-top:5px;letter-spacing:-.5px}  /* cap 15img=8.2, 'Your note' 47.4; margins keep section height/tabs Y */
-.note .loc{font-size:9.5px;line-height:12px;font-weight:600;letter-spacing:-.5px;color:#262626;white-space:nowrap}  /* cap 12img=6.5, w48.5 */.note .loc b{color:var(--red);font-weight:700}
+.note .loc{font-size:9.5px;line-height:12px;font-weight:600;letter-spacing:-.5px;color:#262626;white-space:nowrap}  /* cap 12img=6.5, w48.5 */.note .loc{display:flex;align-items:center;justify-content:center;gap:2.5px}.note .locoff{flex:none;margin-top:.5px}  /* WA0016: red navigation arrow+slash 7.4x7.6 CSS, gap 2.2, not an X */
 /* tabs re-measured 2026-12-20 (WA0016 PIL, 716px, scale .5447): pills
    x27/148/319/489, 109/158/156/199 img = 59.5/86/85/108.5 CSS, margins
    15/15, gaps 6.5-7.6, h55 img=30, corner fit ~15 img = r8 (was r9, too

@@ -165,11 +165,21 @@ CG.createForm = function (file) {
    grey circle (Ammar 2026-12-20; see .posts-mute) - no shadow.
    Muted keeps the plain speaker-x glyph that was already set up. */
 CG._postsMuted = false;
+/* Shapes redrawn 2026-12-20 from the reference pixels (Ammar: the inside
+   icons did not match). The old glyph had a small body (36-38% of the
+   height) and a long cone. Reference: UNMUTE (WA0021) is a compact SOLID
+   speaker - tall body about half the height, short steep cone, straight
+   right edge - with two thick arcs sitting close to it. MUTE (WA0018,
+   glyph 14.4x11.9 CSS) is the same speaker as a HOLLOW outline (stroke
+   ~1.45, body 6.1 of 11.9 tall, straight right edge) plus a thick small x
+   to its right. Coordinates below are CSS px inside the 25px circle. */
 CG._postsSoundIcon = function () {
-  if (CG._postsMuted) return CG.icon('muted', 16.5, 1.8);
-  return '<svg width="16.5" height="16.5" viewBox="0 0 24 24" aria-hidden="true">' +
-    '<path fill="#fff" d="M2.8 9.2v5.6c0 .7.5 1.2 1.2 1.2h2.5l5.2 4.3c.7.6 1.8.1 1.8-.9V4.6c0-1-1.1-1.5-1.8-.9L6.5 8H4c-.7 0-1.2.5-1.2 1.2Z"/>' +
-    '<path fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" d="M16.4 9.3a3.8 3.8 0 0 1 0 5.4M19 6.9a7.2 7.2 0 0 1 0 10.2"/></svg>';
+  if (CG._postsMuted) return '<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+    '<path stroke-width="1.45" d="M2.7 6.5v5h2.7l3.1 2.7V3.8L5.4 6.5Z"/>' +
+    '<path stroke-width="1.5" d="m12.1 7.4 3.2 3.2M15.3 7.4l-3.2 3.2"/></svg>';
+  return '<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">' +
+    '<path fill="#fff" d="M3.2 6.7v4.6c0 .4.3.7.7.7h1.4l2.7 2.2c.4.3 1 .1 1-.5V4.3c0-.6-.6-.8-1-.5L5.3 6H3.9c-.4 0-.7.3-.7.7Z"/>' +
+    '<path fill="none" stroke="#fff" stroke-width="1.35" stroke-linecap="round" d="M10.6 7a3 3 0 0 1 0 4M12.6 5.9a5 5 0 0 1 0 6.2"/></svg>';
 };
 CG.postsDate = function (iso) {
   if (!iso) return '';

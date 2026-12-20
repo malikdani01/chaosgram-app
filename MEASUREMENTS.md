@@ -197,3 +197,23 @@ fixed bottom bar stays (white, black on Reels) — only glyphs matched.
 - **Verified tick:** 12-lobe scalloped/wavy seal, valley at top centre, sampled
   blue `#0099ff`, thick white check; bbox 33x34 next to a 99px avatar ring
   (glyph ~13 CSS at 14 box, gap 5). ONLY Home feed post header (Ammar's rule).
+
+## 2-line menu icon (WA0006 close-up, 2026-12-20)
+
+1080x160 crop; avatar ring 99px (x33-131, y37-135) = app O36, scale **.364**
+(image width => 393 CSS, matches 390 canvas). Menu, PIL dark-pixel bboxes:
+
+|  | Reference px | CSS | Old ours | New ours |
+|---|---|---|---|---|
+| Top line | x992-1035 = 44, y73-78 | **16.0** | 17.8 | 16.0 |
+| Bottom line | x992-1021 = 30.5, y90-94 | **11.1** | 13.3 | 11.1 |
+| Alignment | both start x992 | left-aligned | left | left |
+| Stroke (boldness) | ~5.8 (6 top, 5+AA bottom) | **2.1** | 1.8 | 2.1, round caps |
+| Centre distance | y75.5 -> 92 = 16.5 | **6.0** (edge gap 3.9) | 7.0 | 6.0 |
+| Glyph total | 44 x ~22.5 | **16 x 8.1** | 17.8 x 8.8 | 16 x 8.1 |
+| Right margin | 1080-1036 = 44 | **16** | 13.1 | 16 (head pad-right 10) |
+| Vertical | cy 83.8 vs avatar 86 | ~centred | centred | centred |
+
+SVG (24 box): `M5.05 9h13.9M5.05 15h9`, stroke-width 2.1 in the path
+(round caps included in widths). Same glyph proportionally in post detail
+(22 box) and Reels rail (23 box, white on black).

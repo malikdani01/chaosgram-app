@@ -28,9 +28,15 @@ person:'<circle cx="12" cy="12" r="8.8"/><circle cx="12" cy="9.7" r="3"/><path d
 personF:'<circle cx="12" cy="12" r="9" fill="currentColor" stroke="none"/><circle cx="12" cy="9.7" r="3" style="stroke:var(--cutout,#fff)"/><path d="M6.7 19.4c1-2.8 2.9-4.1 5.3-4.1s4.3 1.3 5.3 4.1" style="stroke:var(--cutout,#fff)"/>',
 eye:'<path d="M2.2 12S5.8 5.8 12 5.8 21.8 12 21.8 12 18.2 18.2 12 18.2 2.2 12 2.2 12Z"/><circle cx="12" cy="12" r="3.1"/>',
 dots:'<circle cx="4.5" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="19.5" cy="12" r="1.7" fill="currentColor" stroke="none"/>',
-/* 2-line menu, reference 2026-12-20: top line long, bottom shorter and
-     LEFT-aligned (both start together, bottom ends early) — not mirrored. */
-lines:'<path d="M4 8.5h16M4 15.5h11.5"/>',
+/* 2-line menu, re-measured 2026-12-20 from Ammar's WA0006 close-up
+     (1080px wide, avatar ring 99px = app O36, scale .364): top line 44px
+     = 16.0 CSS, bottom 30.5 = 11.1, both starting at x992 (LEFT-aligned,
+     bottom ends early), stroke ~5.8px = 2.1 (bold, round caps), centres
+     y75.5/92 = 6.0 apart (edge gap 3.9), total glyph 16 x 8.1, right
+     margin 44px = 16. Old glyph was too wide (17.8), bottom too long
+     (13.3), too thin (1.8) and too spaced (7). Path ends inset by half
+     the stroke so the round caps land exactly on those widths. */
+lines:'<path stroke-width="2.1" d="M5.05 9h13.9M5.05 15h9"/>',
 reels:'<rect x="3.2" y="3.2" width="17.6" height="17.6" rx="5.2"/><path d="M10.1 8.5l6.1 3.5-6.1 3.5Z"/>',
 reelsF:'<rect x="3.2" y="3.2" width="17.6" height="17.6" rx="5.2" fill="currentColor" stroke="none"/><path style="fill:var(--cutout,#fff)" stroke="none" d="M10.1 8.3l6.4 3.7-6.4 3.7Z"/>',
 grid:'<circle cx="5" cy="5" r="1.9" fill="currentColor" stroke="none"/><circle cx="12" cy="5" r="1.9" fill="currentColor" stroke="none"/><circle cx="19" cy="5" r="1.9" fill="currentColor" stroke="none"/><circle cx="5" cy="12" r="1.9" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.9" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.9" fill="currentColor" stroke="none"/><circle cx="5" cy="19" r="1.9" fill="currentColor" stroke="none"/><circle cx="12" cy="19" r="1.9" fill="currentColor" stroke="none"/><circle cx="19" cy="19" r="1.9" fill="currentColor" stroke="none"/>',

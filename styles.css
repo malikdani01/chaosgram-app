@@ -82,7 +82,7 @@ input,textarea{font-family:inherit;color:var(--text)}
 .story.me p{margin-top:8px}
 .story.me .plusbadge{width:18px;height:18px;right:-1px;bottom:-1px;border-width:2px;background:#0099ff;font-size:13.5px}
 .post{position:relative;margin-bottom:18px}
-.post-head{height:46px;display:flex;align-items:center;padding:0 8px 0 12px;gap:10px;background:#fff}
+.post-head{height:46px;display:flex;align-items:center;padding:0 10px 0 12px;gap:10px;background:#fff} /* right 10+2 btn+4 glyph inset = menu 16 from edge (WA0006) */
 .post-head .ring{width:36px;height:36px;padding:1.8px;cursor:pointer}
 .post-head .ring img{border-width:1.8px}
 .post-head .u{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px;font-weight:600;letter-spacing:-.1px;cursor:pointer}

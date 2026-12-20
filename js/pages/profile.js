@@ -7,7 +7,7 @@ CG.pages.profile = function (el) {
   el.innerHTML =
     '<div class="p-head"><button class="icon-btn" data-act="create" aria-label="Create" style="margin-left:-7px">' + CG.icon('plus', 29, 1.7) + '</button>' +
       '<button class="hname" data-act="profile-account"><span class="hname-t">' + CG.esc(CG.ME) + '</span>' + CG.icon('chevP', 20, 2.2) + '<span class="reddot"></span></button>' +
-      '<button class="icon-btn" style="position:absolute;right:53px" data-act="profile-at" aria-label="Username">' + CG.icon('at', 24, 2.1) + '</button>' +
+      '<button class="icon-btn" style="position:absolute;right:53px" data-act="profile-at" aria-label="Username">' + CG.icon('at', 24, 2.2) + '</button>' +
       '<button class="icon-btn" style="position:absolute;right:8px" data-act="profile-menu" aria-label="Menu">' + CG.icon('menu', 24, 1.9) + '</button></div>' +
     '<div class="p-top"><div class="p-ava"><button class="bubble" data-act="create-story">Ask<br>friends<br>anything…</button>' +
       '<img src="' + CG.avatarURL + '" alt=""><span class="plusbadge" data-act="create-story">+</span></div>' +

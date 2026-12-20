@@ -88,11 +88,14 @@ sparkSearch:'<path d="M15.9 8.2a6.7 6.7 0 1 0 .7 4.1"/><path d="m15.4 15.6 4.3 4
    TAGGED 20.2x20.2: near-square frame x608-644, top y653 with a small
    POINTED centre bump (peak y647, base x621-632), head circle O7.6
    centre y662, shoulders arc from y673 MEETING the bottom edge.
-   @ 18.0x20.7, stroke 4 img=2.2: tall generic @, almost-full outer
-   circle open top-right, inner a. Own drawings. */
+   @ 18.0x20.7, stroke 4 img=2.2: tall generic @. Ammar round 3: the outer
+   line now STARTS at the top-right, sweeps over the top, down the left,
+   along the bottom and up the right, then curls INWARD toward a clear
+   lowercase a (oval bowl + straight vertical stem). Own generic drawing,
+   not a third-party logo. Own drawings. */
 repostP:'<path d="M4.6 13.4V8.7A3.5 3.5 0 0 1 8.1 5.2h8.6"/><path d="m13.2 2 3.8 3.2-3.8 3.2"/><path d="M19.4 10.6v4.7a3.5 3.5 0 0 1-3.5 3.5H7.3"/><path d="m10.8 22-3.8-3.2 3.8-3.2"/>',
 tagged:'<path d="M9.2 5.4c.8-1.9 1.7-3 2.8-3s2 1.1 2.8 3H18a3.2 3.2 0 0 1 3.2 3.2V18a3.2 3.2 0 0 1-3.2 3.2H6A3.2 3.2 0 0 1 2.8 18V8.6A3.2 3.2 0 0 1 6 5.4Z"/><circle cx="12" cy="10.6" r="3.1"/><path d="M5.7 21.2c1.2-3.4 3.5-5 6.3-5s5.1 1.6 6.3 5"/>',
-at:'<circle stroke-width="2.1" cx="11.7" cy="13.7" r="3.4"/><path stroke-width="2.1" d="M15.1 10.3v5.3a2.7 2.7 0 0 0 5.4 0v-2.4a8.7 9.8 0 1 0-3.2 7.7"/>',
+at:'<ellipse stroke-width="2.2" cx="10.9" cy="14.1" rx="3" ry="3.3"/><path stroke-width="2.2" d="M13.9 10.8v6.6"/><path stroke-width="2.2" d="M19 5.3C17.2 3.4 14.8 2.75 12 2.75 7.3 2.75 4.1 6.8 4.1 12s3.2 9.25 7.9 9.25c4.4 0 7.9-3.2 7.9-7.75 0-3-1.9-4.9-4.5-5.1"/>',
 music:'<path d="M9 18.5V6l11-2.2v12.4"/><circle cx="6.2" cy="18.5" r="2.9"/><circle cx="17.2" cy="16.2" r="2.9"/>',
 edits:'<rect x="3" y="3" width="18" height="18" rx="5"/><path d="m10 8.5 6 3.5-6 3.5Z"/>',
 play:'<path fill="currentColor" stroke="none" d="M7 4.8v14.4c0 .8.9 1.3 1.6.9l11-7.2c.6-.4.6-1.3 0-1.7l-11-7.2c-.7-.5-1.6 0-1.6.8Z"/>',

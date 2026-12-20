@@ -189,13 +189,16 @@ CG.postCard = function (p) {
 /* 3-column grid tile (Search + Profile): 128.5 x 172, gap 2.2.
    WA0020 re-measured 2026-12-20: Search reel tiles have NO play badge
    top-right (all 12 visible tiles checked) - only eye + count bottom
-   left, and only when the count is real (>0). The play badge stays
+   left. Ammar 2026-12-20: Search shows eye + quantity on EVERY tile,
+   post or reel, 0 included (opts.viewsAlways); other grids keep the
+   reel-only, >0 overlay. The play badge stays
    opt-in for Profile, whose own reference does show it. The bottom
    shade likewise only exists under a views overlay / caption, so
    plain photos are not darkened. Centre crop = object-fit:cover. */
 CG.tile = function (item, opts) {
   opts = opts || {};
-  var views = item.kind === 'reel' && item.viewCount > 0 ? CG.compact(item.viewCount) : null;
+  var views = opts.viewsAlways ? CG.compact(item.viewCount || 0)
+            : item.kind === 'reel' && item.viewCount > 0 ? CG.compact(item.viewCount) : null;
   var act = opts.reelNav && item.kind === 'reel' ? 'open-reel' : 'detail';
   return '<button class="tile" data-act="' + act + '" data-id="' + item.id + '">' + CG.media(item) +
     (views || (opts.caption && item.caption) ? '<div class="shade"></div>' : '') +
@@ -224,8 +227,8 @@ CG.openReel = function (id) {
   }
 };
 
-/* One view per reel per app session, registered only when the reel is
-   actually playing in the Reels player. Silent on any failure (older API
+/* One view per item per app session, registered when a reel is
+   actually playing in the Reels player or a post detail is opened. Silent on any failure (older API
    without the endpoint, offline) - a view count must never break playback.
    The local count is updated from the server's answer when it gives one,
    so the Explore eye appears without a reload. */
@@ -241,7 +244,7 @@ CG.registerView = function (id) {
               : j.view_count !== undefined ? j.view_count
               : j.post && (j.post.views_count !== undefined ? j.post.views_count : j.post.view_count);
         if (n !== undefined && n !== null) {
-          it.viewCount = Number(n) || 0;
+          it.viewCount = Math.max(it.viewCount || 0, Number(n) || 0); /* views only grow */
           it.views = it.viewCount > 0 ? CG.compact(it.viewCount) : null;
         }
       })

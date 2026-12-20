@@ -127,10 +127,10 @@ CG.mapItem = function (p) {
   else if (p.is_verified !== undefined) CG.VERIFIED[p.username] = !!p.is_verified;
   it.liked = !!p.liked_by_me; it.saved = !!p.saved_by_me;
   /* views_count (current API) or view_count (older); an endpoint that
-     omits both keeps the count already known. 0 = NO eye overlay at all
-     (reference tiles only ever show a real count, never "eye 0"). */
+     omits both keeps the count already known; counts only ever grow.
+     Search tiles always show eye + quantity (0 included, Ammar's call). */
   var vc = p.views_count !== undefined ? p.views_count : p.view_count;
-  if (vc !== undefined && vc !== null) it.viewCount = Number(vc) || 0;
+  if (vc !== undefined && vc !== null) it.viewCount = Math.max(it.viewCount || 0, Number(vc) || 0);
   it.views = p.kind === 'reel' && it.viewCount > 0 ? CG.compact(it.viewCount) : null;
   it.time = CG.timeAgo(p.created_at); it.created_at = p.created_at;
   return it;

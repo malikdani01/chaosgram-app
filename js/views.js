@@ -144,7 +144,8 @@ CG.openDetail = function (id) {
     if (v) { var pr = v.play(); if (pr) pr.catch(function () {}); }
   }
   render();
-  CG.api('/posts/' + encodeURIComponent(id)).then(function (j) {  // fresh counts + view
+  CG.registerView(id);   /* opening a post counts its view (photo or video) */
+  CG.api('/posts/' + encodeURIComponent(id)).then(function (j) {  // fresh counts
     CG.mapItem(j.post);
     if (document.querySelector('#overlay .detail-media')) render();
   }).catch(function () {});

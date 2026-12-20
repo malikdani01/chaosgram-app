@@ -1,4 +1,4 @@
-/* MAIN PAGE 4 — Search (WA0020: pill 335x40.3 capsule, sparkle-search, 3 cols, gap 2.2, tiles 128.5x172, no play badge, eye+real views only)
+/* MAIN PAGE 4 — Search (WA0020: pill 335x40.3 capsule, sparkle-search, 3 cols, gap 2.2, tiles 128.5x172, no play badge, eye+views on every tile, post or reel, 0 included)
    Data: GET /explore, and GET /search?q= while typing (users + posts). */
 CG.pages.search = function (el) {
   el.innerHTML =
@@ -31,7 +31,7 @@ CG.pages.search = function (el) {
   function explore() {
     var items = tidy(CG.D.explore);
     body.innerHTML = items.length
-      ? '<div class="grid">' + items.map(function (i) { return CG.tile(i, {reelNav:true}); }).join('') + '</div>'
+      ? '<div class="grid">' + items.map(function (i) { return CG.tile(i, {reelNav:true, viewsAlways:true}); }).join('') + '</div>'
       : '<div class="empty"><b>Nothing here yet</b>When people share photos and reels, they will show up here.' +
         '<div class="empty-btns"><button class="primary" data-act="create">Share the first one</button></div></div>';
   }
@@ -53,7 +53,7 @@ CG.pages.search = function (el) {
         }
         body.innerHTML =
           (users.length ? '<div class="user-list">' + users.map(function (u) { return CG.userRow(u); }).join('') + '</div>' : '') +
-          (posts.length ? '<div class="grid">' + posts.map(function (i) { return CG.tile(i, {reelNav:true}); }).join('') + '</div>' : '');
+          (posts.length ? '<div class="grid">' + posts.map(function (i) { return CG.tile(i, {reelNav:true, viewsAlways:true}); }).join('') + '</div>' : '');
       }).catch(function (e) {
         if (mine !== seq) return;
         body.innerHTML = CG.empty('Search failed', e.message || 'Try again in a moment.');

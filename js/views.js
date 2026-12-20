@@ -160,15 +160,16 @@ CG.createForm = function (file) {
    hairline, then the measured action row, caption 14/19 with "... more",
    grey date, ~19px air to the next post. Photos keep the feed's white
    header row above the media (no audio line to overlay). */
-/* Sound ON by default (Ammar, WA0021): dark translucent circle, filled
-   white speaker + two sound arcs, bottom-right. Muted keeps the plain
-   speaker-x glyph that was already set up. */
+/* Sound ON by default (Ammar, WA0021): plain filled white speaker + two
+   sound arcs, bottom-right, with NO background circle behind it (only the
+   button's soft drop-shadow, so it stays readable on bright video).
+   Muted keeps the plain speaker-x glyph that was already set up. */
 CG._postsMuted = false;
 CG._postsSoundIcon = function () {
   if (CG._postsMuted) return CG.icon('muted', 20, 1.8);
-  return '<span class="posts-sound-on"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">' +
+  return '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">' +
     '<path fill="#fff" d="M2.8 9.2v5.6c0 .7.5 1.2 1.2 1.2h2.5l5.2 4.3c.7.6 1.8.1 1.8-.9V4.6c0-1-1.1-1.5-1.8-.9L6.5 8H4c-.7 0-1.2.5-1.2 1.2Z"/>' +
-    '<path fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" d="M16.4 9.3a3.8 3.8 0 0 1 0 5.4M19 6.9a7.2 7.2 0 0 1 0 10.2"/></svg></span>';
+    '<path fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" d="M16.4 9.3a3.8 3.8 0 0 1 0 5.4M19 6.9a7.2 7.2 0 0 1 0 10.2"/></svg>';
 };
 CG.postsDate = function (iso) {
   if (!iso) return '';

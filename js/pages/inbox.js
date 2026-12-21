@@ -18,12 +18,12 @@ CG.pages.inbox = function (el) {
   el.innerHTML =
     '<div class="i-head">' +
       '<button class="icon-btn i-ic" id="i-archive" aria-label="Archive">' + CG.icon('brief', 24, 1.9) + '</button>' +
-      '<button class="icon-btn i-ic" id="i-insights" style="margin-left:16px" aria-label="Insights">' + CG.icon('trend', 26, 1.7) + '</button>' +
+      '<button class="icon-btn i-ic" id="i-insights" style="margin-left:16px' + (CG.feat('insights') ? '' : ';visibility:hidden') + '" aria-label="Insights">' + CG.icon('trend', 26, 1.7) + '</button>' +
       '<button class="hname" id="i-account"><span class="hname-t">' + CG.esc(CG.ME) + '</span>' + CG.icon('chev', 16, 2.3) + '<span class="reddot"></span></button>' +
       '<button class="icon-btn i-ic" id="i-more" style="position:absolute;right:58px" aria-label="More options">' + CG.icon('dots', 19, 1.6) + '</button>' +
       '<button class="icon-btn i-ic" style="position:absolute;right:13px" data-act="compose" aria-label="New message">' + CG.icon('composeSq', 24, 1.9) + '</button></div>' +
     '<div class="i-search"><div class="pill">' + CG.icon('sparkSearch', 18, 1.8) +
-      '<input id="inbox-q" placeholder="Search or ask AI" autocomplete="off"></div>' +
+      '<input id="inbox-q" placeholder="' + CG.esc(CG.brand.inbox_search_placeholder) + '" autocomplete="off"></div>' +
       '<button class="filter" id="i-filter">Filter</button></div>' +
     '<div class="notes">' +
       '<button class="note" id="i-note"><div class="bubble">' + CG.esc(note) + '</div><img class="ava" src="' + CG.avatarURL + '" alt="">' +

@@ -39,11 +39,12 @@ CG.pages.home = function (el) {
   el.innerHTML =
     '<div class="h-head">' +
       '<button class="l icon-btn" data-act="create" aria-label="Create">' + CG.icon('plus', 28, 1.6) + '</button>' +
-      '<button class="logo" data-act="home-menu" aria-label="Feed options"><span class="word">Chaosgram</span>' +
+      '<button class="logo" data-act="home-menu" aria-label="Feed options">' + CG.homeLogoHTML() + '' +
         '<span class="logo-chev">' + CG.icon('chevP', 16, 2.2) + '</span></button>' +
       '<button class="r icon-btn" data-act="notifications" aria-label="Notifications">' + CG.icon('heart', 27, 1.6) +
       (CG.D.unread ? '<span class="nav-badge">' + (CG.D.unread > 9 ? '9+' : CG.D.unread) + '</span>' : '') + '</button></div>' +
-    '<div class="stories">' + stories + '</div>' +
+    CG.bannerHTML() +
+    (CG.feat('stories') ? '<div class="stories">' + stories + '</div>' : '') +
     '<div id="feed">' + feed + '</div>';
   CG.observeVideos(el, 0.5);
 };

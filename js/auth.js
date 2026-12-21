@@ -14,14 +14,13 @@
   CG.showLoading = function () {
     var b = box(); b.hidden = false;
     CG.onSlowRequest = null;
-    b.innerHTML = '<div class="auth-wrap auth-center" style="background:#fff">' +
-      '<div class="auth-logo">Chaosgram</div></div>';
+    b.innerHTML = CG.splashHTML();   /* admin splash image, warna logo/naam */
   };
 
   CG.showLoadError = function (e, retry) {
     var b = box(); b.hidden = false;
     b.innerHTML = '<div class="auth-wrap auth-center">' +
-      '<div class="auth-logo">Chaosgram</div>' +
+      CG.authLogoHTML() +
       '<p class="auth-note">' + CG.esc((e && e.message) || 'Something went wrong.') + '</p>' +
       '<button class="primary auth-btn" id="retry-btn">Try again</button>' +
       '<button class="auth-link" id="retry-logout">Log in with another account</button></div>';
@@ -55,11 +54,15 @@
   }
 
   CG.showAuth = function (mode, notice) {
+    if (mode === 'register' && !CG.brand.registration_open) {
+      mode = 'login';
+      notice = notice || 'Naye accounts abhi band hain. Agar account hai to login karo.';
+    }
     mode = mode === 'register' ? 'register' : 'login';
     var reg = mode === 'register';
     var b = box(); b.hidden = false;
     b.innerHTML = '<div class="auth-wrap">' +
-      '<div class="auth-logo">Chaosgram</div>' +
+      CG.authLogoHTML() +
       '<p class="auth-tag">' + (reg ? 'Make your account. Your photos, your reels, your chaos.'
                                     : 'Welcome back to your daily chaos.') + '</p>' +
       (notice ? '<p class="auth-note">' + CG.esc(notice) + '</p>' : '') +
@@ -76,13 +79,16 @@
       '<p class="auth-note" id="auth-slow" hidden></p>' +
       '<button class="primary auth-btn" id="auth-go" type="submit">' + (reg ? 'Create account' : 'Log in') + '</button>' +
       '</form>' +
-      '<div class="auth-switch">' + (reg ? 'Already have an account? ' : 'New to Chaosgram? ') +
-      '<button class="auth-link" id="auth-switch">' + (reg ? 'Log in' : 'Create an account') + '</button></div>' +
-      '<p class="auth-foot">Chaosgram is Ammar’s own app. Your password is stored securely ' +
+      (reg || CG.brand.registration_open
+        ? '<div class="auth-switch">' + (reg ? 'Already have an account? ' : 'New to ' + CG.esc(CG.appName()) + '? ') +
+          '<button class="auth-link" id="auth-switch">' + (reg ? 'Log in' : 'Create an account') + '</button></div>'
+        : '<p class="auth-note" style="margin-top:24px">Naye accounts abhi band hain.</p>') +
+      '<p class="auth-foot">' + CG.esc(CG.appName()) + ' is Ammar’s own app. Your password is stored securely ' +
       '(hashed) and is never visible to anyone.</p></div>';
 
     wireEyes(b);
-    document.getElementById('auth-switch').onclick = function () { CG.showAuth(reg ? 'login' : 'register'); };
+    var swBtn = document.getElementById('auth-switch');
+    if (swBtn) swBtn.onclick = function () { CG.showAuth(reg ? 'login' : 'register'); };
     document.getElementById('auth-form').onsubmit = function (ev) {
       ev.preventDefault();
       var val = function (id) { var e = document.getElementById(id); return e ? e.value.trim() : ''; };
@@ -106,7 +112,15 @@
       busy(btn, true, reg ? 'Create account' : 'Log in');
       CG.api(path, {method:'POST', body:body, auth:false}).then(function (j) {
         CG.setTokens(j); CG.setMe(j.user);
-        if (reg) CG.showProfileSetup(); else CG.enterApp();
+        CG._maintChecked = true;             /* fresh user: is_admin asal hai */
+        if (reg) { CG._maintLogin = false; CG.showProfileSetup(); }
+        else if (j.user.is_admin || CG._pendingAdmin) {
+          /* admin login = seedha panel (Open app wahan hai); #/admin se
+             aya tha to setup/locked jo bhi server kahe */
+          CG._pendingAdmin = false; CG._maintLogin = false; CG.hideAuth();
+          try { history.replaceState(null, '', j.user.is_admin ? '#/admin' : '#/admin-setup'); } catch (e) {}
+          CG.route();
+        } else { CG._maintLogin = false; CG.enterApp(); }   /* non-admin: maintenance phir se laagu */
       }).catch(function (e) {
         busy(btn, false, reg ? 'Create account' : 'Log in');
         fail(e.message || 'Something went wrong. Try again.');
@@ -119,7 +133,7 @@
     var b = box(); b.hidden = false;
     var file = null;
     b.innerHTML = '<div class="auth-wrap">' +
-      '<div class="auth-logo">Chaosgram</div>' +
+      CG.authLogoHTML() +
       '<p class="auth-tag">Almost done, @' + CG.esc(CG.ME) + '. Add a photo and a bio — or skip and do it later.</p>' +
       '<div style="text-align:center;margin:6px 0 20px">' +
       '<img id="setup-ava" src="' + CG.avatarURL + '" style="width:92px;height:92px;border-radius:50%;margin:0 auto" alt="">' +
@@ -157,10 +171,11 @@
      minute). No saved data (first open, just logged in, cache cleared)?
      Clean logo splash while the one real load runs. */
   CG.enterApp = function () {
+    if (CG.checkMaintenance()) return;      /* non-admin: maintenance screen */
     var known = CG.user && CG.user.id;      /* set when we just logged in */
     var cached = CG.readCache ? CG.readCache(known) : null;
 
-    function show() { CG.hideAuth(); CG.renderAll(); CG.route(); }
+    function show() { CG._appLoaded = true; CG.hideAuth(); CG.renderAll(); CG.route(); }
     function loadFresh() {
       return CG.api('/auth/me').then(function (j) {
         CG.setMe(j.user);

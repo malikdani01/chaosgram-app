@@ -93,7 +93,7 @@ CG.openInsights = function (id) {
   var shell = '<div class="full ins-full"><div class="scroll ins-scroll"><div class="ins-head">' +
     '<button class="icon-btn" data-ins-back aria-label="Back">' + CG.icon('back', 25, 1.8) + '</button>' +
     '<div class="ins-title">' + noun + ' insights</div><span class="sp"></span>' +
-    '<button class="icon-btn" data-ins-boost aria-label="Boost">' + CG.icon('trend', 22, 1.8) + '</button>' +
+    (CG.feat('boost') ? '<button class="icon-btn" data-ins-boost aria-label="Boost">' + CG.icon('trend', 22, 1.8) + '</button>' : '') +
     '<button class="icon-btn ins-dots" data-ins-menu aria-label="More">' +
       '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5.8" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="12" cy="18.2" r="1.9"/></svg></button></div>' +
     '<div class="ins-body">' +
@@ -201,9 +201,9 @@ CG.openInsights = function (id) {
         chart(ret, {max:100, fmt:function (n) { return Math.round(n) + '%'; }, t:67, plot:120, l:38, r:13, b:14, yLabelAlign:'start'}) /* ref labels LEFT at x16.7, not right-aligned */ + '</div>' : '') +
       '<div class="ins-sec ins-sec-src">' + h2('Top sources of views') +
       order.map(function (k) { return bar(k, rate(src[k] || 0, srcTotal)); }).join('') + '</div>' +
-      '<div class="ins-sec ins-ad"><div class="ins-h"><h2>Ad</h2></div>' +
+      (CG.feat('boost') ? '<div class="ins-sec ins-ad"><div class="ins-h"><h2>Ad</h2></div>' +
       '<button class="ins-boost" data-ins-boost>' + CG.icon('trend', 22, 1.8) +
-      '<span>Boost this ' + noun + '</span><span class="ins-chev"><svg width="3.5" height="7" viewBox="0 0 7 14" fill="none" stroke="#737373" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1.5 5.5 7 1 12.5"/></svg></span></button></div>';
+      '<span>Boost this ' + noun + '</span><span class="ins-chev"><svg width="3.5" height="7" viewBox="0 0 7 14" fill="none" stroke="#737373" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1.5 5.5 7 1 12.5"/></svg></span></button></div>' : '');
   }
   function engagement() {
     var ev = (D.like_events || []).filter(function (e) { return e.progress !== null && e.progress !== undefined; });

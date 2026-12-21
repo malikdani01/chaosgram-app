@@ -15,7 +15,9 @@ CG.renderNav = function () {
   var unread = (CG.D.conversations || []).reduce(function (a, c) { return a + (c.unread_count || 0); }, 0);
   var nav = document.getElementById('nav');
   nav.classList.toggle('dark', CG.current === 'reels');   /* Reels dark, rest light */
-  nav.innerHTML = CG.NAV.map(function (n) {
+  nav.innerHTML = CG.NAV.filter(function (n) {
+    return (n.name !== 'reels' || CG.feat('reels')) && (n.name !== 'inbox' || CG.feat('messages'));
+  }).map(function (n) {
     return '<button class="n" data-nav="' + n.name + '" aria-label="' + n.name + '">' +
            (CG.current === n.name ? n.on() : n.off()) +
            (n.name === 'inbox' && unread ? '<span class="nav-badge">' + (unread > 9 ? '9+' : unread) + '</span>' : '') +
@@ -43,7 +45,10 @@ CG.renderAll = function (keepScroll) {
 };
 
 CG.route = function () {
-  var name = (location.hash.replace('#/', '') || 'home');
+  var name = (location.hash.replace('#/', '') || 'home').split('?')[0];
+  if (name === 'admin' || name === 'admin-setup') { CG.openAdminRoute(name); return; }
+  if (CG.hideAdmin) CG.hideAdmin();
+  if ((name === 'reels' && !CG.feat('reels')) || (name === 'inbox' && !CG.feat('messages'))) name = 'home';
   if (!CG.pages[name]) name = 'home';
   CG.current = name;
   CG.NAV.forEach(function (n) {
@@ -151,7 +156,7 @@ CG.paintSave = function (id) {
 };
 
 CG.share = function (title) {
-  var data = {title:'Chaosgram', text:title || 'Chaosgram', url:location.href};
+  var data = {title:CG.appName(), text:title || CG.appName(), url:location.href};
   if (navigator.share) { navigator.share(data).catch(function () {}); return; }
   if (navigator.clipboard) navigator.clipboard.writeText(location.href)
     .then(function () { CG.toast('Link copied'); })
@@ -273,6 +278,13 @@ document.addEventListener('click', function (e) {
     };
   }
   else if (act === 'banner') CG.toast('Banners are coming in a later update');
+  else if (act === 'announce-dismiss') {
+    try { localStorage.setItem('cg-banner-seen', (CG.brand.announcement_banner || '').trim()); } catch (e) {}
+    var bn = b.closest('.brand-banner'); if (bn) bn.remove();
+  }
+  else if (act === 'admin-panel') { CG.closeOverlay(); try { history.replaceState(null, '', '#/admin'); } catch (e) {} CG.route(); }
+  else if (act === 'legal') CG.openBrandText(b.dataset.k);
+  else if (act === 'support') location.href = 'mailto:' + CG.brand.support_email;
   else if (act === 'saved') CG.openSaved();
   else if (act === 'profile-menu') {
     CG.sheet((CG.canInstall && CG.canInstall()
@@ -280,7 +292,11 @@ document.addEventListener('click', function (e) {
              '<button class="menu-row" data-act="edit">' + CG.icon('compose', 23, 1.7) + ' Edit profile</button>' +
              '<button class="menu-row" data-act="saved">' + CG.icon('bookmark', 23, 1.7) + ' Saved</button>' +
              '<button class="menu-row" data-act="create">' + CG.icon('plus', 23, 1.7) + ' Create</button>' +
-             '<button class="menu-row" data-act="highlight-new">' + CG.icon('person', 23, 1.7) + ' New highlight</button>' +
+             (CG.feat('highlights') ? '<button class="menu-row" data-act="highlight-new">' + CG.icon('person', 23, 1.7) + ' New highlight</button>' : '') +
+             (CG.user && CG.user.is_admin ? '<button class="menu-row" data-act="admin-panel">' + CG.icon('admShield', 23, 1.7) + ' Admin panel</button>' : '') +
+             (CG.brand.terms_text ? '<button class="menu-row" data-act="legal" data-k="terms_text">' + CG.icon('info', 23, 1.7) + ' Terms</button>' : '') +
+             (CG.brand.privacy_text ? '<button class="menu-row" data-act="legal" data-k="privacy_text">' + CG.icon('admLock', 23, 1.7) + ' Privacy</button>' : '') +
+             (CG.brand.support_email ? '<button class="menu-row" data-act="support">' + CG.icon('send', 23, 1.7) + ' Support</button>' : '') +
              '<button class="menu-row" data-act="refresh">' + CG.icon('repost', 23, 1.7) + ' Refresh</button>' +
              '<button class="menu-row danger" data-act="logout">' + CG.icon('back', 23, 1.7) + ' Log out</button>' +
              '<button class="menu-row" data-act="close">' + CG.icon('x', 23, 1.7) + ' Cancel</button>');

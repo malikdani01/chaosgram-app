@@ -79,13 +79,18 @@ CG.openCreate = function (kind) {
   CG.sheet('<h2>' + (kind === 'story' ? 'Your story' : 'Create') + '</h2>' +
     '<button class="drop" id="pick-media">' + CG.icon('image', 40, 1.4) +
     '<b>Add your photo or video</b>Choose from your device, then share it as a post, a reel or a story.</button>' +
-    (kind ? '' : '<button class="menu-row" data-act="highlight-new">' + CG.icon('plus', 23, 1.7) + ' New highlight</button>'));
+    (kind || !CG.feat('highlights') ? '' : '<button class="menu-row" data-act="highlight-new">' + CG.icon('plus', 23, 1.7) + ' New highlight</button>'));
   document.getElementById('pick-media').onclick = function () { document.getElementById('media-input').click(); };
 };
 
 CG.createForm = function (file) {
+  if (file.size > CG.brand.upload_max_mb * 1024 * 1024) {
+    CG.toast('File bohot bari hai — max ' + CG.brand.upload_max_mb + ' MB');
+    return;
+  }
   var isVideo = file.type.indexOf('video') === 0;
   var kind = CG._createKind || (isVideo ? 'reel' : 'post');
+  if ((kind === 'reel' && !CG.feat('reels')) || (kind === 'story' && !CG.feat('stories'))) kind = 'post';
   CG._createKind = null;
   var url = URL.createObjectURL(file);
   CG.sheet('<h2>New ' + (isVideo ? 'video' : 'photo') + '</h2>' +
@@ -93,8 +98,9 @@ CG.createForm = function (file) {
       ? '<video src="' + url + '" controls playsinline muted></video>'
       : '<img src="' + url + '" alt="">') + '</div>' +
     '<div class="seg" id="kind-seg"><button data-kind="post">Post</button>' +
-    '<button data-kind="reel">Reel</button><button data-kind="story">Story</button></div>' +
-    '<div class="field" id="cap-field"><label>CAPTION</label><textarea id="cap" rows="2" placeholder="Write a caption…"></textarea></div>' +
+    (CG.feat('reels') ? '<button data-kind="reel">Reel</button>' : '') +
+    (CG.feat('stories') ? '<button data-kind="story">Story</button>' : '') + '</div>' +
+    '<div class="field" id="cap-field"><label>CAPTION</label><textarea id="cap" rows="2" maxlength="' + CG.brand.caption_limit + '" placeholder="Write a caption…"></textarea></div>' +
     '<p class="auth-note" id="up-note" hidden></p>' +
     '<button class="primary" id="publish" style="width:100%;height:44px">Share</button>');
   var seg = document.getElementById('kind-seg');
@@ -125,6 +131,11 @@ CG.createForm = function (file) {
       if (n) { n.hidden = false; n.textContent = 'Still uploading — big videos and a sleeping free server take a little while. Keep the app open.'; }
     };
     var caption = document.getElementById('cap').value.trim();
+    if (caption.length > CG.brand.caption_limit) {
+      btn.disabled = false; btn.textContent = 'Share';
+      CG.toast('Caption max ' + CG.brand.caption_limit + ' characters');
+      return;
+    }
     /* wait for the size read (it times out to null, never blocks for long) */
     dimsPromise.then(function () {
     var form = new FormData();
@@ -208,10 +219,11 @@ CG._postsItem = function (p) {
       '<div class="posts-audio">' + CG.icon('music', 11, 2.2) + '<span>' + CG.esc(p.user) + ' · ' + CG.esc(p.audio || 'Original audio') + '</span></div></div>' +
       '<button class="icon-btn posts-menu" data-act="menu" data-id="' + p.id + '" aria-label="More options">' + CG.icon('lines', 24, 1.8) + '</button></div>' +
     '<button class="posts-mute" data-mute="' + p.id + '" aria-label="Sound">' + CG._postsSoundIcon() + '</button>' : '';
-  var insights = p.own ?
-    '<div class="posts-insights"><button class="posts-views" data-act="insights" data-id="' + p.id + '">' +
-      CG.icon('eye', 16.5, 2) + '<span><span data-views-count="' + p.id + '">' + CG.compact(p.viewCount || 0) + '</span> · View insights</span></button>' +
-      '<button class="posts-boost" data-act="boost" data-id="' + p.id + '">Boost post</button></div>' : '';
+  var insights = p.own && (CG.feat('insights') || CG.feat('boost')) ?
+    '<div class="posts-insights">' +
+      (CG.feat('insights') ? '<button class="posts-views" data-act="insights" data-id="' + p.id + '">' +
+        CG.icon('eye', 16.5, 2) + '<span><span data-views-count="' + p.id + '">' + CG.compact(p.viewCount || 0) + '</span> · View insights</span></button>' : '<span></span>') +
+      (CG.feat('boost') ? '<button class="posts-boost" data-act="boost" data-id="' + p.id + '">Boost post</button>' : '') + '</div>' : '';
   return '<article class="post posts-item" data-post="' + p.id + '">' + head +
     '<div class="posts-media-wrap">' + CG.mediaBox(p, 'post-media', 'data-dbl="' + p.id + '"') + overlay + '</div>' +
     insights + CG.postActions(p, true) +
@@ -693,6 +705,7 @@ CG.highlightsOf = function (user) {
 };
 CG.paintHighlights = function (el, user, own) {
   if (!el) return;
+  if (!CG.feat('highlights')) { el.innerHTML = ''; return; }
   var list = CG.highlightsOf(user);
   /* WA0053: no highlights = no row at all (tabs sit right under the
      buttons). Creating one stays in the + sheet and the profile menu. */
@@ -790,7 +803,7 @@ CG.openUser = function (username) {
       '<div class="p-btns" style="margin:14px 0 12px">' +
         '<button id="u-follow" class="' + (CG.follows[u.username] ? '' : 'follow-cta') + '">' +
           (CG.follows[u.username] ? 'Following' : 'Follow') + '</button>' +
-        '<button data-act="message-user" data-user="' + CG.esc(u.username) + '">Message</button></div>' +
+        (CG.feat('messages') ? '<button data-act="message-user" data-user="' + CG.esc(u.username) + '">Message</button>' : '') + '</div>' +
       '<div class="p-highlights" id="u-highlights"></div>' +
       (items.length
         ? '<div class="grid">' + items.map(function (i) { return CG.tile(i, {play:i.kind === 'reel', reelViews:true, postsList:CG._userList || (CG._userList = CG.registerPostList(items))}); }).join('') + '</div>'
@@ -984,6 +997,14 @@ CG.openNotifications = function () {
     var el = document.getElementById('notif-list');
     if (!el) return;
     el.innerHTML = CG.D.notifications.length ? CG.D.notifications.map(function (n) {
+      if (n.type === 'announcement') {
+        /* admin announcement: asal text, koi fake actor action nahi */
+        return '<div class="comment"><span class="adm-head-ic" style="width:38px;height:38px;border-radius:12px">' +
+          CG.icon('admShield', 20, 1.8) + '</span><div style="flex:1"><b>' + CG.esc(CG.appName()) + '</b>' +
+          (n.actor_username ? ' <span style="color:#737373">· @' + CG.esc(n.actor_username) + '</span>' : '') +
+          '<div style="margin-top:3px;white-space:pre-wrap">' + CG.esc(n.text || '') + '</div>' +
+          '<div class="when">' + CG.timeAgo(n.created_at) + '</div></div></div>';
+      }
       CG.avatars[n.actor_username] = n.actor_avatar ? CG.mediaURL(n.actor_avatar) : (CG.avatars[n.actor_username] || null);
       return '<div class="comment" data-act="user" data-user="' + CG.esc(n.actor_username) + '">' +
         '<img src="' + CG.avatarOf(n.actor_username) + '" alt=""><div style="flex:1"><b>' + CG.esc(n.actor_username) + '</b> ' +

@@ -116,7 +116,9 @@ CG.rememberUser = function (u) {
 CG.avatarOf = function (user, url) {
   if (url) return CG.avaURL(CG.mediaURL(url));
   if (user === CG.ME && CG.avatarURL) return CG.avatarURL;
-  return CG.avatars[user] ? CG.avaURL(CG.avatars[user]) : CG.initialAvatar(user);
+  if (CG.avatars[user]) return CG.avaURL(CG.avatars[user]);
+  var def = CG.defaultAvatarURL && CG.defaultAvatarURL();
+  return def ? CG.avaURL(def) : CG.initialAvatar(user);
 };
 
 CG.toast = function (msg) {
@@ -183,7 +185,9 @@ CG.setMe = function (u) {
   CG.user = u; CG.ME = u ? u.username : '';
   if (u) {
     CG.rememberUser(u);
-    CG.avatarURL = u.avatar_url ? CG.avaURL(CG.mediaURL(u.avatar_url)) : CG.initialAvatar(u.display_name || u.username);
+    CG.avatarURL = u.avatar_url ? CG.avaURL(CG.mediaURL(u.avatar_url))
+      : (CG.defaultAvatarURL && CG.defaultAvatarURL()) ? CG.avaURL(CG.defaultAvatarURL())
+      : CG.initialAvatar(u.display_name || u.username);
     try { /* phone language, for Audience aggregates only (3+ people) */
       if (navigator.language && u.language !== navigator.language && CG.api) {
         u.language = navigator.language;
@@ -228,7 +232,7 @@ CG.setMe = function (u) {
     {feed:15, reels:10, explore:0,  profileItems:30,  stories:30, conversations:30,  notifications:0}
   ];
   var USER_FIELDS = ['id','username','display_name','avatar_url','bio','posts_count',
-    'followers_count','following_count','is_verified','verified','language',
+    'followers_count','following_count','is_verified','verified','is_admin','language',
     /* own optional audience fields: Edit profile must not open blank and
        wipe them on a save made while the server is still waking */
     'birth_year','gender','country','city'];
@@ -343,7 +347,7 @@ CG.setMe = function (u) {
       function list(ids) {
         return (ids || []).map(function (id) { return CG.items[id]; }).filter(Boolean);
       }
-      var dayAgo = Date.now() - 864e5;
+      var dayAgo = Date.now() - ((CG.brand && CG.brand.story_hours) || 24) * 36e5;
       CG.D = {
         feed:list(data.feed), feedFallback:!!data.feedFallback,
         stories:(data.stories || []).filter(function (s) {

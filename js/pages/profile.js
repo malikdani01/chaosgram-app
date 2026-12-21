@@ -8,10 +8,10 @@ CG.pages.profile = function (el) {
   el.innerHTML =
     '<div class="p-head"><button class="icon-btn" data-act="create" aria-label="Create" style="margin-left:-7px">' + CG.icon('plus', 29, 1.7) + '</button>' +
       '<button class="hname" data-act="profile-account"><span class="hname-t">' + CG.esc(CG.ME) + '</span>' + CG.icon('chevP', 13, 3.0) + '<span class="reddot"></span></button>' +
-      '<button class="icon-btn" style="position:absolute;right:53px" data-act="profile-at" aria-label="Username">' + CG.icon('at', 24, 2.2) + '</button>' +
+      '<button class="icon-btn" style="position:absolute;right:53px" data-act="profile-at" aria-label="Username">' + CG.symbolHTML() + '</button>' +
       '<button class="icon-btn" style="position:absolute;right:8px" data-act="profile-menu" aria-label="Menu">' + CG.icon('menu', 24, 1.9) + '</button></div>' +
     '<div class="p-top"><div class="p-ava"><button class="bubble" data-act="profile-note">' + CG.esc(note || 'Start your first note...') + '</button>' +
-      '<img src="' + CG.avatarURL + '" alt=""><span class="plusbadge" data-act="create-story">' + CG.icon('plus', 14.5, 1.7) + '</span></div>' +
+       '<img src="' + CG.avatarURL + '" alt="">' + (CG.feat('stories') ? '<span class="plusbadge" data-act="create-story">' + CG.icon('plus', 14.5, 1.7) + '</span>' : '') + '</div>' +
       '<div class="p-info"><div class="p-name">' + CG.esc(u.display_name || CG.ME) + '<span class="dash">' + CG.icon('dashCheck', 16, 1.8) + '</span></div>' +
       '<div class="stats">' +
         '<div class="stat"><b>' + postsCount + '</b><span>posts</span></div>' +
@@ -19,9 +19,9 @@ CG.pages.profile = function (el) {
         '<button class="stat" data-act="following" data-user="' + CG.esc(CG.ME) + '"><b>' + CG.compact(u.following_count || 0) + '</b><span>following</span></button></div></div></div>' +
     (u.bio ? '<div class="bio">' + CG.esc(u.bio) + '</div>' : '') +
     '<button class="banner" data-act="banner">' + CG.icon('plus', 13, 2) + 'Add banners</button>' +
-    '<button class="p-dash" data-act="dashboard"><b>Your dashboard</b>' +
+    (CG.feat('dashboard') ? '<button class="p-dash" data-act="dashboard"><b>Your dashboard</b>' +
       '<span class="p-dash-sub"><span class="p-dash-up">' + CG.icon('dashUp', 11, 3.2) + '</span>' +
-      '<span id="dash-views">' + CG.compact((CG._dashboard && CG._dashboard.views_30d) || 0) + ' views in the last 30 days.</span></span></button>' +
+      '<span id="dash-views">' + CG.compact((CG._dashboard && CG._dashboard.views_30d) || 0) + ' views in the last 30 days.</span></span></button>' : '') +
     '<div class="p-btns"><button data-act="edit">Edit profile</button><button data-act="share-profile">Share profile</button></div>' +
     '<div class="p-highlights" id="p-highlights"></div>' +
     '<div class="p-tabs" id="profile-tabs">' + tabs.map(function (t) {
@@ -31,7 +31,7 @@ CG.pages.profile = function (el) {
     '<div id="profile-body"></div>';
 
   CG.paintHighlights(el.querySelector('#p-highlights'), CG.ME, true);
-  CG.loadDashboard().then(function (d) {
+  if (CG.feat('dashboard')) CG.loadDashboard().then(function (d) {
     var v = el.querySelector('#dash-views');
     if (v && d) v.textContent = CG.compact(d.views_30d || 0) + ' views in the last 30 days.';
   });

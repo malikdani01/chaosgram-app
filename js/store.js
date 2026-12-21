@@ -191,6 +191,7 @@ CG.likeCount = function (item) { return item ? (item.likes || 0) : 0; };
 CG.commentCount = function (item) { return item ? (item.comments || 0) : 0; };
 
 CG.setMe = function (u) {
+  var oldUsername=CG.ME; if(u && oldUsername && oldUsername!==u.username) CG.profileEditorMode=false;
   CG.user = u; CG.ME = u ? u.username : '';
   if (u) {
     CG.rememberUser(u);

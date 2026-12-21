@@ -95,7 +95,7 @@
     var rt = tokens && tokens.refresh_token;
     var done = function () {
       if (CG.clearCache) CG.clearCache();     /* before user is dropped: his saved feed/chats leave the phone */
-      CG.setTokens(null); CG.user = null; CG.ME = '';
+      CG.setTokens(null); CG.user = null; CG.ME = ''; CG.profileEditorMode = false;
       if (CG.closeOverlay) CG.closeOverlay();
       CG.showAuth('login');
     };

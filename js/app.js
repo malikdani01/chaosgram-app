@@ -223,6 +223,8 @@ document.addEventListener('click', function (e) {
   else if (act === 'logout') CG.logout();
   else if (act === 'refresh') { CG.closeOverlay(); CG.reload().then(function () { CG.toast('Up to date'); }).catch(CG.apiError); }
   else if (act === 'create') CG.openCreate();
+  else if (act === 'profile-editor-toggle') { CG.profileEditorMode=true; var profilePage=document.getElementById('page-profile'); if(profilePage)CG.pages.profile(profilePage); }
+  else if (act === 'profile-editor-save') { var hiddenSave=document.getElementById('pe-save-hidden'); if(hiddenSave)hiddenSave.click(); }
   else if (act === 'close') {
     var layer = b.closest('.sheet-layer');
     if (layer) layer.remove(); else CG.closeOverlay();
@@ -298,19 +300,12 @@ document.addEventListener('click', function (e) {
   else if (act === 'support') location.href = 'mailto:' + CG.brand.support_email;
   else if (act === 'saved') CG.openSaved();
   else if (act === 'profile-menu') {
-    CG.sheet((CG.canInstall && CG.canInstall()
-               ? '<button class="menu-row" data-act="install">' + CG.icon('plus', 23, 1.7) + ' Install app</button>' : '') +
-             '<button class="menu-row" data-act="edit">' + CG.icon('compose', 23, 1.7) + ' Edit profile</button>' +
-             (CG.on('feature_saves') ? '<button class="menu-row" data-act="saved">' + CG.icon('bookmark', 23, 1.7) + ' Saved</button>' : '') +
-             (CG.on('feature_create_posts') ? '<button class="menu-row" data-act="create">' + CG.icon('plus', 23, 1.7) + ' Create</button>' : '') +
-             (CG.feat('highlights') ? '<button class="menu-row" data-act="highlight-new">' + CG.icon('person', 23, 1.7) + ' New highlight</button>' : '') +
-             (CG.user && CG.user.is_admin ? '<button class="menu-row" data-act="admin-panel">' + CG.icon('admShield', 23, 1.7) + ' Admin panel</button>' : '') +
-             (CG.brand.terms_text ? '<button class="menu-row" data-act="legal" data-k="terms_text">' + CG.icon('info', 23, 1.7) + ' Terms</button>' : '') +
-             (CG.brand.privacy_text ? '<button class="menu-row" data-act="legal" data-k="privacy_text">' + CG.icon('admLock', 23, 1.7) + ' Privacy</button>' : '') +
-             (CG.brand.support_email ? '<button class="menu-row" data-act="support">' + CG.icon('send', 23, 1.7) + ' Support</button>' : '') +
-             '<button class="menu-row" data-act="refresh">' + CG.icon('repost', 23, 1.7) + ' Refresh</button>' +
-             '<button class="menu-row danger" data-act="logout">' + CG.icon('back', 23, 1.7) + ' Log out</button>' +
-             '<button class="menu-row" data-act="close">' + CG.icon('x', 23, 1.7) + ' Cancel</button>');
+    CG.sheet('<h2>Fetch new profile</h2>' +
+      '<p style="color:var(--muted);font-size:13px">Enter the Instagram username and profile URL to prepare a profile import.</p>' +
+      '<div class="field"><label>Instagram username</label><input id="profile-fetch-username" placeholder="username" autocomplete="off"></div>' +
+      '<div class="field"><label>Instagram profile URL</label><input id="profile-fetch-url" type="url" placeholder="https://www.instagram.com/username/" autocomplete="url"></div>' +
+      '<p style="font-size:12px;color:var(--muted)">Import is not enabled in this ZIP: no Apify actor configuration or backend profile-import endpoint is present. No profile will be replaced until that integration is configured.</p>' +
+      '<button class="menu-row" data-act="close">' + CG.icon('x',22,1.7) + ' Close</button>');
   }
 });
 

@@ -114,9 +114,34 @@ input,textarea{font-family:inherit;color:var(--text)}
 #page-home .post-head .u{font-size:13.5px;font-weight:600;letter-spacing:-.35px;margin-left:-1px}
 #page-home .post-follow{margin-right:-3px}
 #page-home .post-head .icon-btn{padding:0}
-#page-home .post-head .icon-btn svg path{stroke-width:1.3} /* 30 box => 1.6 rendered, as measured */
 .post-follow{min-width:70px;height:29.5px;padding:0 13px;border-radius:8px;background:#fff;color:#000;border:1px solid rgba(0,0,0,.28);font-size:13.5px;font-weight:600;letter-spacing:-.2px}
 .post-follow.following{background:#efefef;color:#000;border-color:transparent}
+/* Home VIDEO overlay (Ammar 2026-12-21; WA0022 pixels, 716px scale .5447,
+   media top y183): ring O34.9 x9.8, +7.1 from the media top, ring ~2.1 then
+   a ~1.1 CLEAR gap (the dark video shows through - sampled x22-23 img is
+   video colour, never white) then the photo; name x52.8 white, Follow pill
+   70x29.4 r8 transparent inside (interior pixel == media pixel) with a ~1px
+   white outline, menu 18/12.5 left-aligned x360.6-378.6 white. The h50 row
+   already centres all of that (avatar +7.5), so only the surface changes.
+   CLEAN, as he asked: no white background, no white gap circle, no halo or
+   shadow blob behind name/tick/menu, no text-shadow at all. The one aid is
+   a very subtle top shade (.24 -> 0 over 78px) so white text survives a
+   bright video; on a dark video like the reference it is invisible.
+   The ring is a masked gradient annulus, NOT a gradient disc under a
+   white-bordered photo (that white border was the white circle he saw):
+   the hole is truly transparent, so the video itself is the gap. */
+.post-media-wrap{position:relative}
+.post-media-wrap .post-media{background:#141414} /* loading frame, never a white flash under white text */
+#page-home .post-head.ov{position:absolute;top:0;left:0;right:0;z-index:3;background:transparent;color:#fff;pointer-events:none}
+#page-home .post-head.ov::before{content:'';position:absolute;top:0;left:0;right:0;height:78px;z-index:-1;background:linear-gradient(to bottom,rgba(0,0,0,.24),rgba(0,0,0,0));pointer-events:none}
+#page-home .post-head.ov [data-act]{pointer-events:auto}
+#page-home .post-head.ov .ring{position:relative;padding:0;background:transparent}
+#page-home .post-head.ov .ring::before{content:'';position:absolute;inset:0;border-radius:50%;background:linear-gradient(45deg,#f07d2e 0%,#ee7236 14%,#e64a3d 32%,#db2a4b 54%,#d11d74 84%,#c2186e 100%);-webkit-mask:radial-gradient(circle farthest-side,transparent calc(100% - 2.1px),#000 calc(100% - 2px));mask:radial-gradient(circle farthest-side,transparent calc(100% - 2.1px),#000 calc(100% - 2px))}
+#page-home .post-head.ov .ring img{position:absolute;inset:3.4px;width:calc(100% - 6.8px);height:calc(100% - 6.8px);border:0;background:transparent;box-shadow:none}
+#page-home .post-head.ov .u{text-shadow:none;filter:none}
+#page-home .post-head.ov .vbadge{filter:none;box-shadow:none;text-shadow:none} /* blue seal only, no halo */
+#page-home .post-head.ov .icon-btn{color:#fff;filter:none;box-shadow:none}
+#page-home .post-head.ov .post-follow,#page-home .post-head.ov .post-follow.following{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.92);box-shadow:none;text-shadow:none}
 /* natural ratio per post (inline aspect-ratio from CG.mediaBox); 4:5 here is
    only the placeholder until dimensions are known. cover = exact fit inside
    the clamps, centre crop outside them, never a stretch */
@@ -729,3 +754,46 @@ input::placeholder,textarea::placeholder{color:#737373}
 .ins-chev{display:inline-flex;align-items:center;color:#737373;transform:translateY(1.5px)}
 .ins-nodata{font-size:14.5px;font-weight:600;padding:8px 0 0}
 .ins-end{height:calc(42px + var(--sab))}
+
+/* ---------- Your dashboard (WA0050 measured, light) ---------- */
+.db-full{background:#fff}
+.db-head{flex:none;height:calc(52px + var(--sat));padding:var(--sat) 10px 0 12px;display:flex;align-items:center;background:#fff}
+.db-head .icon-btn{padding:2px}
+.db-title{font-size:17px;font-weight:700;letter-spacing:-.45px;margin-left:20px;white-space:nowrap}
+.db-head .sp{flex:1}
+.db-head #db-info{margin-left:14px}
+.db-tabs{flex:none;display:flex;height:40px;border-bottom:.5px solid #e3e3e3}
+.db-tabs button{flex:1;font-size:13.5px;font-weight:600;letter-spacing:-.65px;color:#000;position:relative;padding:0 2px;white-space:nowrap}
+.db-tabs button.on:after{content:"";position:absolute;left:10px;right:10px;bottom:-.5px;height:2.2px;background:#000;border-radius:2px}
+.db-scroll{background:#fff}
+.db-sum-head{display:flex;align-items:center;padding:19px 15px 11px}
+.db-sum-head h2,.db-tools-head h2{font-size:15px;font-weight:700;letter-spacing:-.45px;flex:1}
+#db-days{display:flex;align-items:center;gap:5px;font-size:13.5px;font-weight:600;letter-spacing:-.4px;padding:2px 0}
+.db-cards{display:grid;grid-template-columns:197.2fr 152.5fr;gap:11px;padding:0 14.5px}
+.db-card{background:#f2f2f2;border-radius:12px;padding:8px 15px 13px;display:flex;flex-direction:column;min-width:0}
+.db-views{height:190px;padding-top:15px}
+.db-right{display:flex;flex-direction:column;gap:11.5px}
+.db-right .db-card{height:89.3px}
+.db-lab{font-size:12.5px;font-weight:500;letter-spacing:-.6px;line-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.db-num{font-size:20.5px;font-weight:700;letter-spacing:-.9px;line-height:26px;margin-top:3px}
+.db-pct{font-size:11px;letter-spacing:-.3px;line-height:14px;color:#262626;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.db-chart{width:100%;height:74px;margin-top:13px;flex:none}
+.db-dates{display:flex;justify-content:space-between;font-size:10.5px;letter-spacing:-.25px;color:#444;margin-top:auto}
+.db-band{height:10px;background:#f0f0f0;margin-top:18px}
+.db-tools-head{display:flex;align-items:center;padding:20px 15px 5px}
+#db-tools-all{display:flex;padding:2px 0}
+.db-tools{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9.3px;padding:0 14.5px}
+.db-tool{display:flex;flex-direction:column;align-items:flex-start;position:relative;height:77.4px;background:#f2f2f2;border-radius:12px;padding:11px 12px;text-align:left;min-width:0}
+.db-tool:active{opacity:.7}
+.db-tool-name{display:block;font-size:12.5px;font-weight:500;letter-spacing:-.7px;line-height:16px}
+.db-tool-ic{position:absolute;left:12px;bottom:11px;display:flex;align-items:center;color:#000}
+.db-tool-sub{font-size:12px;letter-spacing:-.35px}
+.db-green{color:#1fae62;display:inline-flex} /* ref #31bf73 on dark, a touch deeper on light */
+.db-soon{padding:34px 24px;text-align:center}
+.db-soon b{font-size:16px;font-weight:700}
+.db-soon p{color:#737373;font-size:13.5px;line-height:1.55;margin-top:8px}
+.db-status{display:flex;gap:13px;align-items:flex-start;margin-bottom:14px}
+.db-status b{font-size:15px}
+.db-status p{color:#555;font-size:13px;line-height:1.55;margin-top:4px}
+.db-end{height:calc(30px + var(--sab))}
+@media(max-width:345px){.db-tabs button{font-size:12.5px}.db-title{margin-left:12px}.db-tool-name{font-size:11.5px}}

@@ -75,6 +75,15 @@ dots:'<circle cx="4.5" cy="12" r="1.7" fill="currentColor" stroke="none"/><circl
      (13.3), too thin (1.8) and too spaced (7). Path ends inset by half
      the stroke so the round caps land exactly on those widths. */
 lines:'<path stroke-width="2.1" d="M5.05 9h13.9M5.05 15h9"/>',
+/* Home 2-line menu, WA0022 pixels 2026-12-21 (716px, scale .5447): BOTH
+     lines start at x662 img = 360.6 CSS (LEFT-aligned, never right), top
+     x662-694 = 18.0 long, bottom x662-684 = 12.5, centres y374.5/387.5 img
+     = 7.1 apart, right edge 378.6 (11.4 from the 390 edge). The v46 preview
+     mockup had flipped it to right-aligned; the code glyph never was, but it
+     rendered 19.0/12.9. This one is drawn exact for Home's 30px box
+     (button x354 at 390): 18.0/12.5, stroke 1.75, pitch 7.1, left 360.6.
+     Other pages keep 'lines' above, untouched. */
+linesH:'<path stroke-width="1.4" d="M5.98 9.16h13M5.98 14.84h8.6"/>',
 /* Bottom-nav Reels, re-measured 2026-12-20 from WA0053 pixel map (716px,
    scale .5447) after Ammar flagged a big difference: it is NOT a square.
    Outer 33x40 img = 18.0x21.8 CSS (ours was a 20.9 square), stroke ~4 img,
@@ -146,7 +155,15 @@ verified:'<path fill="currentColor" stroke="none" d="M11.67 2.08Q12.00 2.17 12.3
 reelsP:'<rect stroke-width="1.8" x="4.2" y="1.5" width="15.6" height="19.4" rx="4.5"/><path stroke-width="1.8" d="M8.8 8.8Q8.8 7.5 9.9 8.2l4.2 2.3q1.2.7 0 1.4l-4.2 2.3Q8.8 14.9 8.8 13.6Z"/>', /* WA0053 tab: outer 17.4x21.2 (rect was centreline-sized, so ~2px too big), outline play 8.7 wide */
 dashCheck:'<circle cx="12" cy="12" r="9.6" stroke-width="2.4" stroke-dasharray="0.1 4.4"/><path stroke-width="2.2" d="m8 12.4 2.7 2.7 5.3-5.8"/>', /* dotted circle WITH a check inside (WA0017), was empty dashed ring */
 chevP:'<path stroke-width="2.2" d="m4.8 8.5 7.2 6.2 7.2-6.2"/>',
-muted:'<path d="M4 9.5v5h3.5L12.5 19V5L7.5 9.5Z"/><path d="m15.5 9.5 5 5M20.5 9.5l-5 5"/>'
+muted:'<path d="M4 9.5v5h3.5L12.5 19V5L7.5 9.5Z"/><path d="m15.5 9.5 5 5M20.5 9.5l-5 5"/>',
+/* Your dashboard (WA0050, 2026-12-21), own drawings: info O21, green status
+   check O13.6, money 13.7x10.3, recap circular arrow, calendar, chevron. */
+info:'<circle cx="12" cy="12" r="9.3" stroke-width="1.7"/><path stroke-width="1.9" d="M12 11v5.4"/><circle cx="12" cy="7.8" r="1.15" fill="currentColor" stroke="none"/>',
+checkF:'<circle cx="12" cy="12" r="10" fill="currentColor" stroke="none"/><path d="m7.6 12.6 3 3 5.8-6.4" stroke="#fff" stroke-width="2.4"/>',
+money:'<rect x="2.6" y="6.2" width="18.8" height="11.6" rx="1.8" stroke-width="1.7"/><circle cx="12" cy="12" r="3" stroke-width="1.7"/><circle cx="5.8" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="18.2" cy="12" r="1" fill="currentColor" stroke="none"/>',
+recap:'<path stroke-width="1.8" d="M4.6 12a7.4 7.4 0 1 1 2.2 5.2"/><path stroke-width="1.8" d="M4.2 17.8v-5h5"/><path stroke-width="1.8" d="M12 8.2V12l2.8 1.8"/>',
+calendar:'<rect x="3.4" y="5" width="17.2" height="16" rx="2.4" stroke-width="1.7"/><path stroke-width="1.7" d="M3.4 10h17.2M8 2.8V6.6M16 2.8v3.8"/><circle cx="8" cy="14" r="1.05" fill="currentColor" stroke="none"/><circle cx="12" cy="14" r="1.05" fill="currentColor" stroke="none"/><circle cx="16" cy="14" r="1.05" fill="currentColor" stroke="none"/><circle cx="8" cy="17.6" r="1.05" fill="currentColor" stroke="none"/><circle cx="12" cy="17.6" r="1.05" fill="currentColor" stroke="none"/>',
+chevR:'<path stroke-width="2.1" d="m9 4.8 7.2 7.2-7.2 7.2"/>'
 };
 
 CG.icon = function (name, size, width) {

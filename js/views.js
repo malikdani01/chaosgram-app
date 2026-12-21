@@ -321,20 +321,156 @@ CG.loadDashboard = function () {
     CG._dashboard = j.dashboard || null; return CG._dashboard;
   }).catch(function () { return null; });
 };
+/* Your dashboard PAGE (Ammar WA0050, 2026-12-21; 716px scale .5447, status
+   bar ~44 taken off, dark reference in his light theme): header h52 (back
+   ink x15.3, title x66.5, share x311.6, info O21.2 x354.1), 4 equal tabs
+   h40 with the active underline inset 10 (ref 9.8-87.7), Summary + period,
+   cards x14.7/375.3 r12 gap11 - Views 197.2x190.1 with the magenta daily
+   chart (ref ink x30-196.1, y276.7-339.9), Followers/Net 152.5x89.3 gap
+   11.5 - a 10px section band (ref y394-404), Tools + chevron, 3x2 cards
+   114.4x77.4 gap9.3 r12, labels +12, glyphs bottom-left, green check O13.6
+   sampled #31bf73. Light: white page, #f2f2f2 cards (ref #25282d on
+   #0c0f14), black text. "Chaosgram" where his screenshot names another
+   company. ALL numbers real (GET /me/dashboard?days=): views + previous
+   period + daily chart from view events, followers, net = new follows
+   (unfollows are not tracked - the info sheet says so plainly). The period
+   selector really reloads 7/30/90. Performance/Content/Audience and the
+   unbuilt tools say coming soon honestly until Ammar sends those pages. */
 CG.openDashboard = function () {
-  CG.sheet('<h2>Your dashboard</h2><div id="dash-rows"><div class="empty" style="padding:26px"><div class="spinner small"></div></div></div>');
-  CG._dashboard = null;
-  CG.loadDashboard().then(function (d) {
-    var el = document.getElementById('dash-rows'); if (!el) return;
-    if (!d) { el.innerHTML = CG.empty('Dashboard did not load', 'Try again in a moment.'); return; }
-    var rows = [['Views in the last 30 days', d.views_30d], ['Total views', d.views_total],
-                ['Posts', d.posts], ['Likes', d.likes], ['Comments', d.comments], ['Followers', d.followers]];
-    el.innerHTML = rows.map(function (r) {
-      return '<div class="insight-row"><span>' + r[0] + '</span><b>' + CG.fmt(r[1] || 0) + '</b></div>';
-    }).join('') + '<p class="sheet-note">Sab asal numbers hain, tumhare account ke.</p>';
-    var v = document.getElementById('dash-views');
-    if (v) v.textContent = CG.compact(d.views_30d || 0) + ' views in the last 30 days.';
+  var days = 30, tab = 'home', data = null;
+  var o = CG.openOverlay('<div class="full db-full">' +
+    '<div class="db-head"><button class="icon-btn" data-act="close" aria-label="Back">' + CG.icon('back', 29, 1.6) + '</button>' +
+      '<div class="db-title">Your dashboard</div><span class="sp"></span>' +
+      '<button class="icon-btn" id="db-share" aria-label="Share">' + CG.icon('share', 27, 1.6) + '</button>' +
+      '<button class="icon-btn" id="db-info" aria-label="About these numbers">' + CG.icon('info', 26, 1.7) + '</button></div>' +
+    '<div class="db-tabs" id="db-tabs">' + [['home','Home'],['performance','Performance'],['content','Content'],['audience','Audience']].map(function (t) {
+        return '<button data-dbtab="' + t[0] + '"' + (t[0] === 'home' ? ' class="on"' : '') + '>' + t[1] + '</button>'; }).join('') + '</div>' +
+    '<div class="scroll db-scroll" id="db-body"></div></div>');
+  var body = o.querySelector('#db-body');
+  function dateText(iso) {
+    if (!iso) return '';
+    var d = new Date(iso + 'T00:00:00Z');
+    return d.getUTCDate() + ' ' + ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getUTCMonth()];
+  }
+  function pct(now, before, vs) {
+    if (!before) return now ? 'No earlier data' : '0% vs ' + dateText(vs);
+    var v = (now - before) / before * 100;
+    return (v > 0 ? '+' : '') + v.toFixed(1).replace(/\.0$/, '') + '% vs ' + dateText(vs);
+  }
+  function chart(daily) {
+    var W = 166, H = 74, max = 0;
+    daily.forEach(function (x) { max = Math.max(max, x.views); });
+    var pts = daily.map(function (x, i) {
+      var px = daily.length > 1 ? i * (W - 2) / (daily.length - 1) + 1 : W / 2;
+      var py = max ? H - 3 - x.views / max * (H - 10) : H - 3;
+      return px.toFixed(1) + ',' + py.toFixed(1);
+    }).join(' ');
+    return '<svg class="db-chart" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true">' +
+      '<polyline points="' + pts + '" fill="none" stroke="#d61fd0" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>';
+  }
+  var TOOLS = [
+    ['status','Account Status','<span class="db-green">' + CG.icon('checkF', 16, 1.8) + '</span>'],
+    ['ads','Ad tools', CG.icon('trend', 17, 1.9)],
+    ['money','Monetisation', CG.icon('money', 18, 1.7)],
+    ['recap','Monthly recap', CG.icon('recap', 17, 1.8)],
+    ['competitive','Competitive insights', '<span class="db-tool-sub">Chaosgram</span>'],
+    ['scheduled','Scheduled content', CG.icon('calendar', 17, 1.7)]];
+  function paint() {
+    if (tab !== 'home') {
+      body.innerHTML = '<div class="db-soon"><b>' + tab.charAt(0).toUpperCase() + tab.slice(1) + '</b>' +
+        '<p>Ye page jald aa raha hai. Jab is ki screenshot bhejoge, bilkul waisa hi bana dunga.</p></div>';
+      return;
+    }
+    if (!data) { body.innerHTML = '<div class="empty" style="padding:44px"><div class="spinner small"></div></div>'; return; }
+    var p = data.period || {};
+    body.innerHTML =
+      '<div class="db-sum-head"><h2>Summary</h2><button id="db-days">' + days + ' days ' + CG.icon('chevP', 13, 2.4) + '</button></div>' +
+      '<div class="db-cards">' +
+        '<div class="db-card db-views"><span class="db-lab">Views</span>' +
+          '<b class="db-num">' + CG.fmt(p.views || 0) + '</b>' +
+          '<span class="db-pct">' + CG.esc(pct(p.views || 0, p.views_prev || 0, p.vs_date)) + '</span>' +
+          chart(p.daily || []) +
+          '<div class="db-dates"><span>' + dateText(p.start_date) + '</span><span>' + dateText(p.end_date) + '</span></div></div>' +
+        '<div class="db-right">' +
+          '<div class="db-card"><span class="db-lab">Followers</span>' +
+            '<b class="db-num">' + CG.fmt(p.followers || 0) + '</b>' +
+            '<span class="db-pct">' + CG.esc(pct(p.followers || 0, p.followers_at_start || 0, p.vs_date)) + '</span></div>' +
+          '<div class="db-card"><span class="db-lab">Net followers</span>' +
+            '<b class="db-num">' + ((p.new_followers || 0) > 0 ? '+' : '') + CG.fmt(p.new_followers || 0) + '</b></div>' +
+        '</div></div>' +
+      '<div class="db-band"></div>' +
+      '<div class="db-tools-head"><h2>Tools</h2><button id="db-tools-all" aria-label="All tools">' + CG.icon('chevR', 18, 2.1) + '</button></div>' +
+      '<div class="db-tools">' + TOOLS.map(function (t) {
+          return '<button class="db-tool" data-dbtool="' + t[0] + '"><span class="db-tool-name">' + t[1] + '</span>' +
+                 '<span class="db-tool-ic">' + t[2] + '</span></button>'; }).join('') + '</div>' +
+      '<div class="db-end"></div>';
+    body.querySelector('#db-days').onclick = function () {
+      var layer = CG.sheet('<h2>Time period</h2>' + [7, 30, 90].map(function (n) {
+        return '<button class="menu-row" data-dbdays="' + n + '"><span style="flex:1">Last ' + n + ' days</span>' +
+               (n === days ? CG.icon('check', 20, 2) : '') + '</button>'; }).join(''));
+      layer.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-dbdays]'); if (!b) return;
+        days = +b.dataset.dbdays; data = null;
+        if (layer.classList.contains('sheet-layer')) layer.remove();
+        paint(); load();
+      });
+    };
+    body.querySelector('#db-tools-all').onclick = function () {
+      var layer = CG.sheet('<h2>Tools</h2>' + TOOLS.map(function (t) {
+        return '<button class="menu-row" data-dbtool="' + t[0] + '">' + t[1] + '</button>'; }).join(''));
+      layer.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-dbtool]'); if (!b) return;
+        if (layer.classList.contains('sheet-layer')) layer.remove();
+        openTool(b.dataset.dbtool);
+      });
+    };
+    body.querySelectorAll('[data-dbtool]').forEach(function (b) {
+      b.onclick = function () { openTool(b.dataset.dbtool); };
+    });
+  }
+  function openTool(kind) {
+    if (kind === 'status') {
+      var u = CG.user || {}, d = data || {};
+      CG.sheet('<h2>Account Status</h2>' +
+        '<div class="db-status"><span class="db-green">' + CG.icon('checkF', 30, 1.8) + '</span>' +
+          '<div><b>Your account is active</b><p>@' + CG.esc(CG.ME) + ' par Chaosgram mein koi restriction nahi hai. Tum post, reel, comment aur message sab kar sakte ho.</p></div></div>' +
+        [['Posts', d.posts != null ? d.posts : u.posts_count], ['Followers', d.followers != null ? d.followers : u.followers_count],
+         ['Total views', d.views_total]].filter(function (r) { return r[1] != null; }).map(function (r) {
+          return '<div class="insight-row"><span>' + r[0] + '</span><b>' + CG.fmt(r[1] || 0) + '</b></div>'; }).join('') +
+        '<button class="ghost" data-act="close" style="margin-top:14px">Theek hai</button>');
+      return;
+    }
+    var name = (TOOLS.filter(function (t) { return t[0] === kind; })[0] || [])[1] || 'Tool';
+    CG.sheet('<h2>' + CG.esc(name) + '</h2>' +
+      '<p class="sheet-note" style="margin-top:0">' + CG.esc(name) + ' jald aa raha hai. Abhi Chaosgram mein ye system nahi hai, is liye koi fake number ya payment nahi dikhayi jayegi. Jab is page ki screenshot bhejoge, bilkul waisa hi bana dunga.</p>' +
+      '<button class="ghost" data-act="close">Theek hai</button>');
+  }
+  function load() {
+    CG.api('/me/dashboard?days=' + days).then(function (j) {
+      data = j.dashboard || null;
+      if (data) { CG._dashboard = data;
+        var v = document.getElementById('dash-views');
+        if (v) v.textContent = CG.compact(data.views_30d || 0) + ' views in the last 30 days.'; }
+      paint();
+    }).catch(function () {
+      if (tab === 'home') body.innerHTML = CG.empty('Dashboard did not load', 'Try again in a moment.');
+    });
+  }
+  o.querySelector('#db-tabs').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-dbtab]'); if (!b) return;
+    tab = b.dataset.dbtab;
+    o.querySelectorAll('#db-tabs button').forEach(function (t) { t.classList.toggle('on', t.dataset.dbtab === tab); });
+    paint();
   });
+  o.querySelector('#db-share').onclick = function () { CG.share('@' + CG.ME + ' on Chaosgram'); };
+  o.querySelector('#db-info').onclick = function () {
+    CG.sheet('<h2>About these numbers</h2>' +
+      '<p class="sheet-note" style="margin-top:0;line-height:1.65">Sab asal numbers hain, tumhare apne account ke.<br><br>' +
+      '<b>Views</b> tumhari posts aur reels par counted views hain (ek banda, ek post, ghante mein ek dafa). Daily chart ki tracking 20 Dec 2026 se shuru hui, us se pehle ke din 0 dikhenge.<br><br>' +
+      '<b>Net followers</b> is period ke naye followers hain. Unfollow abhi track nahi hota, is liye ye number negative nahi ho sakta aur purana follower count bhi un logon ko nahi gin sakta jo chhor gaye.</p>' +
+      '<button class="ghost" data-act="close">Theek hai</button>');
+  };
+  paint(); load();
 };
 CG._hlKey = function (user) { return 'cg-highlights-' + user; };
 CG.highlightsOf = function (user) {

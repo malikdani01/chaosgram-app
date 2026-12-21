@@ -192,23 +192,31 @@ CG.postMeta = function (p) {
     '<div class="time">' + CG.esc(CG.longTime(p.created_at)) + '</div></div>';
 };
 
-/* Home feed post: SEPARATE white header row above full-width natural-ratio media
-   (no overlay, no gradient, no audio line — photos and videos alike; audio
-   labels belong on Reels). WA0022 (2026-12-20): a Follow pill 70x29 sits
-   before the 2-line menu, ONLY when the author is not followed (in the real
-   feed that is the backend's empty-feed fallback; followed and own posts
-   never show it). It is the real backend follow (CG.toggleFollow): the pill
-   flips to Following on tap, and on the next load it is gone, because that
-   author is followed now. */
+/* Home feed post. PHOTO: separate white header row above full-width
+   natural-ratio media, exactly as before. VIDEO (Ammar, 2026-12-21, from
+   WA0022): the same header OVERLAYS the top of the video - no white row,
+   no white circle/halo behind the avatar, name or blue tick (see the
+   .post-head.ov rules in styles.css). Same measured geometry both ways
+   (O35 ring x10, name x53, Follow pill 70x29.5, 2-line menu 18/12.5
+   left-aligned), same working taps: profile, follow, menu, double-tap
+   like through the empty parts of the overlay, muted autoplay video.
+   No audio/sub line - Ammar approved the clean single-row preview, and
+   audio labels stay on Reels/Posts. WA0022: a Follow pill sits before the
+   menu ONLY when the author is not followed (in the real feed that is the
+   backend's empty-feed fallback; followed and own posts never show it).
+   It is the real backend follow (CG.toggleFollow): the pill flips to
+   Following on tap, and on the next load it is gone. */
 CG.postCard = function (p) {
+  var video = p.mediaType === 'video';
   var follow = p.user !== CG.ME && !CG.follows[p.user]
     ? '<button class="follow post-follow" data-act="follow" data-user="' + CG.esc(p.user) + '">Follow</button>' : '';
-  return '<article class="post" data-post="' + p.id + '">' +
-    '<div class="post-head"><div class="ring" data-act="user" data-user="' + CG.esc(p.user) + '"><img src="' + CG.avatarOf(p.user) + '" alt=""></div>' +
+  var head = '<div class="post-head' + (video ? ' ov' : '') + '"><div class="ring" data-act="user" data-user="' + CG.esc(p.user) + '"><img src="' + CG.avatarOf(p.user) + '" alt=""></div>' +
       '<div class="u" data-act="user" data-user="' + CG.esc(p.user) + '">' + CG.esc(p.user) + CG.verified(p.user) + '</div>' +
       follow +
-      '<button class="icon-btn" data-act="menu" data-id="' + p.id + '" aria-label="More options">' + CG.icon('lines', 30, 1.8) + '</button></div>' +
-    CG.mediaBox(p, 'post-media', 'data-dbl="' + p.id + '"') +
+      '<button class="icon-btn" data-act="menu" data-id="' + p.id + '" aria-label="More options">' + CG.icon('linesH', 30, 1.8) + '</button></div>';
+  var media = CG.mediaBox(p, 'post-media', 'data-dbl="' + p.id + '"');
+  return '<article class="post" data-post="' + p.id + '">' +
+    (video ? '<div class="post-media-wrap">' + media + head + '</div>' : head + media) +
     CG.postActions(p) + CG.postMeta(p) + '</article>';
 };
 

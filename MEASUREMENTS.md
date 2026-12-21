@@ -389,3 +389,35 @@ area, glyphs ~20 — our 47+safe-area nav stays (all pages). Rendered probe
 390: rings x108/211/314 y68 O93, own 12.3/75.2, post ring 10/190.5 O35,
 username x53, pill 276/193.3 70x29.5, menu glyph ~360. 393 same, right
 anchored. Screenshots `home-wa0022-compare.png`, `home-v45-final.png`.
+
+## Home video overlay + Your dashboard (2026-12-21, v47, with v46)
+
+WA0022 pixels re-checked (716px, .5447, media top y183): 2-line menu BOTH
+lines start x662 img = 360.6 CSS (LEFT-aligned), top x662-694 = 18.0,
+bottom x662-684 = 12.5, centres 7.1 apart, right edge 378.6. The v46
+preview mockup had flipped it right-aligned; code never was, but rendered
+19.0/12.9, so Home gets exact `linesH` (other pages keep `lines`). Video
+posts now overlay the same h50 header on the media (ring O35 x10 +7.5,
+name x52, Follow 70x29.5 transparent/white outline, white menu); photos
+keep the white row. CLEAN per Ammar: no white background/circle/halo/text
+shadow - the ring is a masked gradient annulus (2.1 ring, ~1.3 truly
+transparent gap showing the video, O28.2 photo, border 0), blue tick
+filter none, only a .24->0 / 78px top shade for bright videos. No audio
+line (he approved the single-row preview). Rendered probe 390: media y183,
+ring 10/190.5 O35, pill 279/193.3, menu ink 360.7-378.0 / 360.7-372.7,
+gap pixel == video pixel. `screenshots/home-overlay-closeup.png`,
+`home-v47-final.png` (real code, demo frame).
+
+Your dashboard WA0050 (716x1600, .5447, status ~44 off, dark -> light):
+header h52 title x66.5, share/info right, 4 equal tabs h40 underline
+inset 10, Summary + period, cards x14.7-375.3 r12 gap11 (Views
+197.2x190.1, magenta daily chart, dates; Followers/Net 152.5x89.3),
+10px band, Tools 3x2 114.4x77.4 gap9.3, green check, "Chaosgram" not
+another company. White page, #f2f2f2 cards. Real data only:
+GET /me/dashboard?days=7|30|90 (backend 45e4951) - view events + previous
+period + daily, followers, net = new follows (unfollows untracked, said
+in the info sheet); view tracking began 2026-12-20 so earlier days are 0.
+Account Status real; other tools and Performance/Content/Audience honest
+coming-soon. Probe 390: cards y142 (ref 142.3), band y350.1 (ref 350),
+tool cards 114.1x77.4. `screenshots/dashboard-v47-final.png` is the real
+page with TEST numbers in the harness; live shows the account's own.

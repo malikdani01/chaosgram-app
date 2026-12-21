@@ -227,7 +227,7 @@ CG.setMe = function (u) {
   var LAST = PREFIX + 'last-user';
   var MAX_CHARS = 1200000;                 /* ~2.4MB as UTF-16, quota is ~5MB */
   var LEVELS = [
-    {feed:40, reels:40, explore:60, profileItems:100, stories:60, conversations:100, notifications:50},
+    {feed:40, reels:40, explore:200, profileItems:100, stories:60, conversations:100, notifications:50},
     {feed:25, reels:20, explore:30, profileItems:60,  stories:40, conversations:50,  notifications:30},
     {feed:15, reels:10, explore:0,  profileItems:30,  stories:30, conversations:30,  notifications:0}
   ];
@@ -386,7 +386,9 @@ CG.loadAll = function () {
     CG.api('/feed?limit=40'),
     soft('stories', CG.api('/stories'), {stories:[]}),
     soft('reels', CG.api('/reels?limit=40'), {reels:[]}),
-    soft('explore', CG.api('/explore?limit=60'), {items:[]}),
+    /* explore_limit (default 200): yahan 60 hardcode tha, to admin ka bara
+       number kabhi aa hi nahi sakta tha - ab config se manga jata hai */
+    soft('explore', CG.api('/explore?limit=' + CG.num('explore_limit', 200)), {items:[]}),
     soft('conversations', CG.api('/conversations'), {conversations:[]}),
     soft('profileItems', CG.api('/users/' + encodeURIComponent(CG.ME) + '/posts?limit=100'), {posts:[]}),
     soft('notifications', CG.api('/notifications'), {notifications:[], unread_count:0})

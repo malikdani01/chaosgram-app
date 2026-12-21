@@ -5,6 +5,10 @@
    it is exactly false, a text falls back when empty, a number when not > 0.
    With every key at its default the measured look is byte-for-byte the same. */
 CG.on = function (k) { return !CG.brand || CG.brand[k] !== false; };
+/* Ulta switch (v53): default OFF wala control (comments_newest_first).
+   CG.on yahan ghalat hoga - key na ho to wo ON samajhta hai - is liye
+   ye sirf tab true hai jab admin ne asal mein on kiya ho. */
+CG.opt = function (k) { return !!(CG.brand && CG.brand[k] === true); };
 CG.txt = function (k, fb) {
   var v = CG.brand && CG.brand[k];
   return typeof v === 'string' && v.trim() ? v : fb;
@@ -164,6 +168,9 @@ CG.fileDims = function (file, url) {
 CG.followBtn = function (user) {
   if (user === CG.ME) return '';
   var on = !!CG.follows[user];
+  /* feature_follows off: naya Follow nahi dikhega, lekin jis ko pehle se
+     follow kiya hai us ka Following rehta hai - unfollow hamesha allowed */
+  if (!on && !CG.on('feature_follows')) return '';
   return '<button class="follow' + (on ? ' following' : '') + '" data-act="follow" data-user="' + CG.esc(user) + '">' +
          (on ? 'Following' : 'Follow') + '</button>';
 };
@@ -214,12 +221,16 @@ CG.commentsDim = function (n, home) {
     ? (n ? 'View comments' : 'Add a comment…') : CG.commentsLabel(n);
 };
 CG.postMeta = function (p, home) {
+  /* home_show_* (v53) sirf Home feed par lagte hain; post detail (home
+     nahi) par caption / comments line / time hamesha waisi hi rehti hai */
   return '<div class="post-meta">' +
-    (p.caption ? '<div class="cap"><b>' + CG.esc(p.user) + '</b> ' + CG.esc(p.caption) + '</div>' : '') +
-    (CG.on('feature_comments')
+    (p.caption && (!home || CG.on('home_show_caption'))
+      ? '<div class="cap"><b>' + CG.esc(p.user) + '</b> ' + CG.esc(p.caption) + '</div>' : '') +
+    (CG.on('feature_comments') && (!home || CG.on('home_show_comments_line'))
       ? '<button class="dim" data-act="comments" data-id="' + p.id + '">' +
           CG.commentsDim(p.comments, home) + '</button>' : '') +
-    '<div class="time">' + CG.esc(CG.longTime(p.created_at)) + '</div></div>';
+    (!home || CG.on('home_show_timestamp')
+      ? '<div class="time">' + CG.esc(CG.longTime(p.created_at)) + '</div>' : '') + '</div>';
 };
 
 /* Home feed post. PHOTO: separate white header row above full-width
@@ -238,7 +249,7 @@ CG.postMeta = function (p, home) {
    Following on tap, and on the next load it is gone. */
 CG.postCard = function (p) {
   var video = p.mediaType === 'video';
-  var follow = CG.on('home_show_follow_pill') && p.user !== CG.ME && !CG.follows[p.user]
+  var follow = CG.on('home_show_follow_pill') && CG.on('feature_follows') && p.user !== CG.ME && !CG.follows[p.user]
     ? '<button class="follow post-follow" data-act="follow" data-user="' + CG.esc(p.user) + '">Follow</button>' : '';
   var head = '<div class="post-head' + (video ? ' ov' : '') + '"><div class="ring" data-act="user" data-user="' + CG.esc(p.user) + '"><img src="' + CG.avatarOf(p.user) + '" alt=""></div>' +
       '<div class="u" data-act="user" data-user="' + CG.esc(p.user) + '">' + CG.esc(p.user) + CG.verified(p.user) + '</div>' +
@@ -345,7 +356,18 @@ CG.observeVideos = function (root, threshold) {
   if (!vids.length || !window.IntersectionObserver) return;
   var io = new IntersectionObserver(function (entries) {
     entries.forEach(function (e) {
-      if (e.isIntersecting) { var p = e.target.play(); if (p) p.catch(function () {}); }
+      if (e.isIntersecting) {
+        var v = e.target, p = v.play();
+        if (p) p.catch(function (err) {
+          /* awaaz wali autoplay (home_videos_muted off) browser pehli dafa
+             rok sakta hai: video khari na rahe, mute chala do - tap se
+             awaaz aa jayegi. Muted videos (default) yahan aati hi nahi. */
+          if (err && err.name === 'NotAllowedError' && !v.muted) {
+            v.muted = true;
+            var again = v.play(); if (again) again.catch(function () {});
+          }
+        });
+      }
       else e.target.pause();
     });
   }, {root: root.classList.contains('reel-scroll') ? root : null, threshold: threshold || 0.55});

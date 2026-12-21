@@ -74,9 +74,24 @@ CG.fullView = function (title, body, extra) {
 
 /* ---------- create: own photo / video -> real upload ---------- */
 CG._createKind = null;
+/* v53: file kis kis cheez mein badal sakti hai - ek hi jagah, taake sheet,
+   Post/Reel/Story switch aur asal upload kabhi alag alag baat na karein.
+   Default teeno (jo feature on ho), bilkul pehle jaisa. */
+CG._createKinds = function () {
+  var k = [];
+  if (CG.on('feature_create_posts') && CG.on('create_show_post_option')) k.push('post');
+  if (CG.on('feature_create_posts') && CG.feat('reels') && CG.on('create_show_reel_option')) k.push('reel');
+  if (CG.feat('stories') && CG.on('create_show_story_option')) k.push('story');
+  return k;
+};
 CG.openCreate = function (kind) {
   if (kind !== 'story' && !CG.on('feature_create_posts')) {
     CG.toast('Posting is off right now'); return;
+  }
+  /* Your story se aya aur story banana band hai, ya teeno options band hain:
+     saaf batao, khali sheet ya chup chaap post kabhi nahi */
+  if ((kind && CG._createKinds().indexOf(kind) < 0) || !CG._createKinds().length) {
+    CG.toast(kind === 'story' ? 'Stories are off right now' : 'Posting is off right now'); return;
   }
   CG._createKind = kind || null;
   CG.sheet('<h2>' + (kind === 'story' ? 'Your story' : 'Create') + '</h2>' +
@@ -87,19 +102,20 @@ CG.openCreate = function (kind) {
 };
 
 CG.createForm = function (file) {
-  if (file.size > CG.brand.upload_max_mb * 1024 * 1024) {
-    CG.toast('File bohot bari hai — max ' + CG.brand.upload_max_mb + ' MB');
+  if (file.size > CG.num('upload_max_mb', 100) * 1024 * 1024) {
+    CG.toast('File bohot bari hai — max ' + CG.num('upload_max_mb', 100) + ' MB');
     return;
   }
   var isVideo = file.type.indexOf('video') === 0;
-  var kind = CG._createKind || (isVideo ? 'reel' : 'post');
-  if ((kind === 'reel' && !CG.feat('reels')) || (kind === 'story' && !CG.feat('stories'))) kind = 'post';
-  /* reached from Your story while posting is off: a story is the only
-     thing this file may become, so the Post/Reel switch cannot undo it */
-  if (!CG.on('feature_create_posts')) {
-    if (!CG.feat('stories')) { CG.toast('Posting is off right now'); return; }
-    kind = 'story';
-  }
+  var kinds = CG._createKinds();
+  if (!kinds.length) { CG.toast('Posting is off right now'); return; }
+  /* jo manga tha wahi, agar wo option on hai; warna video ko reel, photo ko
+     post, aur wo bhi band ho to jo pehla option bacha hai. Posting off par
+     kinds mein sirf story hoti hai, to Your story se ayi file story hi
+     rahegi - switch use post nahi bana sakta. */
+  var kind = CG._createKind;
+  if (kinds.indexOf(kind) < 0) kind = isVideo && kinds.indexOf('reel') >= 0 ? 'reel'
+    : kinds.indexOf('post') >= 0 ? 'post' : kinds[0];
   CG._createKind = null;
   var url = URL.createObjectURL(file);
   CG.sheet('<h2>New ' + (isVideo ? 'video' : 'photo') + '</h2>' +
@@ -107,10 +123,10 @@ CG.createForm = function (file) {
       ? '<video src="' + url + '" controls playsinline muted></video>'
       : '<img src="' + url + '" alt="">') + '</div>' +
     '<div class="seg" id="kind-seg">' +
-    (CG.on('feature_create_posts') ? '<button data-kind="post">Post</button>' : '') +
-    (CG.on('feature_create_posts') && CG.feat('reels') ? '<button data-kind="reel">Reel</button>' : '') +
-    (CG.feat('stories') ? '<button data-kind="story">Story</button>' : '') + '</div>' +
-    '<div class="field" id="cap-field"><label>CAPTION</label><textarea id="cap" rows="2" maxlength="' + CG.brand.caption_limit + '" placeholder="Write a caption…"></textarea></div>' +
+    (kinds.indexOf('post') >= 0 ? '<button data-kind="post">Post</button>' : '') +
+    (kinds.indexOf('reel') >= 0 ? '<button data-kind="reel">Reel</button>' : '') +
+    (kinds.indexOf('story') >= 0 ? '<button data-kind="story">Story</button>' : '') + '</div>' +
+    '<div class="field" id="cap-field"><label>CAPTION</label><textarea id="cap" rows="2" maxlength="' + CG.num('caption_limit', 10000) + '" placeholder="Write a caption…"></textarea></div>' +
     '<p class="auth-note" id="up-note" hidden></p>' +
     '<button class="primary" id="publish" style="width:100%;height:44px">Share</button>');
   var seg = document.getElementById('kind-seg');
@@ -141,9 +157,9 @@ CG.createForm = function (file) {
       if (n) { n.hidden = false; n.textContent = 'Still uploading — big videos and a sleeping free server take a little while. Keep the app open.'; }
     };
     var caption = document.getElementById('cap').value.trim();
-    if (caption.length > CG.brand.caption_limit) {
+    if (caption.length > CG.num('caption_limit', 10000)) {
       btn.disabled = false; btn.textContent = 'Share';
-      CG.toast('Caption max ' + CG.brand.caption_limit + ' characters');
+      CG.toast('Caption max ' + CG.num('caption_limit', 10000) + ' characters');
       return;
     }
     /* wait for the size read (it times out to null, never blocks for long) */
@@ -238,8 +254,9 @@ CG._postsItem = function (p) {
   return '<article class="post posts-item" data-post="' + p.id + '">' + head +
     '<div class="posts-media-wrap">' + CG.mediaBox(p, 'post-media', 'data-dbl="' + p.id + '"') + overlay + '</div>' +
     insights + CG.postActions(p, true) +
-    '<div class="post-meta posts-meta">' + CG._postsCaption(p) +
-      '<div class="posts-date">' + CG.esc(CG.postsDate(p.created_at)) + '</div></div></article>';
+    '<div class="post-meta posts-meta">' + (CG.on('posts_show_caption') ? CG._postsCaption(p) : '') +
+      (CG.on('posts_show_timestamp')
+        ? '<div class="posts-date">' + CG.esc(CG.postsDate(p.created_at)) + '</div>' : '') + '</div></article>';
 };
 CG.openPosts = function (items, id) {
   items = (items || []).filter(Boolean);
@@ -286,7 +303,7 @@ CG.openPosts = function (items, id) {
   /* Start the tapped post right here, still inside the thumbnail tap, so
      Chrome's user-activation can allow sound instead of waiting for the
      IntersectionObserver. */
-  if (target) playPostsVideo(target.querySelector('video'));
+  if (target && CG.on('posts_autoplay_videos')) playPostsVideo(target.querySelector('video'));
   /* caption "... more" expands in place */
   sc.addEventListener('click', function (e) {
     var m = e.target.closest('[data-more]');
@@ -311,14 +328,17 @@ CG.openPosts = function (items, id) {
       if (v.paused) playPostsVideo(v); else v.pause();
     }
   });
-  /* autoplay the video in view (sound on by default), pause the rest, count real views */
+  /* autoplay the video in view (sound on by default), pause the rest, count
+     real views. Autoplay off (v53): view phir bhi asal ginti hai - post
+     samne ayi hai - lekin video sirf tap par chalti hai (upar wala click),
+     aur scroll karne par ruk jati hai. */
   if (window.IntersectionObserver) {
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) {
         var art = en.target, v = art.querySelector('video');
         if (en.isIntersecting) {
           CG.registerView(art.dataset.post, 'profile');
-          playPostsVideo(v);
+          if (CG.on('posts_autoplay_videos')) playPostsVideo(v);
         } else if (v) v.pause();
       });
     }, {root: sc, threshold: 0.35});
@@ -643,11 +663,13 @@ CG.openDashboard = function () {
           '<div class="db-card"><span class="db-lab">Net followers</span>' +
             '<b class="db-num">' + (((p.audience ? p.audience.net : p.new_followers) || 0) > 0 ? '+' : '') + CG.fmt((p.audience ? p.audience.net : p.new_followers) || 0) + '</b></div>' +
         '</div></div>' +
-      '<div class="db-band"></div>' +
-      '<div class="db-tools-head"><h2>Tools</h2><button id="db-tools-all" aria-label="All tools">' + CG.icon('chevR', 18, 2.1) + '</button></div>' +
-      '<div class="db-tools">' + TOOLS.map(function (t) {
-          return '<button class="db-tool" data-dbtool="' + t[0] + '"><span class="db-tool-name">' + t[1] + '</span>' +
-                 '<span class="db-tool-ic">' + t[2] + '</span></button>'; }).join('') + '</div>' +
+      (CG.on('yourdash_show_tools')
+        ? '<div class="db-band"></div>' +
+          '<div class="db-tools-head"><h2>Tools</h2><button id="db-tools-all" aria-label="All tools">' + CG.icon('chevR', 18, 2.1) + '</button></div>' +
+          '<div class="db-tools">' + TOOLS.map(function (t) {
+              return '<button class="db-tool" data-dbtool="' + t[0] + '"><span class="db-tool-name">' + t[1] + '</span>' +
+                     '<span class="db-tool-ic">' + t[2] + '</span></button>'; }).join('') + '</div>'
+        : '') +
       '<div class="db-end"></div>';
     body.querySelector('#db-days').onclick = function () {
       var layer = CG.sheet('<h2>Time period</h2>' + [7, 30, 90].map(function (n) {
@@ -660,7 +682,8 @@ CG.openDashboard = function () {
         paint(); load();
       });
     };
-    body.querySelector('#db-tools-all').onclick = function () {
+    var toolsAll = body.querySelector('#db-tools-all');
+    if (toolsAll) toolsAll.onclick = function () {
       var layer = CG.sheet('<h2>Tools</h2>' + TOOLS.map(function (t) {
         return '<button class="menu-row" data-dbtool="' + t[0] + '">' + t[1] + '</button>'; }).join(''));
       layer.addEventListener('click', function (e) {
@@ -819,10 +842,12 @@ CG.openUser = function (username) {
               '<button class="stat" data-act="followers" data-user="' + CG.esc(u.username) + '"><b>' + CG.compact(u.followers_count || 0) + '</b><span>followers</span></button>' +
               '<button class="stat" data-act="following" data-user="' + CG.esc(u.username) + '"><b>' + CG.compact(u.following_count || 0) + '</b><span>following</span></button></div>' : '') +
         '</div></div>' +
-      (u.bio ? '<div class="bio">' + CG.esc(u.bio) + '</div>' : '') +
+      (u.bio && CG.on('profile_show_bio') ? '<div class="bio">' + CG.esc(u.bio) + '</div>' : '') +
       '<div class="p-btns" style="margin:14px 0 12px">' +
-        '<button id="u-follow" class="' + (CG.follows[u.username] ? '' : 'follow-cta') + '">' +
-          (CG.follows[u.username] ? 'Following' : 'Follow') + '</button>' +
+        /* follows off: naya Follow nahi, purana Following (unfollow) rehta hai */
+        (CG.follows[u.username] || CG.on('feature_follows')
+          ? '<button id="u-follow" class="' + (CG.follows[u.username] ? '' : 'follow-cta') + '">' +
+              (CG.follows[u.username] ? 'Following' : 'Follow') + '</button>' : '') +
         (CG.feat('messages') ? '<button data-act="message-user" data-user="' + CG.esc(u.username) + '">Message</button>' : '') + '</div>' +
       '<div class="p-highlights" id="u-highlights"></div>' +
       (items.length
@@ -831,7 +856,7 @@ CG.openUser = function (username) {
       '</div>');
     CG.paintHighlights(document.getElementById('u-highlights'), u.username, false);
     var fb = document.getElementById('u-follow');
-    fb.onclick = function () {
+    if (fb) fb.onclick = function () {
       CG.toggleFollow(u.username).then(function () {
         fb.textContent = CG.follows[u.username] ? 'Following' : 'Follow';
         fb.className = CG.follows[u.username] ? '' : 'follow-cta';
@@ -866,14 +891,26 @@ CG.openComments = function (id) {
   var p = CG.findItem(id); if (!p) return;
   CG.sheet('<h2>' + CG.esc(CG.txt('comments_title', 'Comments')) + '</h2><div id="comment-list"><div class="empty" style="padding:26px"><div class="spinner small"></div></div></div>' +
     '<div class="composer" style="border:0;padding:14px 0 0"><img src="' + CG.avatarURL + '" style="width:34px;height:34px;border-radius:50%" alt="">' +
-    '<input id="comment-input" maxlength="' + CG.num('comment_limit', 1000) + '" placeholder="Add a comment…">' +
+    '<input id="comment-input" maxlength="' + CG.num('comment_limit', 5000) + '" placeholder="Add a comment…">' +
     '<button class="primary" id="comment-send">Post</button></div>');
   var list = document.getElementById('comment-list'), comments = [];
   function paint() {
-    list.innerHTML = comments.length ? comments.map(function (c) {
+    /* comments_newest_first default OFF = purani tartib (purana pehle),
+       bilkul jaisi server bhejta hai. On ho to waqt ke hisab se ulta sort -
+       sirf reverse nahi, taake server kisi bhi tartib mein bheje, naya
+       comment (apna abhi likha hua bhi) hamesha upar hi aye. */
+    var shown = CG.opt('comments_newest_first')
+      ? comments.slice().sort(function (a, b) {
+          return (new Date(b.created_at) - new Date(a.created_at)) ||
+                 (Number(b.id) || 0) - (Number(a.id) || 0);
+        })
+      : comments;
+    list.innerHTML = shown.length ? shown.map(function (c) {
       CG.avatars[c.username] = c.avatar_url ? CG.mediaURL(c.avatar_url) : (CG.avatars[c.username] || null);
       return '<div class="comment"><img src="' + CG.avatarOf(c.username) + '" alt=""><div><b>' + CG.esc(c.username) + '</b> ' +
-             CG.esc(c.body) + '<div class="when">' + CG.timeAgo(c.created_at) + '</div></div></div>';
+             CG.esc(c.body) +
+             (CG.on('comments_show_timestamps') ? '<div class="when">' + CG.timeAgo(c.created_at) + '</div>' : '') +
+             '</div></div>';
     }).join('') : CG.empty('No comments yet', 'Be the first to say something.');
   }
   CG.api('/posts/' + encodeURIComponent(id) + '/comments').then(function (j) {
@@ -882,8 +919,8 @@ CG.openComments = function (id) {
   function send() {
     var i = document.getElementById('comment-input'), t = i.value.trim();
     if (!t) return;
-    if (t.length > CG.num('comment_limit', 1000)) {
-      CG.toast('Comment max ' + CG.num('comment_limit', 1000) + ' characters'); return;
+    if (t.length > CG.num('comment_limit', 5000)) {
+      CG.toast('Comment max ' + CG.num('comment_limit', 5000) + ' characters'); return;
     }
     var btn = document.getElementById('comment-send'); btn.disabled = true;
     CG.api('/posts/' + encodeURIComponent(id) + '/comments', {method:'POST', body:{body:t}})
@@ -957,7 +994,7 @@ CG.openChat = function (id) {
     '<img src="' + CG.avatarOf(c.username) + '" alt=""><div class="title">' + CG.esc(c.display_name || c.username) +
     '<div style="font-size:12px;color:var(--muted);font-weight:400">@' + CG.esc(c.username) + '</div></div></div>' +
     '<div class="msgs" id="msgs"><div class="empty" style="padding:26px"><div class="spinner small"></div></div></div>' +
-    '<div class="composer"><input id="msg-input" maxlength="' + CG.num('message_limit', 2000) + '" placeholder="Message…">' +
+    '<div class="composer"><input id="msg-input" maxlength="' + CG.num('message_limit', 10000) + '" placeholder="Message…">' +
     '<button class="primary" id="msg-send">Send</button></div></div>');
   var box = document.getElementById('msgs'), msgs = [], last = null, alive = true;
   function paint() {
@@ -995,8 +1032,8 @@ CG.openChat = function (id) {
   function send() {
     var i = document.getElementById('msg-input'), t = i.value.trim();
     if (!t) return;
-    if (t.length > CG.num('message_limit', 2000)) {
-      CG.toast('Message max ' + CG.num('message_limit', 2000) + ' characters'); return;
+    if (t.length > CG.num('message_limit', 10000)) {
+      CG.toast('Message max ' + CG.num('message_limit', 10000) + ' characters'); return;
     }
     i.value = '';
     CG.api('/conversations/' + encodeURIComponent(id) + '/messages', {method:'POST', body:{body:t}})
@@ -1079,7 +1116,7 @@ CG.openEdit = function () {
     '<button id="change-ava" style="color:var(--blue);font-weight:600;font-size:14.5px;margin-top:12px">Change profile photo</button></div>' +
     '<div class="field"><label>NAME</label><input id="edit-name" value="' + CG.esc(u.display_name || '') + '"></div>' +
     '<div class="field"><label>USERNAME</label><input value="' + CG.esc(CG.ME) + '" disabled style="opacity:.55"></div>' +
-    '<div class="field"><label>BIO</label><textarea id="edit-bio" rows="4" maxlength="' + CG.num('bio_limit', 300) + '">' +
+    '<div class="field"><label>BIO</label><textarea id="edit-bio" rows="4" maxlength="' + CG.num('bio_limit', 1000) + '">' +
       CG.esc(u.bio || '') + '</textarea></div>' +
     CG.audienceFields('edit', u) +
     '<button class="primary" id="edit-save" style="width:100%;height:44px">Save</button></div>');
@@ -1092,8 +1129,8 @@ CG.openEdit = function () {
   document.getElementById('edit-save').onclick = function () {
     /* maxlength stops typing past the limit, but a bio saved before the
        limit shrank is still sitting in the box - say so, never cut it silently */
-    if (document.getElementById('edit-bio').value.length > CG.num('bio_limit', 300)) {
-      CG.toast('Bio max ' + CG.num('bio_limit', 300) + ' characters'); return;
+    if (document.getElementById('edit-bio').value.length > CG.num('bio_limit', 1000)) {
+      CG.toast('Bio max ' + CG.num('bio_limit', 1000) + ' characters'); return;
     }
     var btn = this; btn.disabled = true; btn.textContent = 'Saving…';
     var form = new FormData();

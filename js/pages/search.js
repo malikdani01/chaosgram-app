@@ -51,7 +51,7 @@ CG.pages.search = function (el) {
   el.innerHTML =
     '<div class="s-head"><div class="pill">' + CG.icon('sparkSearch', 18.5, 2.1) +
       '<input id="search-q" placeholder="' + CG.esc(CG.brand.search_placeholder) + '" autocomplete="off" autocapitalize="none"></div>' +
-      (CG.on('feature_saves')
+      (CG.on('feature_saves') && CG.on('search_show_saved_button')
         ? '<button class="icon-btn" data-act="saved" aria-label="Saved">' + CG.icon('bookmarkS', 24, 1.8) + '</button>' : '') + '</div>' +
     '<div id="search-body"></div>';
 
@@ -95,7 +95,7 @@ CG.pages.search = function (el) {
     }).join('') + '</div>';
   }
   function explore() {
-    var items = tidy(kinds(CG.D.explore)).slice(0, CG.num('explore_limit', 60));
+    var items = tidy(kinds(CG.D.explore)).slice(0, CG.num('explore_limit', 200));
     body.innerHTML = items.length
       ? gridHTML(items)
       : '<div class="empty"><b>Nothing here yet</b>When people share photos and reels, they will show up here.' +
@@ -111,10 +111,13 @@ CG.pages.search = function (el) {
       body.innerHTML = '<div class="empty" style="padding:34px"><div class="spinner small"></div></div>';
       CG.api('/search?q=' + encodeURIComponent(q)).then(function (j) {
         if (mine !== seq) return;               // a newer keystroke already won
-        var users = (j.users || []).filter(function (u) { return u.username !== CG.ME; });
+        /* search_show_users off: sirf posts / reels, logon ki list nahi */
+        var users = CG.on('search_show_users')
+          ? (j.users || []).filter(function (u) { return u.username !== CG.ME; }) : [];
         var posts = kinds(CG.mapItems(j.posts));
         if (!users.length && !posts.length) {
-          body.innerHTML = CG.empty('No results', 'Nothing matches “' + q + '” yet. Try a username or a word from a caption.');
+          body.innerHTML = CG.empty('No results', 'Nothing matches “' + q + '” yet. ' +
+            (CG.on('search_show_users') ? 'Try a username or a word from a caption.' : 'Try a word from a caption.'));
           return;
         }
         body.innerHTML =

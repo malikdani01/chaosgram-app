@@ -35,9 +35,10 @@ CG.pages.reels = function (el) {
       '</div>' +
       '<div class="r-bottom"><div class="r-user"><div class="ring" data-act="user" data-user="' + CG.esc(p.user) + '"><img src="' + CG.avatarOf(p.user) + '" alt=""></div>' +
         '<div class="r-who"><div class="u" data-act="user" data-user="' + CG.esc(p.user) + '"><span class="r-name">' + CG.esc(p.user) + '</span>' + CG.verified(p.user, 'white') + '</div>' +
-        '<div class="r-music">' + CG.icon('music', 12.5, 1.7) + '<span>' + CG.esc(p.audio || 'Original audio') + '</span></div></div>' +
-        CG.followBtn(p.user) + '</div>' +
-        (p.caption ? '<div class="r-cap"><span class="r-cap-text">' + CG.esc(p.caption) + '</span>' +
+        (CG.on('reels_show_audio_line')
+          ? '<div class="r-music">' + CG.icon('music', 12.5, 1.7) + '<span>' + CG.esc(p.audio || 'Original audio') + '</span></div>' : '') + '</div>' +
+        (CG.on('reels_show_follow_button') ? CG.followBtn(p.user) : '') + '</div>' +
+        (p.caption && CG.on('reels_show_caption') ? '<div class="r-cap"><span class="r-cap-text">' + CG.esc(p.caption) + '</span>' +
           (p.caption.length > 72 ? '<button class="r-more" data-more>more</button>' : '') + '</div>' : '') + '</div>' +
       (p.mediaType === 'video'
         ? (CG.on('reels_show_progress') ? '<div class="r-progress" role="slider" aria-label="Video progress"><i></i></div>' : '') +
@@ -53,12 +54,16 @@ CG.pages.reels = function (el) {
     /* plus hidden with visibility, not removed: the title's measured
        margin is measured FROM it, so the header must not shift */
     '<div class="r-head"><button class="icon-btn" data-act="create" aria-label="Create"' +
-      (CG.on('feature_create_posts') ? '' : ' style="visibility:hidden"') + '>' + CG.icon('plus', 28, 1.6) + '</button>' +
-    '<span class="t">' + CG.esc(CG.txt('reels_title', 'Reels')) + '</span><span class="f">Friends <span class="fdots">' +
-    CG.D.reels.slice(0, 3).map(function (r) { return '<i><img src="' + CG.avatarOf(r.user) + '" alt=""></i>'; }).join('') +
-    '</span></span></div>';
+      (CG.on('feature_create_posts') && CG.on('reels_show_create_button') ? '' : ' style="visibility:hidden"') + '>' + CG.icon('plus', 28, 1.6) + '</button>' +
+    '<span class="t">' + CG.esc(CG.txt('reels_title', 'Reels')) + '</span>' +
+    (CG.on('reels_show_friends')
+      ? '<span class="f">Friends <span class="fdots">' +
+        CG.D.reels.slice(0, 3).map(function (r) { return '<i><img src="' + CG.avatarOf(r.user) + '" alt=""></i>'; }).join('') +
+        '</span></span>' : '') + '</div>';
 
   var scroller = el.querySelector('#reel-scroll');
+  /* loop off: reel khatam ho kar ruk jayegi, tap par shuru se (neeche) */
+  if (!CG.on('reels_loop_videos')) scroller.querySelectorAll('video').forEach(function (v) { v.loop = false; });
   /* autoplay off: no observer at all, so nothing plays and nothing preloads
      on its own - the poster frame shows and a tap plays / pauses that reel
      (a reel opened by tapping its tile still plays: that tap asked for it) */
@@ -75,6 +80,11 @@ CG.pages.reels = function (el) {
   scroller.addEventListener('click', function (e) {
     var v = e.target.closest ? e.target : null;
     if (v && v.tagName === 'VIDEO') {
+      if (v.ended) {   /* loop off par khatam hui reel: tap = shuru se chalao */
+        v.currentTime = 0;
+        var rp = v.play(); if (rp) rp.catch(function () {});
+        return;
+      }
       if (!CG.on('reels_autoplay')) {
         /* the tap asked for this reel, so it plays with sound (the mute
            tap is the pause tap here, so muted-forever would be a dead end) */

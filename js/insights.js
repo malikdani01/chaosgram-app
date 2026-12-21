@@ -205,7 +205,7 @@ CG.openInsights = function (id) {
         chart(ret, {max:100, fmt:function (n) { return Math.round(n) + '%'; }, t:67, plot:120, l:38, r:13, b:14, yLabelAlign:'start'}) /* ref labels LEFT at x16.7, not right-aligned */ + '</div>' : '') +
       '<div class="ins-sec ins-sec-src">' + h2('Top sources of views') +
       order.map(function (k) { return bar(k, rate(src[k] || 0, srcTotal)); }).join('') + '</div>' +
-      (CG.feat('boost') ? '<div class="ins-sec ins-ad"><div class="ins-h"><h2>Ad</h2></div>' +
+      (CG.feat('boost') && CG.on('insights_show_boost_row') ? '<div class="ins-sec ins-ad"><div class="ins-h"><h2>Ad</h2></div>' +
       '<button class="ins-boost" data-ins-boost>' + CG.icon('trend', 22, 1.8) +
       '<span>Boost this ' + noun + '</span><span class="ins-chev"><svg width="3.5" height="7" viewBox="0 0 7 14" fill="none" stroke="#737373" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1.5 5.5 7 1 12.5"/></svg></span></button></div>' : '');
   }

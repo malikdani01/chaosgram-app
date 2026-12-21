@@ -21,7 +21,7 @@ CG.renderNav = function () {
   }).map(function (n) {
     return '<button class="n" data-nav="' + n.name + '" aria-label="' + n.name + '">' +
            (CG.current === n.name ? n.on() : n.off()) +
-           (n.name === 'inbox' && unread ? '<span class="nav-badge">' + (unread > 9 ? '9+' : unread) + '</span>' : '') +
+           (n.name === 'inbox' && unread && CG.on('nav_show_inbox_badge') ? '<span class="nav-badge">' + (unread > 9 ? '9+' : unread) + '</span>' : '') +
            '</button>';
   }).join('');
   var m = document.querySelector('meta[name="theme-color"]');
@@ -137,6 +137,9 @@ CG.toggleSave = function (id) {
 };
 CG.toggleFollow = function (user) {
   var on = !CG.follows[user];
+  /* feature_follows off: naya follow nahi (server bhi rokta hai), lekin
+     unfollow hamesha chalta hai. Promise hi wapis - callers .then karte hain */
+  if (on && !CG.on('feature_follows')) { CG.toast('Following is off right now'); return Promise.resolve(); }
   CG.follows[user] = on;
   (CG._followLocalAt = CG._followLocalAt || {})[user] = Date.now();
   function paint() {
@@ -259,7 +262,7 @@ document.addEventListener('click', function (e) {
   else if (act === 'profile-at') {
     CG.sheet('<h2>@' + CG.esc(CG.ME) + '</h2>' +
              '<p style="color:#737373;font-size:13.5px;line-height:1.5;margin:-6px 0 14px">Your Chaosgram username. Anyone can find you by searching it.</p>' +
-             '<button class="menu-row" data-act="share-profile">' + CG.icon('share', 23, 1.7) + ' Share profile</button>' +
+             (CG.on('profile_show_share_button') ? '<button class="menu-row" data-act="share-profile">' + CG.icon('share', 23, 1.7) + ' Share profile</button>' : '') +
              '<button class="menu-row" data-act="edit">' + CG.icon('compose', 23, 1.7) + ' Edit profile</button>' +
              '<button class="menu-row" data-act="close">' + CG.icon('x', 23, 1.7) + ' Cancel</button>');
   }
@@ -314,7 +317,7 @@ document.addEventListener('click', function (e) {
 /* double tap / double click to like, with heart pop */
 document.addEventListener('dblclick', function (e) {
   var m = e.target.closest('[data-dbl]');
-  if (!m || e.target.closest('button') || !CG.on('feature_likes')) return;
+  if (!m || e.target.closest('button') || !CG.on('feature_likes') || !CG.on('double_tap_like')) return;
   var id = m.dataset.dbl;
   CG.setLike(id, true);
   var h = document.createElement('div');

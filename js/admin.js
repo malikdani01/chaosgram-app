@@ -17,7 +17,7 @@
   var esc = CG.esc;
   var KEY = 'cg-app-config-v1';
   var FEATURES = ['stories', 'reels', 'messages', 'insights', 'dashboard', 'boost', 'highlights',
-    'search', 'comments', 'likes', 'reposts', 'shares', 'saves', 'notifications', 'create_posts', 'notes'];
+    'search', 'comments', 'likes', 'reposts', 'shares', 'saves', 'notifications', 'create_posts', 'notes', 'follows'];
   var URL_KEYS = ['icon_url', 'splash_url', 'symbol_url', 'logo_url', 'default_avatar_url'];
   var TEXT_KEYS = ['announcement_banner', 'maintenance_message', 'support_email', 'terms_text', 'privacy_text',
     'home_empty_text', 'login_subtitle', 'signup_subtitle'];
@@ -27,12 +27,34 @@
     'search_show_views', 'search_include_reels', 'search_include_posts', 'search_mosaic', 'profile_show_stats',
     'profile_show_reel_views', 'profile_show_symbol', 'profile_show_add_banners', 'posts_default_sound',
     'posts_show_views_row', 'insights_show_engagement', 'insights_show_audience', 'yourdash_show_performance',
-    'yourdash_show_content', 'yourdash_show_audience', 'notifications_show_badge', 'stories_show_your_story'];
+    'yourdash_show_content', 'yourdash_show_audience', 'notifications_show_badge', 'stories_show_your_story',
+    /* v53: har page ke apne hisse, sab default ON = measured app jaisi thi */
+    'double_tap_like', 'nav_show_inbox_badge', 'comments_show_timestamps',
+    'home_autoplay_videos', 'home_videos_muted', 'home_show_caption', 'home_show_comments_line',
+    'home_show_timestamp', 'home_show_filter', 'home_show_create_button', 'home_show_notifications_heart',
+    'home_include_videos', 'home_include_photos',
+    'reels_show_caption', 'reels_show_follow_button', 'reels_show_audio_line', 'reels_show_create_button',
+    'reels_show_friends', 'reels_loop_videos',
+    'inbox_show_tabs', 'inbox_show_search', 'inbox_show_filter', 'inbox_show_compose', 'inbox_show_timestamps',
+    'search_show_users', 'search_show_saved_button',
+    'profile_tab_reels', 'profile_tab_reposts', 'profile_tab_tagged', 'profile_show_share_button',
+    'profile_show_dashboard_card', 'profile_show_note_bubble', 'profile_show_bio', 'profile_show_create_button',
+    'posts_show_caption', 'posts_show_timestamp', 'posts_autoplay_videos', 'stories_show_ring',
+    'insights_show_boost_row', 'yourdash_show_tools',
+    'create_show_post_option', 'create_show_reel_option', 'create_show_story_option',
+    'signup_show_optional_fields', 'signup_show_bio'];
+  /* default OFF wale switch: key na aye (purana server / cache) to OFF hi
+     rahenge, warna app khud hi badal jayegi. CG.opt() inhi ko parhta hai. */
+  var OFF_KEYS = ['comments_newest_first'];
   var TITLE_KEYS = ['search_placeholder', 'inbox_search_placeholder', 'reels_title', 'profile_dashboard_text',
     'boost_button_text', 'notifications_title', 'comments_title'];
-  var NUM_RANGES = [['caption_limit', 1, 10000], ['upload_max_mb', 1, 500], ['story_hours', 1, 168],
-    ['comment_limit', 1, 5000], ['message_limit', 1, 10000], ['bio_limit', 1, 1000],
-    ['insights_min_people', 3, 100], ['explore_limit', 6, 200]];   /* insights min 3: ek bande ki info kabhi nahi */
+  /* v53 (Ammar): filhal koi tang limit nahi - defaults bare hain, wo khud
+     baad mein set karega. Upload ki chhat 100 MB asal hai (Cloudinary free
+     video ~100 MB, photo ~10 MB), is liye us se bara number jhoota hoga.
+     Insights min 3: ek bande ki info kabhi nahi. */
+  var NUM_RANGES = [['caption_limit', 1, 50000], ['upload_max_mb', 1, 100], ['story_hours', 1, 720],
+    ['comment_limit', 1, 20000], ['message_limit', 1, 50000], ['bio_limit', 1, 5000],
+    ['insights_min_people', 3, 100], ['explore_limit', 6, 500]];
   var DEF = {
     app_name:'Chaosgram', icon_url:null, splash_url:null, symbol_url:null,
     logo_url:null, default_avatar_url:null,
@@ -41,7 +63,7 @@
     feature_insights:true, feature_dashboard:true, feature_boost:true,
     feature_highlights:true, feature_search:true, feature_comments:true, feature_likes:true,
     feature_reposts:true, feature_shares:true, feature_saves:true, feature_notifications:true,
-    feature_create_posts:true, feature_notes:true, show_verified_ticks:true,
+    feature_create_posts:true, feature_notes:true, feature_follows:true, show_verified_ticks:true,
     home_show_stories:true, home_show_follow_pill:true, home_show_counts:true,
     reels_show_counts:true, reels_show_progress:true, reels_autoplay:true,
     inbox_show_notes:true, inbox_show_unread_dot:true, search_show_views:true,
@@ -50,11 +72,29 @@
     posts_default_sound:true, posts_show_views_row:true, insights_show_engagement:true,
     insights_show_audience:true, yourdash_show_performance:true, yourdash_show_content:true,
     yourdash_show_audience:true, notifications_show_badge:true, stories_show_your_story:true,
+    double_tap_like:true, nav_show_inbox_badge:true, comments_show_timestamps:true,
+    comments_newest_first:false,
+    home_autoplay_videos:true, home_videos_muted:true, home_show_caption:true,
+    home_show_comments_line:true, home_show_timestamp:true, home_show_filter:true,
+    home_show_create_button:true, home_show_notifications_heart:true,
+    home_include_videos:true, home_include_photos:true,
+    reels_show_caption:true, reels_show_follow_button:true, reels_show_audio_line:true,
+    reels_show_create_button:true, reels_show_friends:true, reels_loop_videos:true,
+    inbox_show_tabs:true, inbox_show_search:true, inbox_show_filter:true,
+    inbox_show_compose:true, inbox_show_timestamps:true,
+    search_show_users:true, search_show_saved_button:true,
+    profile_tab_reels:true, profile_tab_reposts:true, profile_tab_tagged:true,
+    profile_show_share_button:true, profile_show_dashboard_card:true,
+    profile_show_note_bubble:true, profile_show_bio:true, profile_show_create_button:true,
+    posts_show_caption:true, posts_show_timestamp:true, posts_autoplay_videos:true,
+    stories_show_ring:true, insights_show_boost_row:true, yourdash_show_tools:true,
+    create_show_post_option:true, create_show_reel_option:true, create_show_story_option:true,
+    signup_show_optional_fields:true, signup_show_bio:true,
     search_placeholder:'Search with AI', inbox_search_placeholder:'Search or ask AI',
     reels_title:'Reels', profile_dashboard_text:'Your dashboard', boost_button_text:'Boost post',
     notifications_title:'Notifications', comments_title:'Comments',
-    accent_color:'#0095f6', caption_limit:2200, upload_max_mb:100, story_hours:24,
-    comment_limit:1000, message_limit:2000, bio_limit:300, insights_min_people:3, explore_limit:60,
+    accent_color:'#0095f6', caption_limit:10000, upload_max_mb:100, story_hours:24,
+    comment_limit:5000, message_limit:10000, bio_limit:1000, insights_min_people:3, explore_limit:200,
     feed_mode:'followed', announcement_banner:'', maintenance_message:'',
     support_email:'', terms_text:'', privacy_text:'',
     home_empty_text:'', login_subtitle:'', signup_subtitle:''
@@ -74,6 +114,7 @@
     o.maintenance = c.maintenance === true;
     FEATURES.forEach(function (f) { o['feature_' + f] = c['feature_' + f] !== false; });
     BOOL_KEYS.forEach(function (k) { o[k] = c[k] !== false; });
+    OFF_KEYS.forEach(function (k) { o[k] = c[k] === true; });
     TITLE_KEYS.forEach(function (k) {          /* titles khali nahi: khali aya to default */
       if (typeof c[k] === 'string' && c[k].trim()) o[k] = c[k].trim().slice(0, 60);
     });
@@ -237,8 +278,10 @@
       ['home', 'Home', 'home'], ['reels', 'Reels', 'reels'],
       ['inbox', 'Inbox / Messages', 'send'], ['search', 'Search', 'search'],
       ['profile', 'Profile', 'person'], ['posts', 'Posts', 'image'],
+      ['create', 'Create / Upload', 'plus'], ['comments', 'Comments', 'comment'],
       ['insights', 'Insights', 'eye'], ['yourdash', 'Your Dashboard', 'trend'],
-      ['stories', 'Stories', 'admStory'], ['notifications', 'Notifications', 'admBell']]],
+      ['stories', 'Stories', 'admStory'], ['notifications', 'Notifications', 'admBell'],
+      ['signup', 'Signup / Naya account', 'admUsers']]],
     ['Manage', [['users', 'Users', 'admUsers'], ['content', 'Content', 'grid'],
       ['analytics', 'Analytics', 'admChart']]],
     ['', [['settings', 'Settings (General)', 'admSliders']]]
@@ -840,12 +883,25 @@
   };
 
   var PAGES = {
-    home: {sub:'Home feed ke saare controls — kis ki posts ayein, stories row, numbers, banner aur khali feed ka text.',
+    home: {sub:'Home feed ke saare controls — kis ki posts ayein, upar ke buttons, videos, post ke neeche kya dikhe, banner aur khali feed ka text.',
       sections:[
       {h:'Feed', custom:'feed', items:[
+        ['t', 'home_include_photos', 'Photos dikhao', 'Home feed mein photo posts ayein. Off = Home par photos nahi ayengi (Profile aur Search par rehengi).'],
+        ['t', 'home_include_videos', 'Videos dikhao', 'Home feed mein video posts ayein. Off = Home sirf photos wala ho jayega.'],
         ['t', 'home_show_stories', 'Stories row dikhao', 'Off karne par Home ke upar wali stories row chhup jayegi. Stories band karni hon to wo Stories page se hai.'],
-        ['t', 'home_show_follow_pill', 'Follow button (pill)', 'Jin ko follow nahi kiya, un ki post par naam ke sath chhota sa Follow button.'],
-        ['t', 'home_show_counts', 'Likes / comments ke numbers', 'Post ke neeche counts. Off = sirf icons rahenge, numbers nahi.']]},
+        ['t', 'home_show_follow_pill', 'Follow button (pill)', 'Jin ko follow nahi kiya, un ki post par naam ke sath chhota sa Follow button.']]},
+      {h:'Upar ke buttons', items:[
+        ['t', 'home_show_create_button', 'Plus (+) button', 'Home ke upar bayein wala plus. Off = sirf yahan se chhupega, post banana band nahi hoga.'],
+        ['t', 'home_show_filter', 'Logo ke sath filter (chevron)', 'Naam ke sath chhota sa teer — All / Photos / Videos. Off = teer bhi jayega aur feed hamesha All rahegi.'],
+        ['t', 'home_show_notifications_heart', 'Notifications wala dil', 'Upar dayein wala dil. Off = sirf button chhupega; notifications poori band karni hon to Notifications page se.']]},
+      {h:'Videos', items:[
+        ['t', 'home_autoplay_videos', 'Videos khud chalein (autoplay)', 'Scroll karte hue samne wali video khud chale. Off = photo jaisi khari rahegi, tap karne par chalegi.'],
+        ['t', 'home_videos_muted', 'Videos mute rahein', 'On = abhi jaisa, bina awaaz. Off = awaaz ke sath; phone browser pehli awaaz kabhi rok deta hai, tab video mute chalegi aur ek tap se awaaz aa jayegi.']]},
+      {h:'Post ke neeche', items:[
+        ['t', 'home_show_counts', 'Likes / comments ke numbers', 'Post ke neeche counts. Off = sirf icons rahenge, numbers nahi.'],
+        ['t', 'home_show_caption', 'Caption', 'Naam ke sath caption wali line. Off = Home par caption nahi dikhega (post kholne par dikhega).'],
+        ['t', 'home_show_comments_line', '“View all comments” wali line', 'Caption ke neeche wali halki si line. Comment wala icon phir bhi rahega.'],
+        ['t', 'home_show_timestamp', 'Waqt (2 hours ago)', 'Post ke neeche kab post hui thi, wo line.']]},
       {h:'Announcement banner', save:'Banner save karo',
        note:'Home ke upar ek chhota sa banner. Khali chhoro to koi banner nahi. Jo user use band kar de, use wahi banner dobara nahi dikhta.',
        items:[['x', 'announcement_banner', 'Banner text', 'Maslan: Naya update aa gaya hai!', '', {rows:2}]]},
@@ -853,33 +909,49 @@
         ['x', 'home_empty_text', 'Khali feed ka text', 'Khali = app ka apna default text',
          'Jab kisi ki feed mein koi post na ho, tab ye likha ayega.', {rows:2}]]}]},
 
-    reels: {sub:'Reels page — on/off, autoplay, numbers, progress bar aur page ka title.',
+    reels: {sub:'Reels page — neeche wala tab, autoplay, loop, caption, Follow, audio line aur page ka title.',
       sections:[
       {h:'Reels page', items:[
-        ['t', 'feature_reels', 'Reels on / off', 'Off karne par neeche wala Reels tab aur reel banana, dono band.'],
+        ['t', 'feature_reels', 'Reels on / off (neeche wala tab bhi)', 'Off karne par neeche wali patti (bottom nav) se Reels ka tab hi chala jayega, aur reel banana bhi band. Home aur Profile ke tab hamesha rehte hain.'],
+        ['t', 'reels_show_create_button', 'Plus (+) button', 'Reels ke upar wala plus. Off = sirf yahan se chhupega.'],
+        ['t', 'reels_show_friends', 'Friends wala hissa', 'Upar “Reels” ke sath Friends aur chhoti photos.']]},
+      {h:'Video kaise chale', items:[
         ['t', 'reels_autoplay', 'Autoplay', 'Reel samne aate hi khud chale. Off = user ko khud play karna hoga.'],
-        ['t', 'reels_show_counts', 'Likes / comments ke numbers', 'Right side wale icons ke neeche numbers.'],
+        ['t', 'reels_loop_videos', 'Loop (khatam ho kar dobara)', 'On = abhi jaisa, reel chalti rehti hai. Off = khatam ho kar ruk jayegi, tap par shuru se.'],
         ['t', 'reels_show_progress', 'Progress bar', 'Reel ke neeche wali patli line jo batati hai video kitna chal gaya hai.']]},
+      {h:'Reel par kya dikhe', items:[
+        ['t', 'reels_show_counts', 'Likes / comments ke numbers', 'Right side wale icons ke neeche numbers.'],
+        ['t', 'reels_show_caption', 'Caption', 'Neeche naam ke sath caption wali line.'],
+        ['t', 'reels_show_follow_button', 'Follow button', 'Naam ke sath Follow / Following. Off = Reels par ye button nahi ayega.'],
+        ['t', 'reels_show_audio_line', 'Audio wali line', 'Naam ke neeche “Original audio” wali chhoti line.']]},
       {h:'Text', save:'Text save karo', items:[
         ['x', 'reels_title', 'Page ka title', 'Reels', 'Reels page ke upar jo naam likha aata hai.', {req:1}]]}]},
 
-    inbox: {sub:'Inbox aur messages — chat, notes, unread dot, search text aur message ki limit.',
+    inbox: {sub:'Inbox aur messages — neeche wala tab, search, filter, tabs, notes aur message ki limit.',
       sections:[
       {h:'Messages', items:[
-        ['t', 'feature_messages', 'Messages on / off', 'Off karne par Inbox tab aur Message buttons band.'],
-        ['t', 'feature_notes', 'Notes system', 'Wo chhoti si note jo profile aur inbox par lagti hai. Off = notes bilkul band.'],
+        ['t', 'feature_messages', 'Messages on / off (neeche wala tab bhi)', 'Off karne par neeche wali patti (bottom nav) se Inbox ka tab hi chala jayega, aur Message buttons bhi band. Purani chats delete nahi hotin.'],
+        ['t', 'feature_notes', 'Notes system', 'Wo chhoti si note jo profile aur inbox par lagti hai. Off = notes bilkul band.']]},
+      {h:'Inbox page par kya dikhe', items:[
+        ['t', 'inbox_show_search', 'Search box', 'Upar wala chats dhoondne ka box.'],
+        ['t', 'inbox_show_filter', 'Filter button', 'Search ke sath Filter (sab chats / sirf unread). Off = hamesha sab chats dikhengi.'],
         ['t', 'inbox_show_notes', 'Inbox mein notes row', 'Inbox ke upar wali poori row (note aur Map). Off = poori row chhup jayegi.'],
+        ['t', 'inbox_show_tabs', 'All / Primary / General / Requests tabs', 'Chats ke upar wale chaar tabs. Off = seedha saari chats.'],
+        ['t', 'inbox_show_compose', 'Naya message wala button', 'Upar dayein wala qalam wala button (aur khali inbox ka New message). Profile se Message phir bhi hoga.'],
+        ['t', 'inbox_show_timestamps', 'Chat ka waqt (· 1h)', 'Har chat ke message ke sath kab aya tha.'],
         ['t', 'inbox_show_unread_dot', 'Unread dot', 'Jis chat mein naya message ho, us par chhota sa nishan.']]},
       {h:'Text aur limit', save:'Save karo', items:[
         ['x', 'inbox_search_placeholder', 'Search box ka text', 'Search or ask AI',
          'Inbox ke search box mein halka sa jo likha hota hai.', {req:1}],
         ['n', 'message_limit', 'Ek message ki limit (characters)',
-         'Ek message is se lamba nahi likha ja sakega.', 1, 10000]]}]},
+         'Default 10000 — filhal koi tang limit nahi, khud jab chaho set kar sakte ho (1 se 50000).', 1, 50000]]}]},
 
     search: {sub:'Search / Explore — grid mein kya aye, views ke numbers, search text aur kitni cheezein load hon.',
       sections:[
       {h:'Search page', items:[
-        ['t', 'feature_search', 'Search on / off', 'Off karne par Search tab band.'],
+        ['t', 'feature_search', 'Search on / off (neeche wala tab bhi)', 'Off karne par neeche wali patti (bottom nav) se Search ka tab hi chala jayega.'],
+        ['t', 'search_show_users', 'Log (users) results mein', 'Search karne par logon ki list bhi aye. Off = sirf posts aur reels milengi.'],
+        ['t', 'search_show_saved_button', 'Saved wala bookmark button', 'Search box ke sath wala bookmark. Off = sirf yahan se chhupega, profile menu mein Saved rahega.'],
         ['t', 'search_include_posts', 'Posts dikhao', 'Explore grid mein photo posts ayein.'],
         ['t', 'search_include_reels', 'Reels dikhao', 'Explore grid mein reels bhi ayein.'],
         ['t', 'search_show_views', 'Views ke numbers', 'Har tile par ankh ke sath views. Off = numbers chhup jayenge, views ginna band nahi hoga.'],
@@ -888,42 +960,76 @@
         ['x', 'search_placeholder', 'Search box ka text', 'Search with AI',
          'Search box mein halka sa jo likha hota hai.', {req:1}],
         ['n', 'explore_limit', 'Explore mein kitni cheezein',
-         'Ek dafa mein grid mein kitni posts / reels load hon. Zyada = lambi grid, lekin page slow khul sakta hai.', 6, 200]]}]},
+         'Default 200 — filhal koi tang limit nahi, khud jab chaho set kar sakte ho (6 se 500). Zyada = lambi grid, lekin page slow khul sakta hai.', 6, 500]]}]},
 
-    profile: {sub:'Profile page — numbers, logo symbol, highlights, dashboard card ka text aur bio ki limit.',
+    profile: {sub:'Profile page — numbers, bio, buttons, tabs, highlights, dashboard card ka text aur bio ki limit. Edit profile ka button hamesha rehta hai, warna user apni profile se lock ho jayega.',
       sections:[
       {h:'Profile page', items:[
+        ['t', 'profile_show_create_button', 'Plus (+) button', 'Profile ke upar bayein wala plus. Off = sirf yahan se chhupega.'],
+        ['t', 'profile_show_note_bubble', 'Note wala bubble', 'Apni photo ke upar “Start your first note...” wala bubble. Notes poore band karne hon to Inbox page se.'],
         ['t', 'profile_show_stats', 'Posts / followers / following', 'Profile ke upar wale teen numbers.'],
+        ['t', 'profile_show_bio', 'Bio', 'Naam ke neeche bio — apni profile par bhi, dusron ki par bhi. Off = bio likha rahega, dikhega nahi.'],
+        ['t', 'profile_show_dashboard_card', 'Dashboard card', 'Apni profile par “Your dashboard” wala card. Dashboard poora band karna ho to Your Dashboard page se.'],
+        ['t', 'profile_show_share_button', 'Share profile button', 'Edit profile ke sath wala button (aur @ wale menu mein bhi). Edit profile hamesha rahega.'],
         ['t', 'profile_show_reel_views', 'Reels par views', 'Profile grid mein reel tiles par views ke numbers.'],
         ['t', 'profile_show_symbol', 'Logo symbol (@ wali jagah)', 'Profile ke upar wala @ ya tumhara apna logo (Branding se lagta hai). Off = bilkul nahi dikhega.'],
         ['t', 'profile_show_add_banners', 'Add wale banners', 'Profile par “Add banners” wala button.'],
         ['t', 'feature_highlights', 'Highlights', 'Profile highlights banana aur dikhana.']]},
+      {h:'Tabs (Posts wala hamesha rahega)', items:[
+        ['t', 'profile_tab_reels', 'Reels tab', 'Grid ke upar wala reels wala tab.'],
+        ['t', 'profile_tab_reposts', 'Reposts tab', 'Repost ki hui posts wala tab.'],
+        ['t', 'profile_tab_tagged', 'Tagged tab', 'Jin posts mein tag ho, wo wala tab.']]},
       {h:'Text aur limit', save:'Save karo', items:[
         ['x', 'profile_dashboard_text', 'Dashboard card ka text', 'Your dashboard',
          'Apni profile par dashboard card par jo likha aata hai.', {req:1}],
-        ['n', 'bio_limit', 'Bio ki limit (characters)', 'Bio is se lambi nahi likhi ja sakegi.', 1, 1000]]}]},
+        ['n', 'bio_limit', 'Bio ki limit (characters)',
+         'Default 1000 — filhal koi tang limit nahi, khud jab chaho set kar sakte ho (1 se 5000).', 1, 5000]]}]},
 
-    posts: {sub:'Posts page aur nayi post banana — caption, upload size, video sound, views row aur Boost.',
+    posts: {sub:'Posts page — profile se post kholne par jo lambi list khulti hai: videos, caption, tareekh, views row aur Boost. Nayi post banana ab Create / Upload page par hai.',
       sections:[
-      {h:'Nayi post banana', save:'Limits save karo', items:[
-        ['t', 'feature_create_posts', 'Post banana on / off', 'Off karne par users nayi post nahi bana sakenge.'],
-        ['n', 'caption_limit', 'Caption limit (characters)', 'Caption is se lamba nahi likha ja sakega.', 1, 10000],
-        ['n', 'upload_max_mb', 'Upload max (MB)',
-         'Is se bari photo / video upload nahi hogi. Reels aur stories par bhi yahi limit hai.', 1, 500]]},
       {h:'Posts page', items:[
+        ['t', 'posts_autoplay_videos', 'Videos khud chalein (autoplay)', 'Scroll karte hue samne wali video khud chale. Off = tap karne par chalegi, views phir bhi gine jayenge.'],
         ['t', 'posts_default_sound', 'Video sound default on',
          'Posts page par video awaaz ke sath chale. Off = pehle mute, tap par awaaz. Phone browser kabhi pehli awaaz rok deta hai, tab ek tap se on ho jati hai.'],
+        ['t', 'posts_show_caption', 'Caption', 'Har post ke neeche caption wali line.'],
+        ['t', 'posts_show_timestamp', 'Tareekh / waqt', 'Caption ke neeche kab post hui thi.'],
         ['t', 'posts_show_views_row', 'Views wali row', 'Apni post ke neeche views / insights wali row.']]},
       {h:'Boost', save:'Text save karo', items:[
         ['t', 'feature_boost', 'Boost on / off', 'Boost buttons, Posts aur Insights dono jagah. Abhi boost coming soon hai, koi payment nahi.'],
         ['x', 'boost_button_text', 'Boost button ka text', 'Boost post', '', {req:1}]]}]},
+
+    create: {sub:'Create / Upload — post, reel aur story banana, caption aur upload size. Filhal koi tang limit nahi, sab khud set kar sakte ho.',
+      sections:[
+      {h:'Banana on / off', items:[
+        ['t', 'feature_create_posts', 'Post / reel banana on / off', 'Off karne par users nayi post ya reel nahi bana sakenge (story Stories page se alag hai).'],
+        ['t', 'create_show_post_option', 'Post ka option', 'Photo ya video chunne ke baad “Post” wala option.'],
+        ['t', 'create_show_reel_option', 'Reel ka option', '“Reel” wala option. Reels poori band karni hon to Reels page se.'],
+        ['t', 'create_show_story_option', 'Story ka option', '“Story” wala option, aur Your story se story lagana.']]},
+      {h:'Limits (default bare, khud set kar sakte ho)', save:'Limits save karo', items:[
+        ['n', 'caption_limit', 'Caption limit (characters)',
+         'Default 10000 — filhal koi tang limit nahi, khud jab chaho set kar sakte ho (1 se 50000).', 1, 50000],
+        ['n', 'upload_max_mb', 'Upload max (MB)',
+         'Default 100 MB, khud kam kar sakte ho. 100 se zyada nahi ho sakta — ye asal chhat hai: free storage par video takreeban 100 MB aur photo takreeban 10 MB tak jati hai, is se bari file wahan se hi ruk jayegi.', 1, 100]]}]},
+
+    comments: {sub:'Comments — on/off, tartib, waqt, title aur limit. Ye poori app par lagte hain — Home, Reels, Posts, sab jagah.',
+      sections:[
+      {h:'Comments', save:'Comments settings save karo', items:[
+        ['t', 'feature_comments', 'Comments on / off', 'Off = koi comment nahi kar sakega, comment wale icons bhi chhup jayenge.'],
+        ['t', 'comments_newest_first', 'Naya comment sab se upar',
+         'Off = abhi jaisa, purana pehle. On = sab se naya comment upar ayega.'],
+        ['t', 'comments_show_timestamps', 'Comment ka waqt', 'Har comment ke neeche “2 hours ago” wali line.'],
+        ['x', 'comments_title', 'Comments ka title', 'Comments',
+         'Comments khulte waqt upar jo naam likha aata hai.', {req:1}],
+        ['n', 'comment_limit', 'Ek comment ki limit (characters)',
+         'Default 5000 — filhal koi tang limit nahi, khud jab chaho set kar sakte ho (1 se 20000).', 1, 20000]]}]},
 
     insights: {sub:'Ek post / reel ke Insights — kaun se tabs dikhein, aur audience ki privacy wali limit.',
       sections:[
       {h:'Insights', items:[
         ['t', 'feature_insights', 'Insights on / off', 'Apni post / reel ke View insights. Off = kisi ko insights nahi milenge.'],
         ['t', 'insights_show_engagement', 'Engagement tab', 'Likes, comments, shares aur rates wala tab.'],
-        ['t', 'insights_show_audience', 'Audience tab', 'Kaun dekh raha hai — age, country, gender wala tab.']]},
+        ['t', 'insights_show_audience', 'Audience tab', 'Kaun dekh raha hai — age, country, gender wala tab.'],
+        ['t', 'insights_show_boost_row', 'Boost wali row (Ad)', 'Overview ke neeche “Boost this post / reel” wali row. Upar wala chhota boost icon rahega; Boost poora band karna ho to Posts page se.']]},
       {h:'Privacy limit', save:'Limit save karo', items:[
         ['n', 'insights_min_people', 'Kam se kam kitne log',
          'Age / country / gender tabhi dikhega jab kam se kam itne viewers ne ye info di ho, taake kisi ek bande ki info kabhi pata na chale. Isi liye ye 3 se neeche nahi jata.', 3, 100]]}]},
@@ -934,15 +1040,17 @@
         ['t', 'feature_dashboard', 'Your dashboard on / off', 'Profile par dashboard card aur poora dashboard page, dono.'],
         ['t', 'yourdash_show_performance', 'Performance tab', 'Views, interactions aur growth wala tab.'],
         ['t', 'yourdash_show_content', 'Content tab', 'Sab se achi posts / reels wala tab.'],
-        ['t', 'yourdash_show_audience', 'Audience tab', 'Followers aur audience wala tab.']]}]},
+        ['t', 'yourdash_show_audience', 'Audience tab', 'Followers aur audience wala tab.'],
+        ['t', 'yourdash_show_tools', 'Tools wala hissa', 'Dashboard ke Home tab ke neeche Tools ke cards (Account Status, Ad tools waghera).']]}]},
 
     stories: {sub:'Stories — on/off, apna circle, aur story kitni der rahe.',
       sections:[
       {h:'Stories', items:[
         ['t', 'feature_stories', 'Stories on / off', 'Story banana aur dekhna. Off karne par Home ki stories row bhi nahi ayegi.'],
-        ['t', 'stories_show_your_story', '“Your story” circle', 'Row ke shuru mein apna circle, jahan se apni story lagti hai.']]},
+        ['t', 'stories_show_your_story', '“Your story” circle', 'Row ke shuru mein apna circle, jahan se apni story lagti hai.'],
+        ['t', 'stories_show_ring', 'Rang wala ring', 'Story wali photos ke gird orange-gulabi ring. Off = saadi photo, size bilkul wahi.']]},
       {h:'Story kitni der rahe', save:'Limit save karo', items:[
-        ['n', 'story_hours', 'Kitne ghante', 'Default 24 ghante. Itni der baad story khud hat jati hai.', 1, 168]]}]},
+        ['n', 'story_hours', 'Kitne ghante', 'Default 24 ghante — ye limit nahi, bas default hai; khud jab chaho set kar sakte ho (1 se 720 ghante, yani 30 din tak). Itni der baad story khud hat jati hai.', 1, 720]]}]},
 
     notifications: {sub:'Notifications — on/off, unread badge, page ka title, aur sab ko announcement bhejna.',
       sections:[
@@ -953,29 +1061,43 @@
          'Notifications page ke upar jo naam likha aata hai.', {req:1}]]},
       {h:'Announcement bhejo', custom:'announce'}]},
 
-    settings: {sub:'Sirf general cheezein yahan hain. Kisi page ka control chahiye to teen-lines menu se wo page kholo.',
+    signup: {sub:'Signup / naya account — naye accounts khule hain ya nahi, aur account banne ke foran baad kya poocha jaye. Login / signup ki chhoti lines Branding page par hain.',
       sections:[
-      {h:'App', save:'Maintenance message save karo', items:[
+      {h:'Naya account', items:[
         ['t', 'registration_open', 'Naye accounts (registration)',
          'On = koi bhi naya account bana sakta hai. Off = sirf purane accounts login karenge.'],
+        ['t', 'signup_show_bio', 'Bio poochna',
+         'Account banne ke foran baad bio wala box. Off = sirf photo poochi jayegi; bio baad mein Edit profile se likhi ja sakegi.'],
+        ['t', 'signup_show_optional_fields', 'Optional age / gender / country',
+         'Signup par wo optional sawal jo sirf majmooi insights ke liye hain. Off = signup par nahi pooche jayenge; Edit profile mein hamesha rehenge.']]}]},
+
+    settings: {sub:'Sirf general cheezein yahan hain. Kisi page ka control chahiye to teen-lines menu se wo page kholo.',
+      sections:[
+      {h:'App', save:'Maintenance message save karo',
+       note:'Naye accounts kholna / band karna ab <b>Signup / Naya account</b> page par hai.',
+       items:[
         ['t', 'maintenance', 'Maintenance mode',
          'On karne par sab non-admin users ko maintenance screen milegi. Tum admin ho, tumhein panel aur app dono milte rahenge.'],
         ['x', 'maintenance_message', 'Maintenance message', 'Maintenance screen par kya likha aye',
          'Khali chhoro to app ka apna saaf sa message ayega.', {rows:2}]]},
-      {h:'Comments aur actions', save:'Comments settings save karo',
-       note:'Ye poori app par lagte hain — Home, Reels, Posts, sab jagah.',
+      {h:'Neeche wali patti (bottom nav)',
+       note:'Har tab apne page se band hota hai: <b>Reels</b> ka tab Reels page se, <b>Inbox</b> ka Inbox / Messages se, <b>Search</b> ka Search se — wahan page ka on/off switch tab ko bhi le jata hai. <b>Home aur Profile hamesha rehte hain</b>, warna user app mein phans jayega.',
        items:[
-        ['t', 'feature_comments', 'Comments', 'Off = koi comment nahi kar sakega.'],
-        ['t', 'feature_likes', 'Likes', 'Off = like karna band.'],
+        ['t', 'nav_show_inbox_badge', 'Inbox par unread number',
+         'Neeche wale Inbox tab par naye messages ka chhota sa laal number. Off = number nahi dikhega, messages phir bhi ayenge.']]},
+      {h:'Actions (poori app)',
+       note:'Ye poori app par lagte hain — Home, Reels, Posts, sab jagah. Comments ka apna page hai.',
+       items:[
+        ['t', 'feature_likes', 'Likes', 'Off = like karna band, dil wale icons bhi chhup jayenge.'],
+        ['t', 'double_tap_like', 'Double tap se like',
+         'Photo ya video par do dafa tap karne se like aur bara dil. Off = sirf dil wale button se like hoga.'],
+        ['t', 'feature_follows', 'Naye follows',
+         'Off = koi kisi ko naya follow nahi kar sakega (server bhi rokega). Purane followers waisay hi rehenge, aur unfollow hamesha ho sakega.'],
         ['t', 'feature_reposts', 'Reposts', 'Off = repost band.'],
         ['t', 'feature_shares', 'Shares', 'Off = share band.'],
         ['t', 'feature_saves', 'Saves (bookmark)', 'Off = post save karna band.'],
         ['t', 'show_verified_ticks', 'Verified ticks',
-         'Naam ke sath blue tick. Off = ticks nazar nahi ayenge, verified status rehta hai. Kisi ko tick dena ho to Users page se.'],
-        ['x', 'comments_title', 'Comments ka title', 'Comments',
-         'Comments khulte waqt upar jo naam likha aata hai.', {req:1}],
-        ['n', 'comment_limit', 'Ek comment ki limit (characters)',
-         'Comment is se lamba nahi likha ja sakega.', 1, 5000]]},
+         'Naam ke sath blue tick. Off = ticks nazar nahi ayenge, verified status rehta hai. Kisi ko tick dena ho to Users page se.']]},
       {h:'Theme', custom:'accent'},
       {h:'Support aur legal', save:'Save karo',
        note:'Jo khali chhoro ge, wo profile menu mein dikhega hi nahi.',

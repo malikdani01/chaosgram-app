@@ -135,13 +135,18 @@
     var file = null;
     b.innerHTML = '<div class="auth-wrap">' +
       CG.authLogoHTML() +
-      '<p class="auth-tag">Almost done, @' + CG.esc(CG.ME) + '. Add a photo and a bio — or skip and do it later.</p>' +
+      '<p class="auth-tag">Almost done, @' + CG.esc(CG.ME) + '. Add a photo' +
+        (CG.on('signup_show_bio') ? ' and a bio' : '') + ' — or skip and do it later.</p>' +
       '<div style="text-align:center;margin:6px 0 20px">' +
       '<img id="setup-ava" src="' + CG.avatarURL + '" style="width:92px;height:92px;border-radius:50%;margin:0 auto" alt="">' +
       '<button id="setup-pick" style="color:var(--blue);font-weight:600;font-size:14.5px;margin-top:12px">Add profile photo</button></div>' +
-      '<div class="field"><label for="setup-bio">BIO</label>' +
-      '<textarea id="setup-bio" rows="4" maxlength="' + CG.num('bio_limit', 300) + '" placeholder="A few lines about you…"></textarea></div>' +
-      CG.audienceFields('setup', {}) +
+      (CG.on('signup_show_bio')
+        ? '<div class="field"><label for="setup-bio">BIO</label>' +
+          '<textarea id="setup-bio" rows="4" maxlength="' + CG.num('bio_limit', 1000) + '" placeholder="A few lines about you…"></textarea></div>' : '') +
+      /* optional age / gender / country sirf signup par band ho sakte hain;
+         Edit profile mein hamesha rehte hain, warna user baad mein de hi
+         nahi sakega */
+      (CG.on('signup_show_optional_fields') ? CG.audienceFields('setup', {}) : '') +
       '<p class="auth-error" id="auth-error" hidden></p><p class="auth-note" id="auth-slow" hidden></p>' +
       '<button class="primary auth-btn" id="setup-save">Save and open Chaosgram</button>' +
       '<button class="auth-link" id="setup-skip" style="display:block;margin:16px auto 0">Skip for now</button>' +
@@ -154,12 +159,12 @@
     };
     document.getElementById('setup-skip').onclick = function () { CG.enterApp(); };
     document.getElementById('setup-save').onclick = function () {
-      var btn = this, bio = document.getElementById('setup-bio').value;
-      if (bio.length > CG.num('bio_limit', 300))
-        return fail('Bio max ' + CG.num('bio_limit', 300) + ' characters.');
+      var btn = this, bioEl = document.getElementById('setup-bio'), bio = bioEl ? bioEl.value : '';
+      if (bio.length > CG.num('bio_limit', 1000))
+        return fail('Bio max ' + CG.num('bio_limit', 1000) + ' characters.');
       /* optional fields may be the only thing filled */
       var form = new FormData();
-      form.append('bio', bio);
+      if (bioEl) form.append('bio', bio);
       if (file) form.append('avatar', file);
       CG.appendAudience(form, 'setup');
       busy(btn, true, 'Save and open Chaosgram');

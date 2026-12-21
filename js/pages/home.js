@@ -19,11 +19,19 @@ CG.pages.home = function (el) {
           '<span class="plusbadge">+</span></div><p>Your story</p></button>' : '') +
     storyUsers.map(function (s) {
       return '<button class="story" data-act="story" data-user="' + CG.esc(s.user) + '" data-id="' + CG.esc(s.id || '') + '" data-img="' + CG.esc(s.img) + '">' +
-        '<div class="ring"><img src="' + CG.avatarOf(s.user) + '" alt=""></div><p>' + CG.esc(s.user) + '</p></button>';
+        /* stories_show_ring off = saadi photo, rang wala ring nahi (size wahi) */
+        '<div class="ring' + (CG.on('stories_show_ring') ? '' : ' ring-off') + '"><img src="' + CG.avatarOf(s.user) + '" alt=""></div><p>' + CG.esc(s.user) + '</p></button>';
     }).join('');
 
-  /* chevron filter works over the real feed only (what is actually there) */
-  var posts = CG.D.feed.filter(function (p) {
+  /* chevron filter works over the real feed only (what is actually there).
+     Filter band ho to purana chuna hua filter bhi saaf - warna feed adhoori
+     reh jayegi aur wapis lane ka koi button bhi nahi hoga. */
+  if (!CG.on('home_show_filter')) CG.homeFilter = 'all';
+  /* admin: Home mein videos / photos ayein ya nahi (default dono) */
+  var allowed = CG.D.feed.filter(function (p) {
+    return p.mediaType === 'video' ? CG.on('home_include_videos') : CG.on('home_include_photos');
+  });
+  var posts = allowed.filter(function (p) {
     return CG.homeFilter === 'all' ||
       (CG.homeFilter === 'videos') === (p.mediaType === 'video');
   });
@@ -31,8 +39,11 @@ CG.pages.home = function (el) {
     ? posts.map(CG.postCard).join('') +
       '<div class="empty" style="padding:26px 32px 44px"><b>You are all caught up</b>' +
       (CG.on('feature_create_posts') ? 'Tap + to add your own photo or reel.' : 'New posts will show up here.') + '</div>'
-    : CG.D.feed.length
+    : allowed.length
       ? '<div class="empty"><b>No ' + CG.homeFilter + ' in your feed yet</b>Tap the Chaosgram logo and choose All posts to see everything.</div>'
+      : CG.D.feed.length
+        /* feed mein posts hain, lekin admin ne wo kisam Home se band ki hai */
+        ? '<div class="empty"><b>Nothing to show right now</b>New posts will show up here.</div>'
       : '<div class="empty"><b>Your feed is empty</b>' +
         CG.esc(CG.txt('home_empty_text',
           'Follow someone, or share your first photo — posts from people you follow will show up here.')) +
@@ -44,15 +55,41 @@ CG.pages.home = function (el) {
   el.innerHTML =
     '<div class="h-head">' +
       '<button class="l icon-btn" data-act="create" aria-label="Create"' +
-        (CG.on('feature_create_posts') ? '' : ' style="visibility:hidden"') + '>' + CG.icon('plus', 28, 1.6) + '</button>' +
-      '<button class="logo" data-act="home-menu" aria-label="Feed options">' + CG.homeLogoHTML() + '' +
-        '<span class="logo-chev">' + CG.icon('chevP', 16, 2.2) + '</span></button>' +
-      (CG.on('feature_notifications')
+        (CG.on('feature_create_posts') && CG.on('home_show_create_button') ? '' : ' style="visibility:hidden"') + '>' + CG.icon('plus', 28, 1.6) + '</button>' +
+      /* filter off: na chevron, na logo tap par chhupi hui sheet */
+      (CG.on('home_show_filter')
+        ? '<button class="logo" data-act="home-menu" aria-label="Feed options">' + CG.homeLogoHTML() + '' +
+            '<span class="logo-chev">' + CG.icon('chevP', 16, 2.2) + '</span></button>'
+        : '<span class="logo">' + CG.homeLogoHTML() + '</span>') +
+      (CG.on('feature_notifications') && CG.on('home_show_notifications_heart')
         ? '<button class="r icon-btn" data-act="notifications" aria-label="Notifications">' + CG.icon('heart', 27, 1.6) +
             (CG.on('notifications_show_badge') && CG.D.unread
               ? '<span class="nav-badge">' + (CG.D.unread > 9 ? '9+' : CG.D.unread) + '</span>' : '') + '</button>' : '') + '</div>' +
     CG.bannerHTML() +
     (CG.feat('stories') && CG.on('home_show_stories') && stories ? '<div class="stories">' + stories + '</div>' : '') +
     '<div id="feed">' + feed + '</div>';
-  CG.observeVideos(el, 0.5);
+  /* Videos (v53): default bilkul pehle jaisa - muted autoplay. Muted off =
+     awaaz ke sath (browser pehli awaaz roke to observeVideos mute chala
+     deta hai, tap se awaaz). Autoplay off = kuch khud nahi chalta, poster
+     frame dikhta hai, tap par wahi video chalti / rukti hai aur scroll
+     karne par band ho jati hai - awaaz screen se bahar nahi bajti. */
+  var vids = el.querySelectorAll('#feed video');
+  if (!CG.on('home_videos_muted')) vids.forEach(function (v) { v.muted = false; });
+  if (CG.on('home_autoplay_videos')) CG.observeVideos(el, 0.5);
+  else if (window.IntersectionObserver) {
+    var pio = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (!e.isIntersecting) e.target.pause(); });
+    }, {threshold: 0.5});
+    vids.forEach(function (v) { pio.observe(v); });
+  }
+  if (!CG.on('home_autoplay_videos') || !CG.on('home_videos_muted')) {
+    el.querySelector('#feed').addEventListener('click', function (e) {
+      var v = e.target;
+      if (!v || v.tagName !== 'VIDEO') return;
+      if (!CG.on('home_autoplay_videos')) {
+        if (v.paused) { var pr = v.play(); if (pr) pr.catch(function () {}); }
+        else v.pause();
+      } else { v.muted = !v.muted; CG.toast(v.muted ? 'Muted' : 'Sound on'); }
+    });
+  }
 };

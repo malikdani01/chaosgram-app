@@ -15,16 +15,27 @@ CG.pages.inbox = function (el) {
   var note = 'Unpopular opinion…';
   try { note = localStorage.getItem('cg-note') || note; } catch (e) {}
   var globe = '🌍';
+  /* v53: jo hissa band hai, us ki purani halat bhi saaf - tabs na hon to
+     General/Requests par atki hui list khali reh jayegi, filter na ho to
+     unread-only se nikalne ka button nahi hoga */
+  if (!CG.on('inbox_show_tabs')) CG.inboxTab = 'All';
+  if (!CG.on('inbox_show_filter')) CG.inboxUnreadOnly = false;
   el.innerHTML =
     '<div class="i-head">' +
       '<button class="icon-btn i-ic" id="i-archive" aria-label="Archive">' + CG.icon('brief', 24, 1.9) + '</button>' +
       '<button class="icon-btn i-ic" id="i-insights" style="margin-left:16px' + (CG.feat('insights') ? '' : ';visibility:hidden') + '" aria-label="Insights">' + CG.icon('trend', 26, 1.7) + '</button>' +
       '<button class="hname" id="i-account"><span class="hname-t">' + CG.esc(CG.ME) + '</span>' + CG.icon('chev', 16, 2.3) + '<span class="reddot"></span></button>' +
       '<button class="icon-btn i-ic" id="i-more" style="position:absolute;right:58px" aria-label="More options">' + CG.icon('dots', 19, 1.6) + '</button>' +
-      '<button class="icon-btn i-ic" style="position:absolute;right:13px" data-act="compose" aria-label="New message">' + CG.icon('composeSq', 24, 1.9) + '</button></div>' +
-    '<div class="i-search"><div class="pill">' + CG.icon('sparkSearch', 18, 1.8) +
-      '<input id="inbox-q" placeholder="' + CG.esc(CG.brand.inbox_search_placeholder) + '" autocomplete="off"></div>' +
-      '<button class="filter" id="i-filter">Filter</button></div>' +
+      (CG.on('inbox_show_compose')
+        ? '<button class="icon-btn i-ic" style="position:absolute;right:13px" data-act="compose" aria-label="New message">' + CG.icon('composeSq', 24, 1.9) + '</button>' : '') + '</div>' +
+    (CG.on('inbox_show_search') || CG.on('inbox_show_filter')
+      ? '<div class="i-search">' +
+        (CG.on('inbox_show_search')
+          ? '<div class="pill">' + CG.icon('sparkSearch', 18, 1.8) +
+            '<input id="inbox-q" placeholder="' + CG.esc(CG.brand.inbox_search_placeholder) + '" autocomplete="off"></div>' : '') +
+        (CG.on('inbox_show_filter')
+          ? '<button class="filter" id="i-filter"' + (CG.on('inbox_show_search') ? '' : ' style="margin-left:auto"') + '>Filter</button>' : '') +
+        '</div>' : '') +
     /* inbox_show_notes off = no row at all (Map included); feature_notes
        off = just the note goes, the Map circle stays where it was */
     (CG.on('inbox_show_notes') ? '<div class="notes">' +
@@ -32,15 +43,17 @@ CG.pages.inbox = function (el) {
         ? '<button class="note" id="i-note"><div class="bubble">' + CG.esc(note) + '</div><img class="ava" src="' + CG.avatarURL + '" alt="">' +
         '<p>Your note</p><div class="loc"><svg class="locoff" width="8" height="8" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.6 2.4 2.2 10.6l7 3.3 1.9 7.9z" fill="#ff3040" stroke="#ff3040" stroke-width="1.6" stroke-linejoin="round"/><path d="M4.2 3.4 20.6 17.6" stroke="var(--bg)" stroke-width="4" stroke-linecap="round"/><path d="M4.2 3.4 20.6 17.6" stroke="#ff3040" stroke-width="2.2" stroke-linecap="round"/></svg><span>Location off</span></div></button>' : '') +
       '<button class="note" id="i-map"><div class="globe">' + globe + '</div><p>Map</p></button></div>' : '') +
-    '<div class="tabs" id="inbox-tabs">' + Object.keys(widths).map(function (t) {
-        return '<button class="tab' + (CG.inboxTab === t ? ' on' : '') + '" style="width:' + widths[t] + 'px" data-tab="' + t + '">' +
-               t + (t === 'Requests' ? tchev : '') + '</button>';
-      }).join('') + '</div>' +
+    (CG.on('inbox_show_tabs')
+      ? '<div class="tabs" id="inbox-tabs">' + Object.keys(widths).map(function (t) {
+          return '<button class="tab' + (CG.inboxTab === t ? ' on' : '') + '" style="width:' + widths[t] + 'px" data-tab="' + t + '">' +
+                 t + (t === 'Requests' ? tchev : '') + '</button>';
+        }).join('') + '</div>' : '') +
     '<div id="chat-list"></div>';
 
   var list = el.querySelector('#chat-list');
   function paint() {
-    var q = el.querySelector('#inbox-q').value.trim().toLowerCase();
+    var qi = el.querySelector('#inbox-q');
+    var q = qi ? qi.value.trim().toLowerCase() : '';
     var chats = (CG.inboxTab === 'All' || CG.inboxTab === 'Primary') ? CG.D.conversations : [];
     if (CG.inboxUnreadOnly) chats = chats.filter(function (c) { return c.unread_count; });
     chats = chats.filter(function (c) {
@@ -52,13 +65,14 @@ CG.pages.inbox = function (el) {
         : (CG.inboxTab === 'General' || CG.inboxTab === 'Requests')
           ? CG.empty('Nothing here yet', CG.inboxTab + ' is empty right now.')
           : '<div class="empty"><b>No messages yet</b>Start a chat with someone you follow.' +
-            '<div class="empty-btns"><button class="primary" data-act="compose">New message</button></div></div>';
+            (CG.on('inbox_show_compose')
+              ? '<div class="empty-btns"><button class="primary" data-act="compose">New message</button></div>' : '') + '</div>';
       return;
     }
     list.innerHTML = chats.map(function (c) {
       /* message truncates, the "· 1h" time always stays visible */
       var msg = c.last_message || ('@' + c.username);
-      var when = c.last_message_at ? '<span class="w"> · ' + CG.shortTime(c.last_message_at) + '</span>' : '';
+      var when = c.last_message_at && CG.on('inbox_show_timestamps') ? '<span class="w"> · ' + CG.shortTime(c.last_message_at) + '</span>' : '';
       return '<button class="chat' + (c.unread_count ? ' unread' : '') + '" data-act="chat" data-id="' + c.id + '">' +
              '<img src="' + CG.avatarOf(c.username) + '" alt="">' +
              '<div style="min-width:0"><div class="n">' + CG.esc(c.display_name || c.username) + '</div>' +
@@ -66,8 +80,9 @@ CG.pages.inbox = function (el) {
              (CG.on('inbox_show_unread_dot') && c.unread_count ? '<span class="reddot"></span>' : '') + '</button>';
     }).join('');
   }
-  el.querySelector('#inbox-q').addEventListener('input', paint);
-  el.querySelector('#inbox-tabs').addEventListener('click', function (e) {
+  var qEl = el.querySelector('#inbox-q'); if (qEl) qEl.addEventListener('input', paint);
+  var tabsEl = el.querySelector('#inbox-tabs');
+  if (tabsEl) tabsEl.addEventListener('click', function (e) {
     var b = e.target.closest('[data-tab]'); if (!b) return;
     CG.inboxTab = b.dataset.tab;
     el.querySelectorAll('#inbox-tabs .tab').forEach(function (t) { t.classList.toggle('on', t.dataset.tab === CG.inboxTab); });
@@ -100,8 +115,8 @@ CG.pages.inbox = function (el) {
   });
   on('#i-more', function () {
     if (!CG.sheet) return;
-    CG.sheet('<button class="menu-row" data-act="compose">' + CG.icon('composeSq', 23, 1.7) + ' New message</button>' +
-      '<button class="menu-row" id="m-unread">' + CG.icon('send', 23, 1.7) + ' ' + (CG.inboxUnreadOnly ? 'Show all chats' : 'Unread only') + '</button>' +
+    CG.sheet((CG.on('inbox_show_compose') ? '<button class="menu-row" data-act="compose">' + CG.icon('composeSq', 23, 1.7) + ' New message</button>' : '') +
+      (CG.on('inbox_show_filter') ? '<button class="menu-row" id="m-unread">' + CG.icon('send', 23, 1.7) + ' ' + (CG.inboxUnreadOnly ? 'Show all chats' : 'Unread only') + '</button>' : '') +
       '<button class="menu-row" data-act="refresh">' + CG.icon('repost', 23, 1.7) + ' Refresh</button>' +
       '<button class="menu-row" data-act="close">' + CG.icon('x', 23, 1.7) + ' Cancel</button>');
     sheetBtn('m-unread', function () { CG.inboxUnreadOnly = !CG.inboxUnreadOnly; CG.closeOverlay(); paint(); });

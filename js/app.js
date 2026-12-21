@@ -94,7 +94,7 @@ CG.paintRepost = function (id) {
 CG.toggleRepost = function (id) {
   var it = CG.findItem(id); if (!it) return;
   var on = !it.reposted;
-  it.reposted = on; it.reposts = Math.max(0, (it.reposts || 0) + (on ? 1 : -1)); CG.paintRepost(id);
+  it.reposted = on; it.reposts = Math.max(0, (it.reposts || 0) + (on ? 1 : -1)); it._localAt = Date.now(); CG.paintRepost(id);
   CG._reposts = null;                     /* profile reposts tab refetches */
   CG.api('/posts/' + encodeURIComponent(id) + '/repost', {method:on ? 'POST' : 'DELETE'})
     .then(function (j) {
@@ -110,7 +110,7 @@ CG.toggleRepost = function (id) {
 /* Optimistic, then the server has the last word; a failure puts it back. */
 CG.setLike = function (id, on) {
   var it = CG.findItem(id); if (!it || it.liked === on) { if (it) CG.paintLike(id); return; }
-  it.liked = on; it.likes = Math.max(0, it.likes + (on ? 1 : -1)); CG.paintLike(id);
+  it.liked = on; it.likes = Math.max(0, it.likes + (on ? 1 : -1)); it._localAt = Date.now(); CG.paintLike(id);
   CG.api('/posts/' + encodeURIComponent(id) + '/like', {method:on ? 'POST' : 'DELETE', body:on && CG._videoProgressOf ? {video_progress:CG._videoProgressOf(id)} : undefined})
     .then(function (j) { it.liked = j.liked_by_me; it.likes = j.likes_count; CG.paintLike(id); })
     .catch(function (e) {
@@ -120,7 +120,7 @@ CG.setLike = function (id, on) {
 CG.toggleSave = function (id) {
   var it = CG.findItem(id); if (!it) return;
   var on = !it.saved;
-  it.saved = on; it.saves = Math.max(0, (it.saves || 0) + (on ? 1 : -1)); CG.paintSave(id);
+  it.saved = on; it.saves = Math.max(0, (it.saves || 0) + (on ? 1 : -1)); it._localAt = Date.now(); CG.paintSave(id);
   CG.toast(on ? 'Saved' : 'Removed from saved');
   CG.api('/posts/' + encodeURIComponent(id) + '/save', {method:on ? 'POST' : 'DELETE'})
     .catch(function (e) { it.saved = !on; CG.paintSave(id); CG.apiError(e); });
@@ -128,6 +128,7 @@ CG.toggleSave = function (id) {
 CG.toggleFollow = function (user) {
   var on = !CG.follows[user];
   CG.follows[user] = on;
+  (CG._followLocalAt = CG._followLocalAt || {})[user] = Date.now();
   function paint() {
     document.querySelectorAll('[data-act="follow"][data-user="' + user + '"]').forEach(function (x) {
       x.classList.toggle('following', !!CG.follows[user]);

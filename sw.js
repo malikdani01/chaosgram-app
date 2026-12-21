@@ -2,10 +2,14 @@
  *
  * Update strategy (important: Ammar does many bug-fix rounds, he must NEVER
  * get trapped on an old version):
- *   - App code (navigations, HTML, CSS, JS, manifest) is NETWORK-FIRST:
- *     every open with internet fetches the newest deploy; the cache is only
- *     a fallback when offline. So a fix pushed to Render shows up the next
- *     time he opens the app — no clearing data, no reinstalling.
+ *   - App code (navigations, HTML, CSS, JS, manifest) is NETWORK-FIRST
+ *     with a short deadline (2026-12-21 speed fix): every open asks the
+ *     network first, so a fix pushed to Render shows up on the next open —
+ *     but if the network has not answered in 1.5s and the shell is already
+ *     cached, the cached shell opens the app instead of a blank wait, and
+ *     the network answer still lands in the cache behind it, so the update
+ *     is there on the following open. Never trapped on an old version,
+ *     never staring at nothing on a slow connection.
  *   - Images/fonts/icons are cache-first (they rarely change, and it makes
  *     the app open instantly and work offline), refreshed in the background.
  *   - A new service worker activates immediately (skipWaiting + claim) and
@@ -16,7 +20,8 @@
  * and his login tokens in localStorage — the service worker touches
  * neither, so updates cannot wipe his data or log him out. */
 'use strict';
-var VERSION = 'chaosgram-v48-dashboard-all-tabs';
+var VERSION = 'chaosgram-v49-instant-open';
+var CODE_DEADLINE_MS = 1500;
 var SHELL = [
   './', 'index.html', 'styles.css', 'manifest.webmanifest',
   'js/icons.js', 'js/config.js', 'js/api.js', 'js/store.js', 'js/components.js',
@@ -62,26 +67,38 @@ self.addEventListener('fetch', function (e) {
   var req = e.request;
   if (req.method !== 'GET') return;
   var url = new URL(req.url);
-  /* API = NETWORK ONLY, always. Feed/likes/messages must never come from a
-     cache. The API is cross-origin in production (Render), and this also
+  /* API = NETWORK ONLY in the worker, always. (The instant-open paint is
+     the app's own localStorage snapshot, js/store.js, and every API call
+     behind it is a real network call — the worker never replays one.) The API is cross-origin in production (Render), and this also
      covers a same-origin /api if the hosting ever changes. Uploaded media
      (Cloudinary) is cross-origin too and left to the browser's own cache. */
   if (url.pathname.indexOf('/api/') === 0 || url.pathname === '/api') return;
   if (url.origin !== self.location.origin) return;
 
   if (isCode(url, req)) {
-    /* NETWORK-FIRST: newest deploy wins, cache only when offline */
+    /* NETWORK-FIRST, 1.5s deadline when a cached shell exists (see header).
+       waitUntil keeps the worker alive until the network answer is cached,
+       even when the cached copy won the race. */
+    var net = fetch(req).then(function (res) {
+      if (res.ok) {
+        var copy = res.clone();
+        caches.open(VERSION).then(function (c) { c.put(req, copy); });
+      }
+      return res;
+    });
+    e.waitUntil(net.catch(function () {}));
     e.respondWith(
-      fetch(req).then(function (res) {
-        if (res.ok) {
-          var copy = res.clone();
-          caches.open(VERSION).then(function (c) { c.put(req, copy); });
-        }
-        return res;
-      }).catch(function () {
-        return caches.match(req, {ignoreSearch: true}).then(function (hit) {
-          return hit || caches.match('index.html');
-        });
+      caches.match(req, {ignoreSearch: true}).then(function (hit) {
+        if (!hit && req.mode === 'navigate') return caches.match('index.html');
+        return hit;
+      }).then(function (hit) {
+        if (!hit) return net;               /* first open: network or nothing */
+        return Promise.race([
+          net.catch(function () { return hit; }),
+          new Promise(function (resolve) {
+            setTimeout(function () { resolve(hit); }, CODE_DEADLINE_MS);
+          })
+        ]);
       })
     );
     return;

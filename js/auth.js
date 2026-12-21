@@ -1,24 +1,21 @@
 /* Chaosgram — its OWN account screens (login / register / profile setup),
-   plus the loading and "server waking up" states.
+   plus the logo-only splash.
    Clean and simple on purpose: Ammar sends screenshots page by page later,
    and these can be redesigned then. Light theme matches the measured app. */
 (function () {
   function box() { return document.getElementById('auth'); }
   CG.hideAuth = function () { box().hidden = true; box().innerHTML = ''; CG.onSlowRequest = null; };
 
-  CG.showLoading = function (text) {
+  /* Splash (Ammar, 2026-12-21): sirf Chaosgram logo, centre, safed bg —
+     koi spinner nahi, koi "waking up / loading" text nahi. Us ka asal
+     splash screenshot aane par yehi screen us se measure ho kar badle gi.
+     Saved data ho to yeh screen aati hi nahi (CG.enterApp cache se foran
+     home paint karta hai); pehli dafa / cache na ho to bhi sirf logo. */
+  CG.showLoading = function () {
     var b = box(); b.hidden = false;
-    b.innerHTML = '<div class="auth-wrap auth-center">' +
-      '<div class="auth-logo">Chaosgram</div>' +
-      '<div class="spinner" role="status" aria-label="Loading"></div>' +
-      '<p class="auth-note" id="load-note">' + CG.esc(text || 'Loading your Chaosgram…') + '</p></div>';
-    /* Render's free API sleeps after ~15 min; first call can take ~1 minute.
-       Say so honestly instead of spinning in silence. */
-    CG.onSlowRequest = function () {
-      var n = document.getElementById('load-note');
-      if (n) n.textContent = 'Waking up the server… the free server sleeps when nobody is using it, ' +
-        'so the first open can take up to a minute. After that it is fast.';
-    };
+    CG.onSlowRequest = null;
+    b.innerHTML = '<div class="auth-wrap auth-center" style="background:#fff">' +
+      '<div class="auth-logo">Chaosgram</div></div>';
   };
 
   CG.showLoadError = function (e, retry) {
@@ -54,10 +51,7 @@
   function busy(btn, on, label) {
     btn.disabled = on;
     btn.textContent = on ? 'Please wait…' : label;
-    CG.onSlowRequest = on ? function () {
-      var n = document.getElementById('auth-slow');
-      if (n) { n.hidden = false; n.textContent = 'Waking up the server… this can take up to a minute the first time.'; }
-    } : null;
+    CG.onSlowRequest = null;   /* no waking text anywhere (Ammar) */
   }
 
   CG.showAuth = function (mode, notice) {
@@ -158,19 +152,68 @@
     };
   };
 
-  /* Logged in: load everything, then show the measured 5 pages. */
+  /* Logged in. Saved data on this phone? Paint it NOW and refresh behind
+     it — no splash, no waiting for Render's free API to wake (up to a
+     minute). No saved data (first open, just logged in, cache cleared)?
+     Clean logo splash while the one real load runs. */
   CG.enterApp = function () {
-    CG.showLoading();
+    var known = CG.user && CG.user.id;      /* set when we just logged in */
+    var cached = CG.readCache ? CG.readCache(known) : null;
+
+    function show() { CG.hideAuth(); CG.renderAll(); CG.route(); }
+    function loadFresh() {
+      return CG.api('/auth/me').then(function (j) {
+        CG.setMe(j.user);
+        return CG.loadAll().then(function () { return j.user; });
+      });
+    }
+
+    if (!cached || !CG.restoreCache(cached)) {
+      CG.showLoading();
+      return loadFresh().then(show).catch(function (e) {
+        if (e.status === 401) { CG.setTokens(null); CG.clearCache(); CG.showAuth('login'); return; }
+        CG.showLoadError(e, CG.enterApp);
+      });
+    }
+
+    show();                                 /* home, instantly, from the phone */
     return CG.api('/auth/me').then(function (j) {
+      if (String(j.user.id) !== String(cached.user.id)) {
+        /* token now belongs to someone else: the saved paint must not stay */
+        CG.clearCache(cached.user.id);
+        CG.D = {feed:[], feedFallback:false, stories:[], reels:[], explore:[],
+                conversations:[], profileItems:[], notifications:[], unread:0};
+        CG.items = {}; CG.showLoading();
+        CG.setMe(j.user);
+        return CG.loadAll().then(show);
+      }
       CG.setMe(j.user);
-      return CG.loadAll();
-    }).then(function () {
-      CG.hideAuth();
-      CG.renderAll();
-      CG.route();
+      return CG.loadAll().then(function () {
+        /* fresh data replaces the saved paint in place: same scroll on every
+           page, and a half-typed search is not thrown away */
+        var typed = {}, focused = document.activeElement && document.activeElement.id;
+        ['search-q', 'inbox-q'].forEach(function (id) {
+          var el = document.getElementById(id);
+          if (el && el.value) typed[id] = el.value;
+        });
+        CG.renderAll(true);
+        CG.route();
+        Object.keys(typed).forEach(function (id) {
+          var el = document.getElementById(id);
+          if (!el) return;
+          el.value = typed[id];
+          el.dispatchEvent(new Event('input', {bubbles:true}));
+          if (focused === id && document.getElementById('overlay').hidden) el.focus();
+        });
+      });
     }).catch(function (e) {
-      if (e.status === 401) { CG.setTokens(null); CG.showAuth('login'); return; }
-      CG.showLoadError(e, CG.enterApp);
+      if (e.status === 401) {
+        CG.clearCache();
+        if (box().hidden) { CG.setTokens(null); CG.showAuth('login'); }
+        return;
+      }
+      /* offline / server unreachable: the saved app stays usable, honestly */
+      CG.toast('Saved data — could not reach the server yet');
     });
   };
 

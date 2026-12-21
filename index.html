@@ -13,7 +13,11 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <meta name="description" content="Chaosgram — Ammar's personal photo and reels app">
 <title>Chaosgram</title>
+<!-- open the connections while the code is still parsing: the API (which
+     may be waking from Render's free sleep) and Cloudinary media -->
+<link rel="preconnect" href="https://chaosgram-api.onrender.com" crossorigin>
 <link rel="preconnect" href="https://res.cloudinary.com" crossorigin>
+<link rel="preload" href="assets/font0.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -27,7 +31,9 @@
   </main>
   <nav id="nav" aria-label="Main navigation"></nav>
   <div id="overlay" hidden></div>
-  <div id="auth" hidden></div>
+  <!-- splash from the first paint: logo only, no spinner/text (js/auth.js
+       replaces it with home from saved data, or the login screen) -->
+  <div id="auth"><div class="auth-wrap auth-center" style="background:#fff"><div class="auth-logo">Chaosgram</div></div></div>
   <div id="toast" hidden></div>
   <input type="file" id="media-input" accept="image/*,video/*" hidden>
   <input type="file" id="avatar-input" accept="image/*" hidden>

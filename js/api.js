@@ -4,10 +4,19 @@
    - On 401: refresh ONCE (single-flight, so parallel calls share it) and
      retry the original request. If refresh fails, back to the login screen.
    - Slow requests: Render's free API sleeps after ~15 minutes and the first
-     call can take about a minute. After 4s we tell the UI, so it can show
-     "Waking up the server…" instead of a blank screen or a fake error.
+     call can take about a minute. The app hides that honestly by painting
+     the phone's saved data first (js/store.js cache + js/auth.js); there is
+     no waking text or spinner any more (Ammar, 2026-12-21).
    - Errors are thrown as {status, message} with the server's own message. */
 (function () {
+  /* ONE health ping, the moment the app is opened, in parallel with the
+     code loading — if Render's free API is asleep it starts waking while
+     Ammar is still looking at the saved feed (or typing his login), so the
+     real data calls that follow land on a server that is already on its
+     way up. Deliberately NOT a timer/interval: nothing pings the server
+     while the app is closed or idle, it sleeps exactly as Render intends. */
+  try { fetch(CG.API_BASE + '/health').catch(function () {}); } catch (e) {}
+
   var KEY = 'chaosgram-tokens';
   var tokens = null;
   try { tokens = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
@@ -75,6 +84,7 @@
         return request(path, opts);
       }).catch(function () {
         CG.setTokens(null);
+        if (CG.clearCache) CG.clearCache();   /* session over = saved data goes too */
         if (CG.showAuth) CG.showAuth('login', 'Your session ended. Please log in again.');
         throw {status:401, message:'Session expired'};
       });
@@ -84,6 +94,7 @@
   CG.logout = function () {
     var rt = tokens && tokens.refresh_token;
     var done = function () {
+      if (CG.clearCache) CG.clearCache();     /* before user is dropped: his saved feed/chats leave the phone */
       CG.setTokens(null); CG.user = null; CG.ME = '';
       if (CG.closeOverlay) CG.closeOverlay();
       CG.showAuth('login');

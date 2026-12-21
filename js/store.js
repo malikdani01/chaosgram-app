@@ -131,8 +131,15 @@ CG.apiError = function (e) { if (!e || e.status !== 401) CG.toast((e && e.messag
 CG.mapItem = function (p) {
   if (!p || !p.id) return null;
   CG.avatars[p.username] = p.avatar_url ? CG.mediaURL(p.avatar_url) : (CG.avatars[p.username] || null);
-  if (p.is_following !== undefined) CG.follows[p.username] = !!p.is_following;
+  /* a follow tapped WHILE a background refresh was in flight wins over the
+     refresh's older snapshot (same for like/save/repost below) */
+  if (p.is_following !== undefined &&
+      !(CG._loadingSince && (CG._followLocalAt || {})[p.username] >= CG._loadingSince))
+    CG.follows[p.username] = !!p.is_following;
   var it = CG.items[p.id] || (CG.items[p.id] = {});
+  var keepLocal = (CG._loadingSince && it._localAt >= CG._loadingSince)
+    ? {liked:it.liked, likes:it.likes, saved:it.saved, saves:it.saves,
+       reposted:it.reposted, reposts:it.reposts} : null;
   it.id = p.id; it.kind = p.kind; it.user = p.username; it.own = p.username === CG.ME;
   var src = CG.mediaURL(p.media_url);
   if (it.src && it.src !== src) { it.mediaWidth = 0; it.mediaHeight = 0; }  /* media replaced */
@@ -162,6 +169,7 @@ CG.mapItem = function (p) {
   if (vc !== undefined && vc !== null) it.viewCount = Math.max(it.viewCount || 0, Number(vc) || 0);
   it.views = p.kind === 'reel' && it.viewCount > 0 ? CG.compact(it.viewCount) : null;
   it.time = CG.timeAgo(p.created_at); it.created_at = p.created_at;
+  if (keepLocal) for (var k in keepLocal) it[k] = keepLocal[k];
   return it;
 };
 CG.mapItems = function (arr) { return (arr || []).map(CG.mapItem).filter(Boolean); };
@@ -186,33 +194,216 @@ CG.setMe = function (u) {
   }
 };
 
+/* ---- Saved data: instant open (2026-12-21) -------------------------------
+   Render's free API sleeps after ~15 min and waking takes up to a minute.
+   Instead of staring at "Waking up the server…" on every open, the last
+   data this phone loaded is kept in localStorage and painted immediately;
+   the fresh load runs behind it and replaces it when it lands (js/auth.js
+   CG.enterApp). The waking screen is only for the very first open / no
+   saved data. This is plain on-phone caching of the user's OWN data — the
+   server still sleeps whenever nobody is using the app, nothing keeps it
+   awake.
+   - One entry per user id, plus a "last user" pointer (the id is not known
+     until /auth/me answers, which is the slow call we are hiding). Saving
+     deletes every OTHER user's entry, logout/session-end deletes it all,
+     and a fresh /auth/me that names a different user discards the saved
+     paint and loads properly — so one account's feed can never stick
+     around under another.
+   - What is saved: the mapped feed / stories / reels / explore / own
+     profile items (one copy per post, lists are id arrays), the inbox
+     LIST (previews only, never chat threads), notifications, avatars /
+     follows / verified for the people in those lists, and the user's own
+     profile fields the app renders (no email, no tokens — tokens have
+     their own key in js/api.js). Capped well under the localStorage quota,
+     shrinking the lists rather than failing if a big account overflows.
+   - Stories older than 24h are dropped on restore, relative times are
+     recomputed, and anything saved over 30 days ago is ignored. */
+(function () {
+  var PREFIX = 'chaosgram-cache-v1:';
+  var LAST = PREFIX + 'last-user';
+  var MAX_CHARS = 1200000;                 /* ~2.4MB as UTF-16, quota is ~5MB */
+  var LEVELS = [
+    {feed:40, reels:40, explore:60, profileItems:100, stories:60, conversations:100, notifications:50},
+    {feed:25, reels:20, explore:30, profileItems:60,  stories:40, conversations:50,  notifications:30},
+    {feed:15, reels:10, explore:0,  profileItems:30,  stories:30, conversations:30,  notifications:0}
+  ];
+  var USER_FIELDS = ['id','username','display_name','avatar_url','bio','posts_count',
+    'followers_count','following_count','is_verified','verified','language',
+    /* own optional audience fields: Edit profile must not open blank and
+       wipe them on a save made while the server is still waking */
+    'birth_year','gender','country','city'];
+
+  function keyFor(id) { return PREFIX + String(id); }
+  function keys() {
+    var out = [];
+    try { for (var i = 0; i < localStorage.length; i++) {
+      var k = localStorage.key(i);
+      if (k && k.indexOf(PREFIX) === 0) out.push(k);
+    } } catch (e) {}
+    return out;
+  }
+
+  /* no id = everything (logout); an id = just that user (+ pointer if his) */
+  CG.clearCache = function (id) {
+    try {
+      if (id == null) { keys().forEach(function (k) { localStorage.removeItem(k); }); return; }
+      localStorage.removeItem(keyFor(id));
+      if (localStorage.getItem(LAST) === String(id)) localStorage.removeItem(LAST);
+    } catch (e) {}
+  };
+
+  function snapshot(lim) {
+    var items = {}, people = {};
+    function ids(list, n) {
+      return (list || []).slice(0, n).map(function (it) {
+        if (!items[it.id]) {
+          var copy = {};
+          for (var k in it) if (k !== '_localAt') copy[k] = it[k];
+          items[it.id] = copy;
+        }
+        people[it.user] = true;
+        return it.id;
+      });
+    }
+    var stories = (CG.D.stories || []).slice(0, lim.stories);
+    var conversations = (CG.D.conversations || []).slice(0, lim.conversations);
+    var notifications = (CG.D.notifications || []).slice(0, lim.notifications);
+    stories.forEach(function (s) { people[s.user] = true; });
+    conversations.forEach(function (c) { people[c.username] = true; });
+    notifications.forEach(function (n) { if (n.actor_username) people[n.actor_username] = true; });
+    people[CG.ME] = true;
+    var user = {};
+    USER_FIELDS.forEach(function (f) { if (CG.user[f] !== undefined) user[f] = CG.user[f]; });
+    var data = {
+      v:1, savedAt:Date.now(), user:user, items:items,
+      feed:ids(CG.D.feed, lim.feed), feedFallback:!!CG.D.feedFallback,
+      reels:ids(CG.D.reels, lim.reels), explore:ids(CG.D.explore, lim.explore),
+      profileItems:ids(CG.D.profileItems, lim.profileItems),
+      stories:stories, conversations:conversations,
+      notifications:notifications, unread:CG.D.unread || 0,
+      avatars:{}, follows:{}, verified:{}
+    };
+    /* people() ran during ids() too, so prune the lookup maps last */
+    Object.keys(people).forEach(function (u) {
+      if (u in CG.avatars) data.avatars[u] = CG.avatars[u];
+      if (u in CG.follows) data.follows[u] = CG.follows[u];
+      if (u in CG.VERIFIED) data.verified[u] = CG.VERIFIED[u];
+    });
+    return data;
+  }
+
+  CG.saveCache = function () {
+    if (!CG.user || CG.user.id == null) return;
+    var mine = keyFor(CG.user.id);
+    keys().forEach(function (k) {          /* only this account lives on the phone */
+      if (k !== mine && k !== LAST) try { localStorage.removeItem(k); } catch (e) {}
+    });
+    for (var i = 0; i < LEVELS.length; i++) {
+      var text;
+      try { text = JSON.stringify(snapshot(LEVELS[i])); } catch (e) { return; }
+      if (text.length > MAX_CHARS && i < LEVELS.length - 1) continue;
+      try {
+        localStorage.setItem(mine, text);
+        localStorage.setItem(LAST, String(CG.user.id));
+        return;
+      } catch (e) { /* quota: fall through to the smaller snapshot */ }
+    }
+    CG.clearCache(CG.user.id);             /* could not save: no half-stale entry */
+  };
+
+  /* id given (just logged in) = only that user's; none = the last user */
+  CG.readCache = function (id) {
+    try {
+      if (id == null) id = localStorage.getItem(LAST);
+      if (id == null || id === '') return null;
+      var data = JSON.parse(localStorage.getItem(keyFor(id)) || 'null');
+      if (!data || data.v !== 1 || !data.user || String(data.user.id) !== String(id) ||
+          !data.user.username || Date.now() - (data.savedAt || 0) > 30 * 864e5) {
+        CG.clearCache(id);
+        return null;
+      }
+      return data;
+    } catch (e) { return null; }
+  };
+
+  CG.restoreCache = function (data) {
+    if (!data) return false;
+    try {
+      CG.avatars = data.avatars || {}; CG.follows = data.follows || {};
+      CG.VERIFIED = data.verified || {};
+      CG.setMe(data.user);
+      CG.items = {};
+      Object.keys(data.items || {}).forEach(function (id) {
+        var it = data.items[id];
+        if (!it || it.id == null) return;
+        it.own = it.user === CG.ME;
+        it.time = CG.timeAgo(it.created_at);   /* "5 min ago" must age honestly */
+        CG.items[id] = it;
+      });
+      function list(ids) {
+        return (ids || []).map(function (id) { return CG.items[id]; }).filter(Boolean);
+      }
+      var dayAgo = Date.now() - 864e5;
+      CG.D = {
+        feed:list(data.feed), feedFallback:!!data.feedFallback,
+        stories:(data.stories || []).filter(function (s) {
+          var t = s.created_at ? new Date(s.created_at).getTime() : 0;
+          return !t || t > dayAgo;             /* expired stories stay expired */
+        }),
+        reels:list(data.reels), explore:list(data.explore),
+        conversations:data.conversations || [], profileItems:list(data.profileItems),
+        notifications:data.notifications || [], unread:data.unread || 0
+      };
+      return true;
+    } catch (e) { return false; }
+  };
+
+  /* likes/messages seen since the last load are in the snapshot too, if he
+     just closes the app (Android kills PWAs without much warning) */
+  try {
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden && CG.user) CG.saveCache();
+    });
+    window.addEventListener('pagehide', function () { if (CG.user) CG.saveCache(); });
+  } catch (e) {}
+})();
+
 /* One load for the whole app. Individual failures leave that page empty
    (with its empty state) instead of killing the whole app. */
 CG.loadAll = function () {
-  function soft(p, fallback) { return p.catch(function (e) { if (e.status === 401) throw e; return fallback; }); }
+  CG._loadingSince = Date.now();   /* taps after this beat this snapshot (mapItem) */
+  /* a section that fails keeps what is already on screen (the saved paint)
+     instead of blanking that page and then saving the blank over the cache */
+  var failed = {};
+  function soft(name, p, fallback) {
+    return p.catch(function (e) { if (e.status === 401) throw e; failed[name] = true; return fallback; });
+  }
   return Promise.all([
     CG.api('/feed?limit=40'),
-    soft(CG.api('/stories'), {stories:[]}),
-    soft(CG.api('/reels?limit=40'), {reels:[]}),
-    soft(CG.api('/explore?limit=60'), {items:[]}),
-    soft(CG.api('/conversations'), {conversations:[]}),
-    soft(CG.api('/users/' + encodeURIComponent(CG.ME) + '/posts?limit=100'), {posts:[]}),
-    soft(CG.api('/notifications'), {notifications:[], unread_count:0})
+    soft('stories', CG.api('/stories'), {stories:[]}),
+    soft('reels', CG.api('/reels?limit=40'), {reels:[]}),
+    soft('explore', CG.api('/explore?limit=60'), {items:[]}),
+    soft('conversations', CG.api('/conversations'), {conversations:[]}),
+    soft('profileItems', CG.api('/users/' + encodeURIComponent(CG.ME) + '/posts?limit=100'), {posts:[]}),
+    soft('notifications', CG.api('/notifications'), {notifications:[], unread_count:0})
   ]).then(function (r) {
     CG.D.feed = CG.mapItems(r[0].posts); CG.D.feedFallback = !!r[0].fallback;
-    CG.D.stories = (r[1].stories || []).map(function (s) {
+    if (!failed.stories) CG.D.stories = (r[1].stories || []).map(function (s) {
       CG.avatars[s.username] = s.avatar_url ? CG.mediaURL(s.avatar_url) : (CG.avatars[s.username] || null);
       return {id:s.id, user:s.username, img:CG.mediaURL(s.media_url), mediaType:s.media_type, created_at:s.created_at};
     });
-    CG.D.reels = CG.mapItems(r[2].reels);
-    CG.D.explore = CG.mapItems(r[3].items);
-    CG.D.conversations = r[4].conversations || [];
-    CG.D.conversations.forEach(function (c) {
-      CG.avatars[c.username] = c.avatar_url ? CG.mediaURL(c.avatar_url) : (CG.avatars[c.username] || null);
-    });
-    CG.D.profileItems = CG.mapItems(r[5].posts);
-    CG.D.notifications = r[6].notifications || []; CG.D.unread = r[6].unread_count || 0;
-  });
+    if (!failed.reels) CG.D.reels = CG.mapItems(r[2].reels);
+    if (!failed.explore) CG.D.explore = CG.mapItems(r[3].items);
+    if (!failed.conversations) {
+      CG.D.conversations = r[4].conversations || [];
+      CG.D.conversations.forEach(function (c) {
+        CG.avatars[c.username] = c.avatar_url ? CG.mediaURL(c.avatar_url) : (CG.avatars[c.username] || null);
+      });
+    }
+    if (!failed.profileItems) CG.D.profileItems = CG.mapItems(r[5].posts);
+    if (!failed.notifications) { CG.D.notifications = r[6].notifications || []; CG.D.unread = r[6].unread_count || 0; }
+    CG.saveCache();                /* next open paints this instantly */
+  }).finally(function () { CG._loadingSince = 0; });
 };
 /* After an upload / delete / edit: fresh data, same place on screen. */
 CG.reload = function (keepScroll) {

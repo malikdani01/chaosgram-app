@@ -339,10 +339,10 @@ CG.loadDashboard = function () {
 CG.openDashboard = function () {
   var days = 30, tab = 'home', data = null;
   var o = CG.openOverlay('<div class="full db-full">' +
-    '<div class="db-head"><button class="icon-btn" data-act="close" aria-label="Back">' + CG.icon('back', 29, 1.6) + '</button>' +
+    '<div class="db-head"><button class="icon-btn" data-act="close" aria-label="Back">' + CG.icon('backD', 29, 1.45) + '</button>' +
       '<div class="db-title">Your dashboard</div><span class="sp"></span>' +
-      '<button class="icon-btn" id="db-share" aria-label="Share">' + CG.icon('share', 27, 1.6) + '</button>' +
-      '<button class="icon-btn" id="db-info" aria-label="About these numbers">' + CG.icon('info', 26, 1.7) + '</button></div>' +
+      '<button class="icon-btn" id="db-share" aria-label="Share">' + CG.icon('share', 26, 1.6) + '</button>' +
+      '<button class="icon-btn" id="db-info" aria-label="About these numbers">' + CG.icon('info', 24.5, 1.7) + '</button></div>' +
     '<div class="db-tabs" id="db-tabs">' + [['home','Home'],['performance','Performance'],['content','Content'],['audience','Audience']].map(function (t) {
         return '<button data-dbtab="' + t[0] + '"' + (t[0] === 'home' ? ' class="on"' : '') + '>' + t[1] + '</button>'; }).join('') + '</div>' +
     '<div class="scroll db-scroll" id="db-body"></div></div>');
@@ -358,7 +358,7 @@ CG.openDashboard = function () {
     return (v > 0 ? '+' : '') + v.toFixed(1).replace(/\.0$/, '') + '% vs ' + dateText(vs);
   }
   function chart(daily) {
-    var W = 166, H = 74, max = 0;
+    var W = 166, H = 77, max = 0;
     daily.forEach(function (x) { max = Math.max(max, x.views); });
     var pts = daily.map(function (x, i) {
       var px = daily.length > 1 ? i * (W - 2) / (daily.length - 1) + 1 : W / 2;
@@ -366,13 +366,13 @@ CG.openDashboard = function () {
       return px.toFixed(1) + ',' + py.toFixed(1);
     }).join(' ');
     return '<svg class="db-chart" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true">' +
-      '<polyline points="' + pts + '" fill="none" stroke="#d61fd0" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>';
+      '<polyline points="' + pts + '" fill="none" stroke="#cc39cf" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>';
   }
   var TOOLS = [
-    ['status','Account Status','<span class="db-green">' + CG.icon('checkF', 16, 1.8) + '</span>'],
-    ['ads','Ad tools', CG.icon('trend', 17, 1.9)],
-    ['money','Monetisation', CG.icon('money', 18, 1.7)],
-    ['recap','Monthly recap', CG.icon('recap', 17, 1.8)],
+    ['status','Account Status','<span class="db-green">' + CG.icon('checkF', 17.5, 1.8) + '</span>'],
+    ['ads','Ad tools', CG.icon('trend', 15, 1.9)],
+    ['money','Monetisation', CG.icon('money', 16, 1.7)],
+    ['recap','Monthly recap', CG.icon('recap', 19, 1.8)],
     ['competitive','Competitive insights', '<span class="db-tool-sub">Chaosgram</span>'],
     ['scheduled','Scheduled content', CG.icon('calendar', 17, 1.7)]];
   /* Performance / Content / Audience (WA0041/47, WA0051/42, WA0049/44/46/48/43,
@@ -437,7 +437,7 @@ CG.openDashboard = function () {
     var top, bot;
     if (narrow && max > 0) { var pad = Math.max(1, (max - min) * .7, max * .02); top = max + pad; bot = Math.max(0, min - pad); }
     else { top = max || 1; bot = Math.min(0, min); }
-    var W = 324, H = 112;
+    var W = 318, H = 119;
     var pts = vals.map(function (v, i) {
       var x = vals.length > 1 ? i * (W - 2) / (vals.length - 1) + 1 : W / 2;
       var y = H - 2 - (v - bot) / ((top - bot) || 1) * (H - 6);
@@ -448,9 +448,9 @@ CG.openDashboard = function () {
       (narrow ? '' : '<span>' + CG.compact(Math.round((top + bot) / 2)) + '</span>') +
       '<span>' + CG.compact(Math.round(bot)) + '</span></div>' +
       '<div class="db-plot"><svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true">' +
-      '<line x1="0" y1="2" x2="' + W + '" y2="2" stroke="#e6e6e6"/><line x1="0" y1="' + (H / 2) + '" x2="' + W + '" y2="' + (H / 2) + '" stroke="#eeeeee"/>' +
+      '<line x1="0" y1="2" x2="' + W + '" y2="2" stroke="#e6e6e6"/>' + (narrow ? '' : '<line x1="0" y1="' + (H / 2) + '" x2="' + W + '" y2="' + (H / 2) + '" stroke="#eeeeee"/>') +
       '<line x1="0" y1="' + (H - 2) + '" x2="' + W + '" y2="' + (H - 2) + '" stroke="#e6e6e6"/>' +
-      '<polyline points="' + pts + '" fill="none" stroke="#d61fd0" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>' +
+      '<polyline points="' + pts + '" fill="none" stroke="#cc39cf" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>' +
       '<div class="db-xlabels"><span>' + dateText(p.start_date) + '</span><span>' + (mid ? dateText(mid.date) : '') + '</span><span>' + dateText(p.end_date) + '</span></div></div></div>';
   }
   function metricCards(cards, selected, attr) {
@@ -474,13 +474,13 @@ CG.openDashboard = function () {
       '<div class="db-sec">' + secH('Views by content type') + legend('Followers', 'Non-followers') +
         stacked(barRows(p.views_by_type), CG.compact) + '</div>' +
       '<div class="db-sec">' + secH('Interactions by content type') +
-        '<div class="db-pills">' + pills.map(function (x) {
+        '<div class="db-pills db-pills-perf">' + pills.map(function (x) {
           return '<button data-inter="' + x[0] + '"' + (x[0] === inter ? ' class="on"' : '') + '>' +
-                 (x[2] ? CG.icon(x[2], 17, 1.7) : '') + x[1] + '</button>'; }).join('') + '</div>' +
+                 (x[2] ? CG.icon(x[2], 16, 1.7) : '') + x[1] + '</button>'; }).join('') + '</div>' +
         legend('Followers', 'Non-followers') + stacked(barRows((p.interactions || {})[inter]), CG.compact) + '</div>' +
       '<div class="db-sec">' + secH('Profile activity') +
         [['person','Profile visits',act.profile_visits],['extLink','Bio link taps',act.bio_link_taps],['shop','Business address taps',act.business_address_taps]]
-        .map(function (r) { return '<div class="db-act"><span class="db-act-ic">' + CG.icon(r[0], 22, 1.6) + '</span><span>' + r[1] + '</span><b>' + CG.fmt(r[2] || 0) + '</b></div>'; }).join('') +
+        .map(function (r) { return '<div class="db-act"><span class="db-act-ic">' + CG.icon(r[0], 26, 1.6) + '</span><span>' + r[1] + '</span><b>' + CG.fmt(r[2] || 0) + '</b></div>'; }).join('') +
       '</div><div class="db-end"></div>';
     bindDays(); bindInfo();
     body.querySelectorAll('[data-metric]').forEach(function (b) { b.onclick = function () { metric = b.dataset.metric; paint(); }; });
@@ -504,7 +504,7 @@ CG.openDashboard = function () {
           var thumb = CG.thumbURL(src, x.media_type === 'video');
           return '<button class="db-crow" data-crow="' + x.id + '">' +
             '<span class="db-thumb">' + (thumb ? '<img src="' + CG.esc(thumb) + '" alt="" loading="lazy">' : '') +
-              (x.kind === 'reel' ? '<span class="db-thumb-ic">' + CG.icon('reels', 15, 1.8) + '</span>' : '') + '</span>' +
+              (x.kind === 'reel' ? '<span class="db-thumb-ic" aria-hidden="true"></span>' : '') + '</span>' +
             '<span class="db-cmid"><span class="db-age">' + CG.esc(CG.shortTime(x.created_at)) + '</span>' +
               '<span class="db-cnt">' + CG.icon('heart', 16, 1.6) + CG.compact(x.likes || 0) +
               '<i></i>' + CG.icon('comment', 16, 1.6) + CG.compact(x.comments || 0) +
@@ -599,7 +599,7 @@ CG.openDashboard = function () {
     if (!data) { body.innerHTML = '<div class="empty" style="padding:44px"><div class="spinner small"></div></div>'; return; }
     var p = data.period || {};
     body.innerHTML =
-      '<div class="db-sum-head"><h2>Summary</h2><button id="db-days">' + days + ' days ' + CG.icon('chevP', 13, 2.4) + '</button></div>' +
+      '<div class="db-sum-head db-home-head"><h2>Summary</h2><button id="db-days">' + days + ' days ' + CG.icon('chevP', 13, 2.4) + '</button></div>' +
       '<div class="db-cards">' +
         '<div class="db-card db-views"><span class="db-lab">Views</span>' +
           '<b class="db-num">' + CG.fmt(p.views || 0) + '</b>' +

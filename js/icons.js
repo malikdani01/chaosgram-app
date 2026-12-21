@@ -139,6 +139,9 @@ music:'<path d="M9 18.5V6l11-2.2v12.4"/><circle cx="6.2" cy="18.5" r="2.9"/><cir
 edits:'<rect x="3" y="3" width="18" height="18" rx="5"/><path d="m10 8.5 6 3.5-6 3.5Z"/>',
 play:'<path fill="currentColor" stroke="none" d="M7 4.8v14.4c0 .8.9 1.3 1.6.9l11-7.2c.6-.4.6-1.3 0-1.7l-11-7.2c-.7-.5-1.6 0-1.6.8Z"/>',
 back:'<path d="M19 12H5.5M11 5.5 4.5 12l6.5 6.5"/>',
+/* Dashboard back only (v49 ref): flatter than generic back - ink x15.3,
+   20.2x15.3 CSS at 390 (head pl9 + button pad2 + 29px box), title x66. */
+backD:'<path stroke-width="1.45" d="M19.6 12H4.3M10.8 6.3 4.3 12l6.5 5.7"/>',
 x:'<path d="m5.5 5.5 13 13M18.5 5.5l-13 13"/>',
 check:'<path d="m4.5 12.5 5 5 10-11"/>',
 camera:'<rect x="3" y="7" width="18" height="13.5" rx="3.5"/><circle cx="12" cy="13.8" r="3.6"/><path d="M8.5 7 10 4.2h4L15.5 7"/>',

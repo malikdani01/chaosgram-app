@@ -602,8 +602,8 @@
         '<small>' + CG.compact(it.views_count) + ' views · ' + CG.compact(it.likes_count) + ' likes' +
         (it.created_at ? ' · ' + dateText(it.created_at) : '') + '</small>' +
         '<div class="adm-img-btns">' +
-        '<button class="adm-chip-btn" data-adm="content-hide" data-id="' + esc(it.id) + '">' +
-        (it.is_hidden ? 'Show' : 'Hide') + '</button>' +
+        (A.ctype === 'stories' ? '' : '<button class="adm-chip-btn" data-adm="content-hide" data-id="' + esc(it.id) + '">' +
+        (it.is_hidden ? 'Show' : 'Hide') + '</button>') +
         '<button class="adm-chip-btn danger" data-adm="content-delete" data-id="' + esc(it.id) + '">Delete</button>' +
         '</div></div></div>';
     }).join('') + '</div>';

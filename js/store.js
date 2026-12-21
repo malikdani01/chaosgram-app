@@ -78,6 +78,15 @@ CG.cld = function (u, t) {
   return u.slice(0, i + 8) + t + '/' + rest;
 };
 CG.isVideoURL = function (u) { return /\/video\/upload\//.test(u || '') || /\.(mp4|mov|webm|m4v)(\?|$)/i.test(u || ''); };
+/* Media kisam ek hi jagah tay hoti hai (v54): API media_type / cache ka
+   mediaType agar sahi 'video' ya 'image' hai to wahi, warna (field ghayab,
+   purana cache, ajeeb value) URL se pehchano - Cloudinary /video/upload/
+   ya .mp4/.mov/.webm/.m4v. Is se koi video ghalti se photo nahi banti. */
+CG.normMediaType = function (t, src) {
+  t = String(t || '').toLowerCase();
+  if (t === 'video' || t === 'image') return t;
+  return CG.isVideoURL(src) ? 'video' : 'image';
+};
 /* Video ka pehla frame, photo ki tarah. Cloudinary par hi mumkin hai. */
 CG.posterURL = function (u, t) {
   if (!u || u.indexOf('res.cloudinary.com/') < 0) return '';
@@ -145,7 +154,7 @@ CG.mapItem = function (p) {
   it.id = p.id; it.kind = p.kind; it.user = p.username; it.own = p.username === CG.ME;
   var src = CG.mediaURL(p.media_url);
   if (it.src && it.src !== src) { it.mediaWidth = 0; it.mediaHeight = 0; }  /* media replaced */
-  it.src = src; it.mediaType = p.media_type || 'image';
+  it.src = src; it.mediaType = CG.normMediaType(p.media_type || p.mediaType, src);
   /* natural ratio: API dimensions win; absent fields keep anything already
      learned on this phone (components.js CG.ratioFor) */
   if (p.media_width > 0 && p.media_height > 0) {
@@ -341,6 +350,7 @@ CG.setMe = function (u) {
         var it = data.items[id];
         if (!it || it.id == null) return;
         it.own = it.user === CG.ME;
+        it.mediaType = CG.normMediaType(it.mediaType || it.media_type, it.src); /* purana cache bhi sahi */
         it.time = CG.timeAgo(it.created_at);   /* "5 min ago" must age honestly */
         CG.items[id] = it;
       });

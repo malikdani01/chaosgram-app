@@ -1,9 +1,9 @@
 /* MAIN PAGE 1 — Home (light; WA0022 layout re-measured 2026-12-20 at 390 CSS:
    header glyphs cy27, logo centred + small chevron, story rings O93 pitch 103,
-   own O78.5, white post header 50 with O35 ring / Follow pill 70x29 / 2-line
-   menu. Dark reference translated to Ammar's confirmed light theme; the post
-   header stays a separate white row, as in his light reference, with the
-   WA0022 geometry inside it.)
+   own O78.5, post header 50 with O35 ring / Follow pill 70x29 / 2-line
+   menu. Dark reference translated to Ammar's confirmed light theme.
+   v54 (Ammar): post header har post par - photo aur video dono - media ke
+   upar clean overlay hai; Home par alag white row khatam.)
    Data: GET /feed + GET /stories. The backend feed is followed + own posts
    (all-posts fallback only when that is empty), so the Follow pill appears
    exactly when an author is not followed — nothing is inserted into the feed. */

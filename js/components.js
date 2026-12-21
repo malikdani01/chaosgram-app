@@ -233,31 +233,42 @@ CG.postMeta = function (p, home) {
       ? '<div class="time">' + CG.esc(CG.longTime(p.created_at)) + '</div>' : '') + '</div>';
 };
 
-/* Home feed post. PHOTO: separate white header row above full-width
-   natural-ratio media, exactly as before. VIDEO (Ammar, 2026-12-21, from
-   WA0022): the same header OVERLAYS the top of the video - no white row,
-   no white circle/halo behind the avatar, name or blue tick (see the
-   .post-head.ov rules in styles.css). Same measured geometry both ways
-   (O35 ring x10, name x53, Follow pill 70x29.5, 2-line menu 18/12.5
-   left-aligned), same working taps: profile, follow, menu, double-tap
-   like through the empty parts of the overlay, muted autoplay video.
-   No audio/sub line - Ammar approved the clean single-row preview, and
-   audio labels stay on Reels/Posts. WA0022: a Follow pill sits before the
-   menu ONLY when the author is not followed (in the real feed that is the
-   backend's empty-feed fallback; followed and own posts never show it).
-   It is the real backend follow (CG.toggleFollow): the pill flips to
-   Following on tap, and on the next load it is gone. */
+/* Home feed post (Ammar, 2026-12-21, v54): SAARI posts - photo aur video
+   dono - par wahi clean header media ke upar OVERLAY hai, jo pehle sirf
+   video par tha. Home par alag white header row ab bilkul nahi hai.
+   Wajah jo live par white row dikh raha tha: yahan shart thi
+   mediaType === 'video' ? overlay : white row, aur /feed sirf kind='post'
+   deta hai jab ke video upload default reel banta hai - yani Home ki
+   posts aam taur par photos thin, is liye har post par white row aata tha.
+   Video wala rasta khud theek tha (API media_type bhejta hai, cache
+   mediaType sambhalta hai); ab wo shart hi khatam hai, to cached aur API
+   dono data par har Home post par overlay aayega. Media ki kisam sirf
+   media element / ratio / autoplay ke liye rehti hai (store.js usay
+   normalize bhi karta hai agar field ghayab ho).
+   CLEAN overlay, jaisa manzoor hua tha: no white row, no white circle/halo
+   behind the avatar, name or blue tick (see the .post-head.ov rules in
+   styles.css), masked gradient ring with a truly transparent gap, white
+   name, transparent Follow pill, white 2-line menu (left-aligned, top
+   line lambi), aur sirf ek subtle top shade taake halki photo par bhi
+   white name parha jaye. Same measured geometry (O35 ring x10, name x53,
+   Follow pill 70x29.5), same working taps: profile, follow, menu,
+   double-tap like on the media, natural ratio, v53 autoplay/muted
+   toggles. No audio/sub line. WA0022: a Follow pill sits before the menu
+   ONLY when the author is not followed. It is the real backend follow
+   (CG.toggleFollow): the pill flips to Following on tap, and on the next
+   load it is gone.
+   SIRF Home: CG.postCard sirf js/pages/home.js bulata hai. Posts scroll
+   page (CG._postsItem), profile aur detail apna purana header rakhte hain. */
 CG.postCard = function (p) {
-  var video = p.mediaType === 'video';
   var follow = CG.on('home_show_follow_pill') && CG.on('feature_follows') && p.user !== CG.ME && !CG.follows[p.user]
     ? '<button class="follow post-follow" data-act="follow" data-user="' + CG.esc(p.user) + '">Follow</button>' : '';
-  var head = '<div class="post-head' + (video ? ' ov' : '') + '"><div class="ring" data-act="user" data-user="' + CG.esc(p.user) + '"><img src="' + CG.avatarOf(p.user) + '" alt=""></div>' +
+  var head = '<div class="post-head ov"><div class="ring" data-act="user" data-user="' + CG.esc(p.user) + '"><img src="' + CG.avatarOf(p.user) + '" alt=""></div>' +
       '<div class="u" data-act="user" data-user="' + CG.esc(p.user) + '">' + CG.esc(p.user) + CG.verified(p.user) + '</div>' +
       follow +
       '<button class="icon-btn" data-act="menu" data-id="' + p.id + '" aria-label="More options">' + CG.icon('linesH', 30, 1.8) + '</button></div>';
   var media = CG.mediaBox(p, 'post-media', 'data-dbl="' + p.id + '"');
   return '<article class="post" data-post="' + p.id + '">' +
-    (video ? '<div class="post-media-wrap">' + media + head + '</div>' : head + media) +
+    '<div class="post-media-wrap">' + media + head + '</div>' +
     CG.postActions(p, false, true) + CG.postMeta(p, true) + '</article>';
 };
 

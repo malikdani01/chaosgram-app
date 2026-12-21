@@ -20,7 +20,7 @@
  * and his login tokens in localStorage — the service worker touches
  * neither, so updates cannot wipe his data or log him out. */
 'use strict';
-var VERSION = 'chaosgram-v53-admin-full-controls';
+var VERSION = 'chaosgram-v54-home-overlay-all';
 var CODE_DEADLINE_MS = 1500;
 var SHELL = [
   './', 'index.html', 'styles.css', 'manifest.webmanifest',

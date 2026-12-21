@@ -119,9 +119,11 @@ input,textarea{font-family:inherit;color:var(--text)}
    size): row 50 so the O35 ring sits 7.5 in, exactly the reference avatar
    y190.1 under a 183 top; ring x9.8, username x52.8 (13.5/600 = its 95.9
    width in Inter), Follow pill 70x29.4 r8 x279, 2-line menu glyph 18
-   x360.6-378.6. Reference header overlays a tall dark video; Ammar's light
-   theme keeps the separate white row with this geometry inside it.
-   Pill outline white-on-dark -> dark hairline on white, never a blue fill. */
+   x360.6-378.6. Reference header overlays a tall dark video; v54 mein
+   Ammar ne wahi overlay Home ki SAARI posts (photo + video) par kar diya -
+   ye geometry ab sirf overlay ke andar hai, white row Home par nahi.
+   (.post-follow ki neeche wali saadi shakal doosri jagah ke liye hai;
+   overlay usay transparent + white outline kar deta hai, kabhi blue fill nahi.) */
 #page-home .post-head{height:50px;padding:0 6px 0 10px;gap:8px}
 #page-home .post-head .ring{width:35px;height:35px;padding:1.8px}
 #page-home .post-head .u{font-size:13.5px;font-weight:600;letter-spacing:-.35px;margin-left:-1px}
@@ -129,24 +131,27 @@ input,textarea{font-family:inherit;color:var(--text)}
 #page-home .post-head .icon-btn{padding:0}
 .post-follow{min-width:70px;height:29.5px;padding:0 13px;border-radius:8px;background:#fff;color:#000;border:1px solid rgba(0,0,0,.28);font-size:13.5px;font-weight:600;letter-spacing:-.2px}
 .post-follow.following{background:#efefef;color:#000;border-color:transparent}
-/* Home VIDEO overlay (Ammar 2026-12-21; WA0022 pixels, 716px scale .5447,
+/* Home overlay - photo + video dono (Ammar 2026-12-21 v54; WA0022 pixels, 716px scale .5447,
    media top y183): ring O34.9 x9.8, +7.1 from the media top, ring ~2.1 then
-   a ~1.1 CLEAR gap (the dark video shows through - sampled x22-23 img is
-   video colour, never white) then the photo; name x52.8 white, Follow pill
+   a ~1.1 CLEAR gap (the media shows through - sampled x22-23 img is
+   media colour, never white) then the avatar; name x52.8 white, Follow pill
    70x29.4 r8 transparent inside (interior pixel == media pixel) with a ~1px
    white outline, menu 18/12.5 left-aligned x360.6-378.6 white. The h50 row
    already centres all of that (avatar +7.5), so only the surface changes.
    CLEAN, as he asked: no white background, no white gap circle, no halo or
    shadow blob behind name/tick/menu, no text-shadow at all. The one aid is
-   a very subtle top shade (.24 -> 0 over 78px) so white text survives a
-   bright video; on a dark video like the reference it is invisible.
+   a subtle top shade (.42 -> .22 at 55% -> 0 over 90px; v54 mein .24 se
+   barhaya kyun ke halki/safed photo par white name ghul raha tha - harness
+   mein sab se halki sample photo par naapa) taake white name/Follow/menu
+   har photo par parhe jayein; dark media par ye takreeban ghayab hai, aur
+   koi sakht kinara nahi - neeche aate aate khatam ho jata hai.
    The ring is a masked gradient annulus, NOT a gradient disc under a
    white-bordered photo (that white border was the white circle he saw):
-   the hole is truly transparent, so the video itself is the gap. */
+   the hole is truly transparent, so the media itself is the gap. */
 .post-media-wrap{position:relative}
 .post-media-wrap .post-media{background:#141414} /* loading frame, never a white flash under white text */
 #page-home .post-head.ov{position:absolute;top:0;left:0;right:0;z-index:3;background:transparent;color:#fff;pointer-events:none}
-#page-home .post-head.ov::before{content:'';position:absolute;top:0;left:0;right:0;height:78px;z-index:-1;background:linear-gradient(to bottom,rgba(0,0,0,.24),rgba(0,0,0,0));pointer-events:none}
+#page-home .post-head.ov::before{content:'';position:absolute;top:0;left:0;right:0;height:90px;z-index:-1;background:linear-gradient(to bottom,rgba(0,0,0,.42),rgba(0,0,0,.22) 55%,rgba(0,0,0,0));pointer-events:none}
 #page-home .post-head.ov [data-act]{pointer-events:auto}
 #page-home .post-head.ov .ring{position:relative;padding:0;background:transparent}
 #page-home .post-head.ov .ring::before{content:'';position:absolute;inset:0;border-radius:50%;background:linear-gradient(45deg,#f07d2e 0%,#ee7236 14%,#e64a3d 32%,#db2a4b 54%,#d11d74 84%,#c2186e 100%);-webkit-mask:radial-gradient(circle farthest-side,transparent calc(100% - 2.1px),#000 calc(100% - 2px));mask:radial-gradient(circle farthest-side,transparent calc(100% - 2.1px),#000 calc(100% - 2px))}

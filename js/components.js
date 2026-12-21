@@ -1,5 +1,18 @@
 /* Chaosgram — shared components used by the 5 main pages and supporting views.
    New pages Ammar sends later should reuse these (post card, tile, follow, media). */
+/* Admin app-control config, read defensively: CG.brand (js/admin.js) may not
+   carry a key yet (old cached config, older server), so a bool is ON unless
+   it is exactly false, a text falls back when empty, a number when not > 0.
+   With every key at its default the measured look is byte-for-byte the same. */
+CG.on = function (k) { return !CG.brand || CG.brand[k] !== false; };
+CG.txt = function (k, fb) {
+  var v = CG.brand && CG.brand[k];
+  return typeof v === 'string' && v.trim() ? v : fb;
+};
+CG.num = function (k, fb) {
+  var n = Number(CG.brand && CG.brand[k]);
+  return n > 0 ? Math.floor(n) : fb;
+};
 CG.media = function (item, cls, attrs) {
   cls = cls || ''; attrs = attrs || '';
   if (item.mediaType === 'video') {
@@ -156,11 +169,13 @@ CG.followBtn = function (user) {
 };
 
 CG.likeBtn = function (item, size) {
+  if (!CG.on('feature_likes')) return '';
   var on = CG.isLiked(item.id);
   return '<button class="' + (on ? 'liked' : '') + '" data-act="like" data-id="' + item.id + '" data-size="' + (size || 28) +
          '" aria-label="Like">' + CG.icon(on ? 'heartF' : 'heart', size || 28, 1.6) + '</button>';
 };
 CG.saveBtn = function (item, size, kind) {
+  if (!CG.on('feature_saves')) return '';
   var on = CG.isSaved(item.id);
   return '<button data-act="save" data-id="' + item.id + '" data-size="' + (size || 27) + '"' + (kind ? ' data-bm="' + kind + '"' : '') + ' aria-label="Save">' +
          CG.icon(kind === 'p' ? (on ? 'bookmarkPF' : 'bookmarkP') : (on ? 'bookmarkF' : 'bookmark'), size || 27, 1.6) + '</button>';
@@ -169,26 +184,41 @@ CG.saveBtn = function (item, size, kind) {
 /* Action row (light reference 2026-12-20): like, comment, repost, share with
    counts BESIDE the icons (4.4K / 52 / 88 / 221), bookmark far right.
    0 = no number. No separate "X likes" line anywhere. */
-CG.postActions = function (p, posts) {  /* posts = Posts-page measured glyphs only */
-  function cnt(kind, n) { return '<span class="cnt" data-' + kind + '-count="' + p.id + '">' + CG.countText(n) + '</span>'; }
+CG.postActions = function (p, posts, home) {  /* posts = Posts-page measured glyphs only; home = the Home feed card */
+  /* home_show_counts off drops the count spans themselves (Home only - the
+     Posts page and post detail keep theirs), so a later paintCounts has
+     nothing to write a number back into */
+  var counts = !home || CG.on('home_show_counts');
+  function cnt(kind, n) { return counts ? '<span class="cnt" data-' + kind + '-count="' + p.id + '">' + CG.countText(n) + '</span>' : ''; }
   var liked = CG.isLiked(p.id);
   return '<div class="actions">' +
-    '<button class="' + (liked ? 'liked' : '') + '" data-act="like" data-id="' + p.id + '" data-size="27" aria-label="Like">' +
-      CG.icon(liked ? 'heartF' : 'heart', 27, 1.7) + cnt('like', p.likes) + '</button>' +
-    '<button data-act="comments" data-id="' + p.id + '" aria-label="Comments">' + CG.icon(posts ? 'commentP' : 'comment', 26, 1.7) + cnt('comment', p.comments) + '</button>' +
-    '<button class="' + (p.reposted ? 'reposted' : '') + '" data-act="repost" data-id="' + p.id + '" data-size="26" aria-label="Repost">' +
-      CG.icon('repost', 26, p.reposted ? 2.2 : 1.7) + cnt('repost', p.reposts) + '</button>' +
-    '<button data-act="share" data-id="' + p.id + '" aria-label="Share">' + CG.icon('send', 26, 1.7) + cnt('share', p.shares) + '</button>' +
+    (CG.on('feature_likes')
+      ? '<button class="' + (liked ? 'liked' : '') + '" data-act="like" data-id="' + p.id + '" data-size="27" aria-label="Like">' +
+          CG.icon(liked ? 'heartF' : 'heart', 27, 1.7) + cnt('like', p.likes) + '</button>' : '') +
+    (CG.on('feature_comments')
+      ? '<button data-act="comments" data-id="' + p.id + '" aria-label="Comments">' + CG.icon(posts ? 'commentP' : 'comment', 26, 1.7) + cnt('comment', p.comments) + '</button>' : '') +
+    (CG.on('feature_reposts')
+      ? '<button class="' + (p.reposted ? 'reposted' : '') + '" data-act="repost" data-id="' + p.id + '" data-size="26" aria-label="Repost">' +
+          CG.icon('repost', 26, p.reposted ? 2.2 : 1.7) + cnt('repost', p.reposts) + '</button>' : '') +
+    (CG.on('feature_shares')
+      ? '<button data-act="share" data-id="' + p.id + '" aria-label="Share">' + CG.icon('send', 26, 1.7) + cnt('share', p.shares) + '</button>' : '') +
     '<span class="sp"></span>' + CG.saveBtn(p, 25, posts ? 'p' : null) + '</div>';
 };
 CG.commentsLabel = function (n) {
   return n ? 'View all ' + CG.fmt(n) + (n === 1 ? ' comment' : ' comments') : 'Add a comment…';
 };
-CG.postMeta = function (p) {
+/* the dim line under the caption; on Home with counts off it carries no
+   number either, just the way into the comments */
+CG.commentsDim = function (n, home) {
+  return home && !CG.on('home_show_counts')
+    ? (n ? 'View comments' : 'Add a comment…') : CG.commentsLabel(n);
+};
+CG.postMeta = function (p, home) {
   return '<div class="post-meta">' +
     (p.caption ? '<div class="cap"><b>' + CG.esc(p.user) + '</b> ' + CG.esc(p.caption) + '</div>' : '') +
-    '<button class="dim" data-act="comments" data-id="' + p.id + '">' +
-      CG.commentsLabel(p.comments) + '</button>' +
+    (CG.on('feature_comments')
+      ? '<button class="dim" data-act="comments" data-id="' + p.id + '">' +
+          CG.commentsDim(p.comments, home) + '</button>' : '') +
     '<div class="time">' + CG.esc(CG.longTime(p.created_at)) + '</div></div>';
 };
 
@@ -208,7 +238,7 @@ CG.postMeta = function (p) {
    Following on tap, and on the next load it is gone. */
 CG.postCard = function (p) {
   var video = p.mediaType === 'video';
-  var follow = p.user !== CG.ME && !CG.follows[p.user]
+  var follow = CG.on('home_show_follow_pill') && p.user !== CG.ME && !CG.follows[p.user]
     ? '<button class="follow post-follow" data-act="follow" data-user="' + CG.esc(p.user) + '">Follow</button>' : '';
   var head = '<div class="post-head' + (video ? ' ov' : '') + '"><div class="ring" data-act="user" data-user="' + CG.esc(p.user) + '"><img src="' + CG.avatarOf(p.user) + '" alt=""></div>' +
       '<div class="u" data-act="user" data-user="' + CG.esc(p.user) + '">' + CG.esc(p.user) + CG.verified(p.user) + '</div>' +
@@ -217,7 +247,7 @@ CG.postCard = function (p) {
   var media = CG.mediaBox(p, 'post-media', 'data-dbl="' + p.id + '"');
   return '<article class="post" data-post="' + p.id + '">' +
     (video ? '<div class="post-media-wrap">' + media + head + '</div>' : head + media) +
-    CG.postActions(p) + CG.postMeta(p) + '</article>';
+    CG.postActions(p, false, true) + CG.postMeta(p, true) + '</article>';
 };
 
 /* 3-column grid tile (Search + Profile): 128.5 x 172, gap 2.2.
@@ -242,7 +272,10 @@ CG.registerPostList = function (items) {
 };
 CG.tile = function (item, opts) {
   opts = opts || {};
-  var views = opts.viewsAlways ? CG.compact(item.viewCount || 0)
+  /* hideViews must win over the reel-only default below, or a grid with
+     views switched off would still number its reels */
+  var views = opts.hideViews ? null
+            : opts.viewsAlways ? CG.compact(item.viewCount || 0)
             : opts.reelViews && item.kind === 'reel' ? CG.compact(item.viewCount || 0)
             : item.kind === 'reel' && item.viewCount > 0 ? CG.compact(item.viewCount) : null;
   var act = opts.postsList ? 'posts' : opts.reelNav && item.kind === 'reel' ? 'open-reel' : 'detail';
@@ -337,7 +370,7 @@ CG.VERIFIED = CG.VERIFIED || {};  /* filled ONLY from an API verified flag — n
    measured 21px on the 716px shot = O11.4 CSS, 5.4 after the name.
    Home feed keeps the blue #0099ff seal with white tick. */
 CG.verified = function (user, variant) {
-  if (!CG.VERIFIED[user]) return '';
+  if (!CG.on('show_verified_ticks') || !CG.VERIFIED[user]) return '';
   var white = variant === 'white';
   return '<span class="vbadge' + (white ? ' white' : '') + '" role="img" aria-label="Verified">' +
          CG.icon('verified', white ? 13 : 14, 1.8) + '</span>';

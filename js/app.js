@@ -16,7 +16,8 @@ CG.renderNav = function () {
   var nav = document.getElementById('nav');
   nav.classList.toggle('dark', CG.current === 'reels');   /* Reels dark, rest light */
   nav.innerHTML = CG.NAV.filter(function (n) {
-    return (n.name !== 'reels' || CG.feat('reels')) && (n.name !== 'inbox' || CG.feat('messages'));
+    return (n.name !== 'reels' || CG.feat('reels')) && (n.name !== 'inbox' || CG.feat('messages')) &&
+           (n.name !== 'search' || CG.on('feature_search'));
   }).map(function (n) {
     return '<button class="n" data-nav="' + n.name + '" aria-label="' + n.name + '">' +
            (CG.current === n.name ? n.on() : n.off()) +
@@ -48,7 +49,8 @@ CG.route = function () {
   var name = (location.hash.replace('#/', '') || 'home').split('?')[0];
   if (name === 'admin' || name === 'admin-setup') { CG.openAdminRoute(name); return; }
   if (CG.hideAdmin) CG.hideAdmin();
-  if ((name === 'reels' && !CG.feat('reels')) || (name === 'inbox' && !CG.feat('messages'))) name = 'home';
+  if ((name === 'reels' && !CG.feat('reels')) || (name === 'inbox' && !CG.feat('messages')) ||
+      (name === 'search' && !CG.on('feature_search'))) name = 'home';
   if (!CG.pages[name]) name = 'home';
   CG.current = name;
   CG.NAV.forEach(function (n) {
@@ -75,7 +77,7 @@ CG.paintCounts = function (id) {
   /* "View all X comments" under the caption is a count too — without this
      it kept the old number after posting a comment */
   document.querySelectorAll('.post-meta .dim[data-id="' + id + '"]').forEach(function (c) {
-    c.textContent = CG.commentsLabel(it.comments);
+    c.textContent = CG.commentsDim(it.comments, !!(c.closest && c.closest('#page-home')));
   });
 };
 CG.paintLike = function (id) {
@@ -97,6 +99,7 @@ CG.paintRepost = function (id) {
 /* Repost: optimistic, server has the last word, failure puts it back.
    Active = deep green + heavier stroke (bright green on the dark Reels rail). */
 CG.toggleRepost = function (id) {
+  if (!CG.on('feature_reposts')) return;
   var it = CG.findItem(id); if (!it) return;
   var on = !it.reposted;
   it.reposted = on; it.reposts = Math.max(0, (it.reposts || 0) + (on ? 1 : -1)); it._localAt = Date.now(); CG.paintRepost(id);
@@ -114,6 +117,7 @@ CG.toggleRepost = function (id) {
 };
 /* Optimistic, then the server has the last word; a failure puts it back. */
 CG.setLike = function (id, on) {
+  if (!CG.on('feature_likes')) return;
   var it = CG.findItem(id); if (!it || it.liked === on) { if (it) CG.paintLike(id); return; }
   it.liked = on; it.likes = Math.max(0, it.likes + (on ? 1 : -1)); it._localAt = Date.now(); CG.paintLike(id);
   CG.api('/posts/' + encodeURIComponent(id) + '/like', {method:on ? 'POST' : 'DELETE', body:on && CG._videoProgressOf ? {video_progress:CG._videoProgressOf(id)} : undefined})
@@ -123,6 +127,7 @@ CG.setLike = function (id, on) {
     });
 };
 CG.toggleSave = function (id) {
+  if (!CG.on('feature_saves')) return;
   var it = CG.findItem(id); if (!it) return;
   var on = !it.saved;
   it.saved = on; it.saves = Math.max(0, (it.saves || 0) + (on ? 1 : -1)); it._localAt = Date.now(); CG.paintSave(id);
@@ -151,7 +156,8 @@ CG.paintSave = function (id) {
   document.querySelectorAll('[data-act="save"][data-id="' + id + '"]').forEach(function (b) {
     var size = +b.dataset.size || 27;
     CG._swapIcon(b, b.dataset.bm === 'r' ? (on ? 'bookmarkRF' : 'bookmarkR') : b.dataset.bm === 'p' ? (on ? 'bookmarkPF' : 'bookmarkP') : (on ? 'bookmarkF' : 'bookmark'), size, 1.7);
-    var p = b.querySelector('p'); if (p) p.textContent = CG.countText(item ? (item.saves || 0) : 0);
+    var p = b.querySelector('p');   /* only the Reels rail has one */
+    if (p) p.textContent = CG.on('reels_show_counts') ? CG.countText(item ? (item.saves || 0) : 0) : '';
   });
 };
 
@@ -237,6 +243,7 @@ document.addEventListener('click', function (e) {
   else if (act === 'notifications') CG.openNotifications();
   else if (act === 'edit') CG.openEdit();
   else if (act === 'share') {
+    if (!CG.on('feature_shares')) return;
     var p = CG.findItem(id);
     CG.share(p ? '@' + p.user + ' on Chaosgram' : 'Chaosgram');
     if (p) CG.api('/posts/' + encodeURIComponent(id) + '/share', {method:'POST'})
@@ -259,11 +266,12 @@ document.addEventListener('click', function (e) {
   else if (act === 'profile-account') {
     CG.sheet('<h2>@' + CG.esc(CG.ME) + '</h2>' +
              '<button class="menu-row" data-act="edit">' + CG.icon('compose', 23, 1.7) + ' Edit profile</button>' +
-             '<button class="menu-row" data-act="saved">' + CG.icon('bookmark', 23, 1.7) + ' Saved</button>' +
+             (CG.on('feature_saves') ? '<button class="menu-row" data-act="saved">' + CG.icon('bookmark', 23, 1.7) + ' Saved</button>' : '') +
              '<button class="menu-row danger" data-act="logout">' + CG.icon('back', 23, 1.7) + ' Log out</button>' +
              '<button class="menu-row" data-act="close">' + CG.icon('x', 23, 1.7) + ' Cancel</button>');
   }
   else if (act === 'profile-note') {
+    if (!CG.on('feature_notes')) return;
     var _n = ''; try { _n = localStorage.getItem('cg-note') || ''; } catch (e) {}
     CG.sheet('<h2>Your note</h2><div class="field"><label>Note</label>' +
       '<input id="note-input" maxlength="60" placeholder="Start your first note..." value="' + CG.esc(_n) + '"></div>' +
@@ -290,8 +298,8 @@ document.addEventListener('click', function (e) {
     CG.sheet((CG.canInstall && CG.canInstall()
                ? '<button class="menu-row" data-act="install">' + CG.icon('plus', 23, 1.7) + ' Install app</button>' : '') +
              '<button class="menu-row" data-act="edit">' + CG.icon('compose', 23, 1.7) + ' Edit profile</button>' +
-             '<button class="menu-row" data-act="saved">' + CG.icon('bookmark', 23, 1.7) + ' Saved</button>' +
-             '<button class="menu-row" data-act="create">' + CG.icon('plus', 23, 1.7) + ' Create</button>' +
+             (CG.on('feature_saves') ? '<button class="menu-row" data-act="saved">' + CG.icon('bookmark', 23, 1.7) + ' Saved</button>' : '') +
+             (CG.on('feature_create_posts') ? '<button class="menu-row" data-act="create">' + CG.icon('plus', 23, 1.7) + ' Create</button>' : '') +
              (CG.feat('highlights') ? '<button class="menu-row" data-act="highlight-new">' + CG.icon('person', 23, 1.7) + ' New highlight</button>' : '') +
              (CG.user && CG.user.is_admin ? '<button class="menu-row" data-act="admin-panel">' + CG.icon('admShield', 23, 1.7) + ' Admin panel</button>' : '') +
              (CG.brand.terms_text ? '<button class="menu-row" data-act="legal" data-k="terms_text">' + CG.icon('info', 23, 1.7) + ' Terms</button>' : '') +
@@ -306,7 +314,7 @@ document.addEventListener('click', function (e) {
 /* double tap / double click to like, with heart pop */
 document.addEventListener('dblclick', function (e) {
   var m = e.target.closest('[data-dbl]');
-  if (!m || e.target.closest('button')) return;
+  if (!m || e.target.closest('button') || !CG.on('feature_likes')) return;
   var id = m.dataset.dbl;
   CG.setLike(id, true);
   var h = document.createElement('div');

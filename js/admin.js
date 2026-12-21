@@ -1,4 +1,5 @@
-/* Chaosgram — dynamic branding + app control config + ADMIN PANEL (v50).
+/* Chaosgram — dynamic branding + app control config + ADMIN PANEL (v51:
+   hamburger sidebar, har app page ka apna alag control page).
    One config drives everything Ammar can change without code:
      GET /api/config  (public) — app name, icon / splash / symbol / logo /
      default avatar, registration, maintenance, feature on/off, texts,
@@ -15,20 +16,48 @@
 (function () {
   var esc = CG.esc;
   var KEY = 'cg-app-config-v1';
-  var FEATURES = ['stories', 'reels', 'messages', 'insights', 'dashboard', 'boost', 'highlights'];
+  var FEATURES = ['stories', 'reels', 'messages', 'insights', 'dashboard', 'boost', 'highlights',
+    'search', 'comments', 'likes', 'reposts', 'shares', 'saves', 'notifications', 'create_posts', 'notes'];
   var URL_KEYS = ['icon_url', 'splash_url', 'symbol_url', 'logo_url', 'default_avatar_url'];
-  var TEXT_KEYS = ['announcement_banner', 'maintenance_message', 'support_email', 'terms_text', 'privacy_text'];
+  var TEXT_KEYS = ['announcement_banner', 'maintenance_message', 'support_email', 'terms_text', 'privacy_text',
+    'home_empty_text', 'login_subtitle', 'signup_subtitle'];
+  /* page-wise show/hide switches: sab default ON (= measured app jaisi thi) */
+  var BOOL_KEYS = ['show_verified_ticks', 'home_show_stories', 'home_show_follow_pill', 'home_show_counts',
+    'reels_show_counts', 'reels_show_progress', 'reels_autoplay', 'inbox_show_notes', 'inbox_show_unread_dot',
+    'search_show_views', 'search_include_reels', 'search_include_posts', 'profile_show_stats',
+    'profile_show_reel_views', 'profile_show_symbol', 'profile_show_add_banners', 'posts_default_sound',
+    'posts_show_views_row', 'insights_show_engagement', 'insights_show_audience', 'yourdash_show_performance',
+    'yourdash_show_content', 'yourdash_show_audience', 'notifications_show_badge', 'stories_show_your_story'];
+  var TITLE_KEYS = ['search_placeholder', 'inbox_search_placeholder', 'reels_title', 'profile_dashboard_text',
+    'boost_button_text', 'notifications_title', 'comments_title'];
+  var NUM_RANGES = [['caption_limit', 1, 10000], ['upload_max_mb', 1, 500], ['story_hours', 1, 168],
+    ['comment_limit', 1, 5000], ['message_limit', 1, 10000], ['bio_limit', 1, 1000],
+    ['insights_min_people', 3, 100], ['explore_limit', 6, 200]];   /* insights min 3: ek bande ki info kabhi nahi */
   var DEF = {
     app_name:'Chaosgram', icon_url:null, splash_url:null, symbol_url:null,
     logo_url:null, default_avatar_url:null,
     registration_open:true, maintenance:false,
     feature_stories:true, feature_reels:true, feature_messages:true,
     feature_insights:true, feature_dashboard:true, feature_boost:true,
-    feature_highlights:true,
+    feature_highlights:true, feature_search:true, feature_comments:true, feature_likes:true,
+    feature_reposts:true, feature_shares:true, feature_saves:true, feature_notifications:true,
+    feature_create_posts:true, feature_notes:true, show_verified_ticks:true,
+    home_show_stories:true, home_show_follow_pill:true, home_show_counts:true,
+    reels_show_counts:true, reels_show_progress:true, reels_autoplay:true,
+    inbox_show_notes:true, inbox_show_unread_dot:true, search_show_views:true,
+    search_include_reels:true, search_include_posts:true, profile_show_stats:true,
+    profile_show_reel_views:true, profile_show_symbol:true, profile_show_add_banners:true,
+    posts_default_sound:true, posts_show_views_row:true, insights_show_engagement:true,
+    insights_show_audience:true, yourdash_show_performance:true, yourdash_show_content:true,
+    yourdash_show_audience:true, notifications_show_badge:true, stories_show_your_story:true,
     search_placeholder:'Search with AI', inbox_search_placeholder:'Search or ask AI',
+    reels_title:'Reels', profile_dashboard_text:'Your dashboard', boost_button_text:'Boost post',
+    notifications_title:'Notifications', comments_title:'Comments',
     accent_color:'#0095f6', caption_limit:2200, upload_max_mb:100, story_hours:24,
+    comment_limit:1000, message_limit:2000, bio_limit:300, insights_min_people:3, explore_limit:60,
     feed_mode:'followed', announcement_banner:'', maintenance_message:'',
-    support_email:'', terms_text:'', privacy_text:''
+    support_email:'', terms_text:'', privacy_text:'',
+    home_empty_text:'', login_subtitle:'', signup_subtitle:''
   };
 
   function okURL(v) {
@@ -44,12 +73,13 @@
     o.registration_open = c.registration_open !== false;
     o.maintenance = c.maintenance === true;
     FEATURES.forEach(function (f) { o['feature_' + f] = c['feature_' + f] !== false; });
-    ['search_placeholder', 'inbox_search_placeholder'].forEach(function (k) {
-      if (typeof c[k] === 'string' && c[k].trim()) o[k] = c[k].slice(0, 60);
+    BOOL_KEYS.forEach(function (k) { o[k] = c[k] !== false; });
+    TITLE_KEYS.forEach(function (k) {          /* titles khali nahi: khali aya to default */
+      if (typeof c[k] === 'string' && c[k].trim()) o[k] = c[k].trim().slice(0, 60);
     });
     TEXT_KEYS.forEach(function (k) { if (typeof c[k] === 'string') o[k] = c[k]; });
     if (/^#[0-9a-fA-F]{6}$/.test(c.accent_color || '')) o.accent_color = c.accent_color.toLowerCase();
-    [['caption_limit', 1, 10000], ['upload_max_mb', 1, 500], ['story_hours', 1, 168]].forEach(function (r) {
+    NUM_RANGES.forEach(function (r) {
       var n = Number(c[r[0]]);
       if (n > 0) o[r[0]] = Math.min(r[2], Math.max(r[1], Math.round(n)));
     });
@@ -181,6 +211,9 @@
   CG.PATHS.admEyeOff = '<path d="M4 4l16 16"/><path d="M9.9 6.2A9.6 9.6 0 0 1 12 6c6.2 0 9.8 6 9.8 6a17 17 0 0 1-3 3.4M6 8.2A16.4 16.4 0 0 0 2.2 12S5.8 18 12 18c1.2 0 2.3-.2 3.3-.6"/><path d="M9.5 9.8a3.1 3.1 0 0 0 4.3 4.3"/>';
   CG.PATHS.admLock = '<rect x="5" y="10.5" width="14" height="9.5" rx="2.4"/><path d="M8.2 10.5V8a3.8 3.8 0 0 1 7.6 0v2.5"/><circle cx="12" cy="15.2" r="1.4" fill="currentColor" stroke="none"/>';
   CG.PATHS.admMsg = '<path d="M20 12a8 8 0 0 1-8 8c-1.2 0-2.4-.3-3.4-.8L4 20.5l1.3-4.2A8 8 0 1 1 20 12Z"/><path d="M8.5 10h7M8.5 13.5h4.5"/>';
+  CG.PATHS.admBell = '<path d="M6 16.5v-5.2a6 6 0 0 1 12 0v5.2l1.6 2.7H4.4Z"/><path d="M10 21.5a2.3 2.3 0 0 0 4 0"/>';
+  CG.PATHS.admStory = '<circle cx="12" cy="12" r="8.6"/><path d="M12 8.4v7.2M8.4 12h7.2"/>';
+  CG.PATHS.admDash = '<rect x="3.6" y="3.6" width="7.4" height="7.4" rx="2.2"/><rect x="13" y="3.6" width="7.4" height="7.4" rx="2.2"/><rect x="3.6" y="13" width="7.4" height="7.4" rx="2.2"/><rect x="13" y="13" width="7.4" height="7.4" rx="2.2"/>';
   CG.PATHS.admSliders = '<path d="M4 7h9M17.5 7H20M4 12h3.5M12 12h8M4 17h11M19.5 17H20"/><circle cx="15.2" cy="7" r="2.3"/><circle cx="9.8" cy="12" r="2.3"/><circle cx="17.2" cy="17" r="2.3"/>';
 
   applyBrand();
@@ -194,13 +227,24 @@
   var A = CG._adminState = {
     tab:'dashboard', open:false, gate:'', dash:null, dashErr:'',
     users:null, usersErr:'', q:'', content:{}, contentErr:{}, ctype:'posts',
-    nameDraft:null, announce:'', busy:{}
+    nameDraft:null, announce:'', busy:{}, sideQ:'', drafts:{}
   };
-  var TABS = [
-    ['dashboard', 'Dashboard', 'admChart'], ['branding', 'Branding', 'image'],
-    ['users', 'Users', 'admUsers'], ['content', 'Content', 'grid'],
-    ['settings', 'Settings', 'admSliders']
+  /* Sidebar ka ek hi naqsha: har app page ka apna control page, groups ke
+     sath. Naya page banana ho to yahan ek line + PAGES mein us ke controls. */
+  var NAV = [
+    ['', [['dashboard', 'Dashboard', 'admDash'], ['branding', 'Branding', 'admPalette']]],
+    ['App pages', [
+      ['home', 'Home', 'home'], ['reels', 'Reels', 'reels'],
+      ['inbox', 'Inbox / Messages', 'send'], ['search', 'Search', 'search'],
+      ['profile', 'Profile', 'person'], ['posts', 'Posts', 'image'],
+      ['insights', 'Insights', 'eye'], ['yourdash', 'Your Dashboard', 'trend'],
+      ['stories', 'Stories', 'admStory'], ['notifications', 'Notifications', 'admBell']]],
+    ['Manage', [['users', 'Users', 'admUsers'], ['content', 'Content', 'grid'],
+      ['analytics', 'Analytics', 'admChart']]],
+    ['', [['settings', 'Settings (General)', 'admSliders']]]
   ];
+  var PAGE_META = {};
+  NAV.forEach(function (g) { g[1].forEach(function (i) { PAGE_META[i[0]] = {title:i[1], icon:i[2], group:g[0]}; }); });
   function box() { return document.getElementById('admin'); }
   function body() { return document.getElementById('adm-body'); }
   CG.hideAdmin = function () { var b = box(); if (b) { b.hidden = true; } A.open = false; A.gate = ''; };
@@ -294,30 +338,84 @@
     A.open = true; A.gate = '';
     var b = box(); b.hidden = false;
     b.innerHTML = '<div class="adm">' +
-      '<header class="adm-head"><div class="adm-head-ic">' + CG.icon('admShield', 22, 1.8) + '</div>' +
-      '<div class="adm-head-t"><b>Admin Panel</b><small>' + esc(CG.appName()) + ' · @' + esc(CG.ME) + '</small></div>' +
+      '<header class="adm-head">' +
+      '<button class="adm-burger" data-adm="side-open" aria-label="Menu — saare pages">' + CG.icon('menu', 25, 1.8) + '</button>' +
+      '<div class="adm-head-t"><b id="adm-page-title"></b>' +
+      '<small id="adm-head-sub">' + esc(CG.appName()) + ' · @' + esc(CG.ME) + '</small></div>' +
       '<button class="adm-open" data-adm="open-app">Open app</button></header>' +
       '<main id="adm-body"></main>' +
-      '<nav class="adm-nav">' + TABS.map(function (t) {
-        return '<button data-adm="tab" data-k="' + t[0] + '" class="' + (A.tab === t[0] ? 'on' : '') + '">' +
-          CG.icon(t[2], 23, 1.8) + '<span>' + t[1] + '</span></button>';
-      }).join('') + '</nav>' +
+      /* sidebar: seedha show/hide, koi animation nahi — lag bilkul nahi */
+      '<div id="adm-side" hidden><div class="adm-side-scrim" data-adm="side-close"></div>' +
+      '<aside class="adm-side" aria-label="Admin pages">' +
+      '<div class="adm-side-head"><div class="adm-head-ic">' + CG.icon('admShield', 22, 1.8) + '</div>' +
+      '<div class="adm-head-t"><b>Admin Panel</b><small>@' + esc(CG.ME) + '</small></div>' +
+      '<button class="adm-burger" data-adm="side-close" aria-label="Menu band karo">' + CG.icon('x', 22, 1.9) + '</button></div>' +
+      '<div class="adm-search adm-side-search">' + CG.icon('search', 18, 1.9) +
+      '<input id="adm-side-q" placeholder="Page ya setting dhoondo…" autocomplete="off" value="' + esc(A.sideQ) + '"></div>' +
+      '<nav id="adm-side-list"></nav>' +
+      '<div class="adm-side-foot"><button class="adm-chip-btn solid" data-adm="open-app">Open app</button>' +
+      '<button class="adm-chip-btn danger" data-adm="logout">Log out</button></div>' +
+      '</aside></div>' +
       '<input type="file" id="adm-file" accept="image/jpeg,image/png,image/webp,image/gif" hidden></div>';
     document.getElementById('adm-file').onchange = filePicked;
+    paintSide();
     paintTab();
   };
 
+  /* setting ke naam se bhi page mil jata hai: "banner" likho to Home,
+     "tick" likho to Settings — controls ke labels hi search hote hain */
+  var PAGE_WORDS = {
+    dashboard:'numbers users aaj summary', branding:'app name naam icon splash logo symbol avatar login signup subtitle image',
+    users:'verified blue tick disable admin delete account followers',
+    content:'hide show delete posts reels stories moderation',
+    analytics:'chart views 14 days graph numbers'
+  };
+  function pageWords(id) {
+    var words = [PAGE_META[id].title, PAGE_META[id].group, PAGE_WORDS[id] || ''];
+    ((PAGES[id] || {}).sections || []).forEach(function (sec) {
+      words.push(sec.h || '');
+      (sec.items || []).forEach(function (it) { words.push(it[2], it[1].replace(/_/g, ' ')); });
+    });
+    return words.join(' ').toLowerCase();
+  }
+  function paintSide(keepScroll) {
+    var el = document.getElementById('adm-side-list'); if (!el) return;
+    var y = keepScroll ? el.scrollTop : 0;
+    var q = A.sideQ.trim().toLowerCase(), html = '', found = 0;
+    NAV.forEach(function (g) {
+      var items = g[1].filter(function (i) { return !q || pageWords(i[0]).indexOf(q) >= 0; });
+      if (!items.length) return;
+      found += items.length;
+      html += (g[0] ? '<div class="adm-side-group">' + esc(g[0]) + '</div>' : '<div class="adm-side-gap"></div>') +
+        items.map(function (i) {
+          return '<button class="adm-side-item' + (A.tab === i[0] ? ' on' : '') + '" data-adm="page" data-k="' + i[0] + '">' +
+            '<span class="adm-side-ic">' + CG.icon(i[2], 21, 1.8) + '</span><span>' + esc(i[1]) + '</span></button>';
+        }).join('');
+    });
+    el.innerHTML = found ? html
+      : '<div class="adm-side-empty">“' + esc(A.sideQ.trim()) + '” se koi page ya setting nahi mili.</div>';
+    el.scrollTop = y;
+  }
+  function setSide(open) {
+    var el = document.getElementById('adm-side');
+    if (!el) return;
+    el.hidden = !open;
+    if (open) paintSide(true);
+  }
+
   function paintTab(keepScroll, noLoad) {
     var el = body(); if (!el) return;
+    if (!PAGE_META[A.tab]) A.tab = 'dashboard';
     var y = keepScroll ? el.scrollTop : 0;
-    document.querySelectorAll('.adm-nav button').forEach(function (b) {
-      b.classList.toggle('on', b.dataset.k === A.tab);
-    });
-    el.innerHTML = {dashboard:tabDashboard, branding:tabBranding, users:tabUsers,
-                    content:tabContent, settings:tabSettings}[A.tab]();
+    var t = document.getElementById('adm-page-title');
+    if (t) t.textContent = PAGE_META[A.tab].title;
+    paintSide(true);
+    var custom = {dashboard:tabDashboard, branding:tabBranding, users:tabUsers,
+                  content:tabContent, analytics:tabAnalytics};
+    el.innerHTML = custom[A.tab] ? custom[A.tab]() : configPage(A.tab);
     el.scrollTop = y;
     if (noLoad) return;                      /* load ke baad ki paint: dobara load nahi */
-    if (A.tab === 'dashboard') loadDash();
+    if (A.tab === 'dashboard' || A.tab === 'analytics') loadDash();
     if (A.tab === 'users') loadUsers();
     if (A.tab === 'content') loadContent(A.ctype);
   }
@@ -327,7 +425,8 @@
       '<button class="adm-primary adm-small" data-adm="retry" data-k="' + k + '">Dobara try karo</button></div>';
   }
   function emptyState(t, p) { return '<div class="adm-state"><b>' + esc(t) + '</b><p>' + esc(p) + '</p></div>'; }
-  function h1(t, s) { return '<div class="adm-title"><h1>' + esc(t) + '</h1>' + (s ? '<p>' + esc(s) + '</p>' : '') + '</div>'; }
+  function h1(t, s) { return s ? '<p class="adm-sub">' + esc(s) + '</p>' : ''; }
+  var HOWTO = '<div class="adm-howto">Switch dabate hi <b>foran save</b> ho jata hai · text ya number badlo to usi card ka <b>Save</b> button dabao.</div>';
   function dateText(iso) {
     if (!iso) return '';
     var d = new Date(iso);
@@ -382,7 +481,7 @@
       A.dashErr = e.message || 'Server se jawab nahi aya.';
     }).finally(function () {
       A.busy.dash = false;
-      if (A.tab === 'dashboard' && body() && A.open) paintTab(true, true);
+      if ((A.tab === 'dashboard' || A.tab === 'analytics') && body() && A.open) paintTab(true, true);
     });
   }
   function chart(days) {
@@ -423,25 +522,55 @@
       pts.map(function (p) { return '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="3" fill="#fff" stroke="#14141a" stroke-width="2"/>'; }).join('') +
       labels + '</svg>';
   }
-  function tabDashboard() {
-    var head = h1('Dashboard', 'Poori app ke asal numbers — server se, koi fake number nahi.');
-    if (!A.dash) return head + (A.dashErr ? errState(A.dashErr, 'dashboard') : loading('Numbers load ho rahe hain…'));
-    var d = A.dash;
+  function statCards(d) {
     var cards = [
       ['posts', 'Posts', 'image', '#e1306c'], ['reels', 'Reels', 'reels', '#7b3ff2'],
-      ['stories', 'Stories', 'person', '#f77737'], ['messages', 'Messages', 'admMsg', '#0095f6'],
+      ['stories', 'Stories', 'admStory', '#f77737'], ['messages', 'Messages', 'admMsg', '#0095f6'],
       ['views', 'Total views', 'eye', '#0aa06e'], ['comments', 'Comments', 'comment', '#14141a']
     ];
+    return '<div class="adm-grid2">' + cards.map(function (c) {
+      return '<div class="adm-stat"><span class="adm-stat-ic" style="color:' + c[3] + ';background:' + c[3] + '16">' +
+        CG.icon(c[2], 20, 1.8) + '</span><b>' + CG.fmt(d[c[0]]) + '</b><small>' + c[1] + '</small></div>';
+    }).join('') + '</div>';
+  }
+  function tabDashboard() {
+    var head = h1('Dashboard', 'Poori app ek nazar mein. Kisi page ka control chahiye to upar left wala teen-lines menu kholo — har page alag hai.');
+    if (!A.dash) return head + (A.dashErr ? errState(A.dashErr, 'dashboard') : loading('Numbers load ho rahe hain…'));
+    var d = A.dash, c = CG.brand;
+    var quick = [['home', 'Home'], ['reels', 'Reels'], ['branding', 'Branding'],
+                 ['users', 'Users'], ['analytics', 'Analytics'], ['settings', 'Settings']];
     return head +
       '<div class="adm-hero"><small>Total users</small><b>' + CG.fmt(d.users) + '</b>' +
       '<div class="adm-hero-row"><span><strong>+' + CG.fmt(d.new_today) + '</strong> aaj</span>' +
       '<span><strong>+' + CG.fmt(d.new_7d) + '</strong> pichle 7 din</span></div></div>' +
-      '<section class="adm-card"><h2>Last 14 days</h2>' +
-      chart(d.series && d.series.days) + '</section>' +
-      '<div class="adm-grid2">' + cards.map(function (c) {
-        return '<div class="adm-stat"><span class="adm-stat-ic" style="color:' + c[3] + ';background:' + c[3] + '16">' +
-          CG.icon(c[2], 20, 1.8) + '</span><b>' + CG.fmt(d[c[0]]) + '</b><small>' + c[1] + '</small></div>';
-      }).join('') + '</div>' +
+      statCards(d) +
+      '<section class="adm-card"><h2>App ki halat</h2>' +
+      '<div class="adm-row"><div class="adm-row-t"><b>Naye accounts</b><small>' +
+      (c.registration_open ? 'Khule hain — koi bhi account bana sakta hai' : 'Band hain — sirf purane accounts login karenge') +
+      '</small></div><span class="adm-pill' + (c.registration_open ? ' ok' : '') + '">' + (c.registration_open ? 'On' : 'Off') + '</span></div>' +
+      '<div class="adm-row"><div class="adm-row-t"><b>Maintenance</b><small>' +
+      (c.maintenance ? 'ON hai — sirf admin andar aa sakta hai' : 'Off hai — app sab ke liye khuli hai') +
+      '</small></div><span class="adm-pill' + (c.maintenance ? ' warn' : '') + '">' + (c.maintenance ? 'On' : 'Off') + '</span></div>' +
+      '<button class="adm-plain" data-adm="page" data-k="settings">Settings mein badlo</button></section>' +
+      '<section class="adm-card"><h2>Jaldi kholo</h2><div class="adm-quick">' +
+      quick.map(function (q) {
+        return '<button data-adm="page" data-k="' + q[0] + '"><span class="adm-side-ic">' +
+          CG.icon(PAGE_META[q[0]].icon, 21, 1.8) + '</span>' + esc(q[1]) + '</button>';
+      }).join('') + '</div></section>' +
+      '<button class="adm-plain" data-adm="retry" data-k="dashboard">Numbers refresh karo</button>';
+  }
+  function tabAnalytics() {
+    var head = h1('Analytics', 'Server ke asal numbers — koi fake number nahi. Views aur naye users, pichle 14 din.');
+    if (!A.dash) return head + (A.dashErr ? errState(A.dashErr, 'dashboard') : loading('Numbers load ho rahe hain…'));
+    var d = A.dash;
+    return head +
+      '<section class="adm-card"><h2>Last 14 days</h2>' + chart(d.series && d.series.days) + '</section>' +
+      '<div class="adm-grid2">' +
+      '<div class="adm-stat"><span class="adm-stat-ic" style="color:#e1306c;background:#e1306c16">' + CG.icon('admUsers', 20, 1.8) +
+      '</span><b>' + CG.fmt(d.users) + '</b><small>Total users</small></div>' +
+      '<div class="adm-stat"><span class="adm-stat-ic" style="color:#0aa06e;background:#0aa06e16">' + CG.icon('trend', 20, 1.8) +
+      '</span><b>+' + CG.fmt(d.new_7d) + '</b><small>Naye users (7 din) · aaj +' + CG.fmt(d.new_today) + '</small></div></div>' +
+      statCards(d) +
       '<button class="adm-plain" data-adm="retry" data-k="dashboard">Numbers refresh karo</button>';
   }
 
@@ -476,7 +605,14 @@
       '<button class="adm-primary" data-adm="save-name">Naam save karo</button></section>' +
       '<section class="adm-card"><h2>Images</h2>' +
       '<p class="adm-note">JPG, PNG, WebP ya GIF — SVG nahi chalega.</p>' +
-      IMAGE_ROWS.map(imageRow).join('') + '</section>';
+      IMAGE_ROWS.map(imageRow).join('') +
+      imageRow(['default_avatar_url', 'Default avatar', 'Jis user ki profile photo na ho, use ye milegi. Square image best.', 'ava']) +
+      '</section>' +
+      renderSection({h:'Login / Signup text', save:'Texts save karo', items:[
+        ['x', 'login_subtitle', 'Login page ki chhoti line', 'Khali = koi line nahi',
+          'Login page par naam ke neeche jo chhoti si line ayegi.'],
+        ['x', 'signup_subtitle', 'Signup page ki chhoti line', 'Khali = koi line nahi',
+          'Naya account banane wale page par wahi chhoti line.']]});
   }
   function filePicked() {
     var input = this, file = input.files && input.files[0], k = A._uploadKey;
@@ -615,95 +751,241 @@
       }).join('') + '</div><div id="adm-content-list">' + contentList() + '</div>';
   }
 
-  /* ---- Settings / full control ---- */
-  var FEATURE_ROWS = [
-    ['stories', 'Stories', 'Home ki stories row aur story banana'],
-    ['reels', 'Reels', 'Neeche wala Reels tab aur reel banana'],
-    ['messages', 'Messages', 'Inbox tab aur Message buttons'],
-    ['insights', 'Insights', 'Post / reel ke View insights'],
-    ['dashboard', 'Your dashboard', 'Profile par dashboard card'],
-    ['boost', 'Boost', 'Boost post buttons'],
-    ['highlights', 'Highlights', 'Profile highlights']
-  ];
-  function textField(k, label, ph, rows) {
-    var v = esc(CG.brand[k] || '');
-    return '<div class="adm-field"><label for="adm-t-' + k + '">' + esc(label) + '</label>' +
-      (rows ? '<textarea class="adm-input" id="adm-t-' + k + '" rows="' + rows + '" placeholder="' + esc(ph) + '">' + v + '</textarea>'
-            : '<input class="adm-input" id="adm-t-' + k + '" value="' + v + '" placeholder="' + esc(ph) + '">') + '</div>';
+  /* ---- har app page ka apna control page (config-driven) ----
+     Ek page = sections ki list, ek control = ek line:
+       ['t', key, 'Naam', 'Saaf si description']              switch, foran save
+       ['x', key, 'Label', 'placeholder', 'hint', {rows,req}] text
+       ['n', key, 'Label', 'hint', min, max]                   number / limit
+     Jis card mein text ya number ho, us ka Save button khud ban jata hai aur
+     sirf usi card ke fields save karta hai. Khaas cheezein (feed mode,
+     announcement bhejna, rang, cleanup) CUSTOM mein hain, baqi sab yahin.
+     Har control sirf USI page par hai jahan wo app mein dikhta hai. */
+  function fieldVal(k) { return A.drafts[k] != null ? A.drafts[k] : (CG.brand[k] == null ? '' : CG.brand[k]); }
+  function textField(it) {
+    var o = it[5] || {}, v = esc(fieldVal(it[1]));
+    var attrs = ' data-ck="' + it[1] + '" data-t="x" data-label="' + esc(it[2]) + '"' + (o.req ? ' data-req="1"' : '');
+    return '<div class="adm-field"><label for="adm-t-' + it[1] + '">' + esc(it[2]) + '</label>' +
+      (o.rows ? '<textarea class="adm-input" id="adm-t-' + it[1] + '" rows="' + o.rows + '" placeholder="' + esc(it[3]) + '"' + attrs + '>' + v + '</textarea>'
+              : '<input class="adm-input" id="adm-t-' + it[1] + '" value="' + v + '" placeholder="' + esc(it[3]) + '"' +
+                (it[1] === 'support_email' ? ' type="email" autocapitalize="none" autocomplete="off"' : '') + attrs + '>') +
+      (it[4] ? '<small class="adm-hint">' + esc(it[4]) + '</small>' : '') + '</div>';
   }
-  function numField(k, label, sub, min, max) {
-    return '<div class="adm-field"><label for="adm-n-' + k + '">' + esc(label) + '</label>' +
-      '<input class="adm-input" id="adm-n-' + k + '" type="number" inputmode="numeric" min="' + min +
-      '" max="' + max + '" value="' + CG.brand[k] + '"><small class="adm-hint">' + esc(sub) + '</small></div>';
+  function numField(it) {
+    return '<div class="adm-field"><label for="adm-n-' + it[1] + '">' + esc(it[2]) + '</label>' +
+      '<input class="adm-input" id="adm-n-' + it[1] + '" type="number" inputmode="numeric" min="' + it[4] +
+      '" max="' + it[5] + '" value="' + esc(fieldVal(it[1])) + '" data-ck="' + it[1] + '" data-t="n" data-label="' +
+      esc(it[2]) + '" data-min="' + it[4] + '" data-max="' + it[5] + '">' +
+      (it[3] ? '<small class="adm-hint">' + esc(it[3]) + '</small>' : '') + '</div>';
   }
-  function tabSettings() {
-    var c = CG.brand;
-    return h1('Settings', 'Poori app ka control — jo yahan badloge, sab users ke liye badal jayega.') +
-
-      '<section class="adm-card"><h2>App</h2>' +
-      toggleRow('registration_open', 'Naye accounts (registration)',
-        c.registration_open ? 'Koi bhi naya account bana sakta hai' : 'Band hai — sirf purane accounts login karenge', c.registration_open) +
-      toggleRow('maintenance', 'Maintenance mode',
-        c.maintenance ? 'ON hai — sirf admin andar aa sakta hai' : 'On karne par non-admin ko maintenance screen milegi', c.maintenance) +
-      '<div class="adm-field adm-feed"><label>Feed mode</label><div class="adm-seg">' +
-      '<button class="' + (c.feed_mode === 'followed' ? 'on' : '') + '" data-adm="feed" data-k="followed">Followed log</button>' +
-      '<button class="' + (c.feed_mode === 'everyone' ? 'on' : '') + '" data-adm="feed" data-k="everyone">Sab ki posts</button></div>' +
-      '<small class="adm-hint">Followed = sirf jin ko follow kiya; Sab = har user ki posts Home par.</small></div></section>' +
-
-      '<section class="adm-card"><h2>Features on / off</h2>' +
-      FEATURE_ROWS.map(function (f) {
-        return toggleRow('feature_' + f[0], f[1], f[2], CG.feat(f[0]));
-      }).join('') + '</section>' +
-
-      '<section class="adm-card"><h2>Theme</h2>' +
-      '<div class="adm-color-row"><input type="color" id="adm-accent" value="' + esc(c.accent_color) + '" aria-label="Accent colour">' +
-      '<div class="adm-row-t"><b>Accent colour</b><small id="adm-accent-hex">' + esc(c.accent_color) +
-      ' — primary buttons aur links ka rang</small></div></div>' +
-      '<div class="adm-img-btns adm-color-btns"><button class="adm-chip-btn solid" data-adm="save-accent">Rang save karo</button>' +
-      '<button class="adm-chip-btn" data-adm="reset-accent">Default blue</button></div>' +
-      imageRow(['default_avatar_url', 'Default avatar', 'Jis user ki profile photo na ho, use ye milegi. Square image best.', 'ava']) +
-      '</section>' +
-
-      '<section class="adm-card"><h2>Texts</h2>' +
-      textField('search_placeholder', 'Search placeholder', 'Search with AI') +
-      textField('inbox_search_placeholder', 'Inbox search placeholder', 'Search or ask AI') +
-      textField('announcement_banner', 'Home announcement banner', 'Khali = koi banner nahi', 2) +
-      textField('maintenance_message', 'Maintenance message', 'Maintenance screen par kya likha aye', 2) +
-      textField('support_email', 'Support email', 'you@example.com') +
-      textField('terms_text', 'Terms', 'Terms ka text — profile menu mein dikhega', 4) +
-      textField('privacy_text', 'Privacy', 'Privacy ka text — profile menu mein dikhega', 4) +
-      '<button class="adm-primary" data-adm="save-texts">Texts save karo</button></section>' +
-
-      '<section class="adm-card"><h2>Limits</h2>' +
-      numField('caption_limit', 'Caption limit (characters)', 'Caption is se lamba nahi likha ja sakega.', 1, 10000) +
-      numField('upload_max_mb', 'Upload max (MB)', 'Is se bari photo / video upload nahi hogi.', 1, 500) +
-      numField('story_hours', 'Story kitne ghante rahe', 'Default 24 ghante.', 1, 168) +
-      '<button class="adm-primary" data-adm="save-limits">Limits save karo</button></section>' +
-
-      '<section class="adm-card"><h2>Announcement bhejo</h2>' +
-      '<p class="adm-note">Har user ko notification jayegi. Ye Home wale banner se alag hai.</p>' +
-      '<textarea class="adm-input" id="adm-announce" rows="3" maxlength="500" placeholder="Sab ko kya batana hai…">' +
-      esc(A.announce) + '</textarea>' +
-      '<button class="adm-primary" data-adm="announce">Sab ko bhejo</button></section>' +
-
-      '<section class="adm-card"><h2>Ek sach baat</h2>' +
-      '<p class="adm-note">Naam, images, rang, features, texts aur limits yahan se badalte hain. ' +
-      'Lekin <b>pixel layout</b> — sizes, spacing, measured pages ki exact shakal — admin panel se ' +
-      'change nahi hota. Wo jaan boojh kar code mein hai, taake ek tap se poori app ki measurement na bigre. ' +
-      'Layout badalna ho to screenshot bhejo, code se measured kar dunga.</p></section>' +
-
-      '<section class="adm-card adm-danger-card"><h2>Demo data cleanup</h2>' +
-      '<p class="adm-note">Demo / test accounts aur un ka data hamesha ke liye delete ho jayega. ' +
-      'Asal users ko kuch nahi hoga. Pakka karne ke liye neeche <b>DELETE</b> likho.</p>' +
-      '<input class="adm-input" id="adm-cleanup" placeholder="DELETE" autocapitalize="characters" autocomplete="off">' +
-      '<button class="adm-danger-btn" id="adm-cleanup-btn" data-adm="cleanup" disabled>Demo data delete karo</button></section>' +
-
-      '<section class="adm-card"><h2>Account</h2>' +
-      '<div class="adm-row"><img class="adm-me-ava" src="' + esc(CG.avatarURL) + '" alt="">' +
-      '<div class="adm-row-t"><b>@' + esc(CG.ME) + '</b><small>Admin account</small></div></div>' +
-      '<button class="adm-primary" data-adm="open-app">Open app</button>' +
-      '<button class="adm-plain danger" data-adm="logout">Log out</button></section>';
+  function renderItem(it) {
+    if (it[0] === 't') return toggleRow(it[1], it[2], it[3], CG.brand[it[1]] !== false);
+    return it[0] === 'n' ? numField(it) : textField(it);
   }
+  function renderSection(sec) {
+    var items = sec.items || [];
+    var savable = items.some(function (it) { return it[0] !== 't'; });
+    return '<section class="adm-card' + (sec.danger ? ' adm-danger-card' : '') + '">' +
+      (sec.h ? '<h2>' + esc(sec.h) + '</h2>' : '') +
+      (sec.note ? '<p class="adm-note">' + sec.note + '</p>' : '') +
+      (sec.custom ? CUSTOM[sec.custom]() : '') +
+      items.map(renderItem).join('') +
+      (savable ? '<button class="adm-primary" data-adm="save-section">' + esc(sec.save || 'Save karo') + '</button>' : '') +
+      '</section>';
+  }
+  function configPage(id) {
+    var pg = PAGES[id] || {sections:[]};
+    return h1(PAGE_META[id].title, pg.sub) + HOWTO + pg.sections.map(renderSection).join('');
+  }
+
+  var CUSTOM = {
+    feed: function () {
+      var c = CG.brand;
+      return '<div class="adm-field adm-feed"><label>Feed mein kis ki posts ayein</label><div class="adm-seg">' +
+        '<button class="' + (c.feed_mode === 'followed' ? 'on' : '') + '" data-adm="feed" data-k="followed">Followed log</button>' +
+        '<button class="' + (c.feed_mode === 'everyone' ? 'on' : '') + '" data-adm="feed" data-k="everyone">Sab ki posts</button></div>' +
+        '<small class="adm-hint">Followed = sirf jin ko follow kiya hai. Sab = har user ki posts Home par, naye log bhi.</small></div>';
+    },
+    announce: function () {
+      return '<p class="adm-note">Har user ko notification jayegi. Ye Home wale banner se alag hai — banner Home page par hai.</p>' +
+        '<textarea class="adm-input" id="adm-announce" rows="3" maxlength="500" placeholder="Sab ko kya batana hai…">' +
+        esc(A.announce) + '</textarea>' +
+        '<button class="adm-primary" data-adm="announce">Sab ko bhejo</button>';
+    },
+    accent: function () {
+      var c = CG.brand;
+      return '<div class="adm-color-row"><input type="color" id="adm-accent" value="' + esc(c.accent_color) + '" aria-label="Accent colour">' +
+        '<div class="adm-row-t"><b>Accent colour</b><small id="adm-accent-hex">' + esc(c.accent_color) +
+        ' — primary buttons aur links ka rang</small></div></div>' +
+        '<div class="adm-img-btns adm-color-btns"><button class="adm-chip-btn solid" data-adm="save-accent">Rang save karo</button>' +
+        '<button class="adm-chip-btn" data-adm="reset-accent">Default blue</button></div>';
+    },
+    pixel: function () {
+      return '<p class="adm-note">Naam, images, rang, features, texts aur limits yahan se badalte hain. ' +
+        'Lekin <b>pixel layout</b> — sizes, spacing, measured pages ki exact shakal — admin panel se ' +
+        'change nahi hota. Wo jaan boojh kar code mein hai, taake ek tap se poori app ki measurement na bigre. ' +
+        'Layout badalna ho to screenshot bhejo, code se measured kar dunga.</p>';
+    },
+    cleanup: function () {
+      return '<p class="adm-note">Demo / test accounts aur un ka data hamesha ke liye delete ho jayega. ' +
+        'Asal users ko kuch nahi hoga. Pakka karne ke liye neeche <b>DELETE</b> likho.</p>' +
+        '<input class="adm-input" id="adm-cleanup" placeholder="DELETE" autocapitalize="characters" autocomplete="off">' +
+        '<button class="adm-danger-btn" id="adm-cleanup-btn" data-adm="cleanup" disabled>Demo data delete karo</button>';
+    },
+    account: function () {
+      return '<div class="adm-row"><img class="adm-me-ava" src="' + esc(CG.avatarURL) + '" alt="">' +
+        '<div class="adm-row-t"><b>@' + esc(CG.ME) + '</b><small>Admin account</small></div></div>' +
+        '<button class="adm-primary" data-adm="open-app">Open app</button>' +
+        '<button class="adm-plain danger" data-adm="logout">Log out</button>';
+    }
+  };
+
+  var PAGES = {
+    home: {sub:'Home feed ke saare controls — kis ki posts ayein, stories row, numbers, banner aur khali feed ka text.',
+      sections:[
+      {h:'Feed', custom:'feed', items:[
+        ['t', 'home_show_stories', 'Stories row dikhao', 'Off karne par Home ke upar wali stories row chhup jayegi. Stories band karni hon to wo Stories page se hai.'],
+        ['t', 'home_show_follow_pill', 'Follow button (pill)', 'Jin ko follow nahi kiya, un ki post par naam ke sath chhota sa Follow button.'],
+        ['t', 'home_show_counts', 'Likes / comments ke numbers', 'Post ke neeche counts. Off = sirf icons rahenge, numbers nahi.']]},
+      {h:'Announcement banner', save:'Banner save karo',
+       note:'Home ke upar ek chhota sa banner. Khali chhoro to koi banner nahi. Jo user use band kar de, use wahi banner dobara nahi dikhta.',
+       items:[['x', 'announcement_banner', 'Banner text', 'Maslan: Naya update aa gaya hai!', '', {rows:2}]]},
+      {h:'Khali feed', save:'Text save karo', items:[
+        ['x', 'home_empty_text', 'Khali feed ka text', 'Khali = app ka apna default text',
+         'Jab kisi ki feed mein koi post na ho, tab ye likha ayega.', {rows:2}]]}]},
+
+    reels: {sub:'Reels page — on/off, autoplay, numbers, progress bar aur page ka title.',
+      sections:[
+      {h:'Reels page', items:[
+        ['t', 'feature_reels', 'Reels on / off', 'Off karne par neeche wala Reels tab aur reel banana, dono band.'],
+        ['t', 'reels_autoplay', 'Autoplay', 'Reel samne aate hi khud chale. Off = user ko khud play karna hoga.'],
+        ['t', 'reels_show_counts', 'Likes / comments ke numbers', 'Right side wale icons ke neeche numbers.'],
+        ['t', 'reels_show_progress', 'Progress bar', 'Reel ke neeche wali patli line jo batati hai video kitna chal gaya hai.']]},
+      {h:'Text', save:'Text save karo', items:[
+        ['x', 'reels_title', 'Page ka title', 'Reels', 'Reels page ke upar jo naam likha aata hai.', {req:1}]]}]},
+
+    inbox: {sub:'Inbox aur messages — chat, notes, unread dot, search text aur message ki limit.',
+      sections:[
+      {h:'Messages', items:[
+        ['t', 'feature_messages', 'Messages on / off', 'Off karne par Inbox tab aur Message buttons band.'],
+        ['t', 'feature_notes', 'Notes system', 'Wo chhoti si note jo profile aur inbox par lagti hai. Off = notes bilkul band.'],
+        ['t', 'inbox_show_notes', 'Inbox mein notes row', 'Inbox ke upar wali poori row (note aur Map). Off = poori row chhup jayegi.'],
+        ['t', 'inbox_show_unread_dot', 'Unread dot', 'Jis chat mein naya message ho, us par chhota sa nishan.']]},
+      {h:'Text aur limit', save:'Save karo', items:[
+        ['x', 'inbox_search_placeholder', 'Search box ka text', 'Search or ask AI',
+         'Inbox ke search box mein halka sa jo likha hota hai.', {req:1}],
+        ['n', 'message_limit', 'Ek message ki limit (characters)',
+         'Ek message is se lamba nahi likha ja sakega.', 1, 10000]]}]},
+
+    search: {sub:'Search / Explore — grid mein kya aye, views ke numbers, search text aur kitni cheezein load hon.',
+      sections:[
+      {h:'Search page', items:[
+        ['t', 'feature_search', 'Search on / off', 'Off karne par Search tab band.'],
+        ['t', 'search_include_posts', 'Posts dikhao', 'Explore grid mein photo posts ayein.'],
+        ['t', 'search_include_reels', 'Reels dikhao', 'Explore grid mein reels bhi ayein.'],
+        ['t', 'search_show_views', 'Views ke numbers', 'Har tile par ankh ke sath views. Off = numbers chhup jayenge, views ginna band nahi hoga.']]},
+      {h:'Text aur limit', save:'Save karo', items:[
+        ['x', 'search_placeholder', 'Search box ka text', 'Search with AI',
+         'Search box mein halka sa jo likha hota hai.', {req:1}],
+        ['n', 'explore_limit', 'Explore mein kitni cheezein',
+         'Ek dafa mein grid mein kitni posts / reels load hon. Zyada = lambi grid, lekin page slow khul sakta hai.', 6, 200]]}]},
+
+    profile: {sub:'Profile page — numbers, logo symbol, highlights, dashboard card ka text aur bio ki limit.',
+      sections:[
+      {h:'Profile page', items:[
+        ['t', 'profile_show_stats', 'Posts / followers / following', 'Profile ke upar wale teen numbers.'],
+        ['t', 'profile_show_reel_views', 'Reels par views', 'Profile grid mein reel tiles par views ke numbers.'],
+        ['t', 'profile_show_symbol', 'Logo symbol (@ wali jagah)', 'Profile ke upar wala @ ya tumhara apna logo (Branding se lagta hai). Off = bilkul nahi dikhega.'],
+        ['t', 'profile_show_add_banners', 'Add wale banners', 'Profile par “Add banners” wala button.'],
+        ['t', 'feature_highlights', 'Highlights', 'Profile highlights banana aur dikhana.']]},
+      {h:'Text aur limit', save:'Save karo', items:[
+        ['x', 'profile_dashboard_text', 'Dashboard card ka text', 'Your dashboard',
+         'Apni profile par dashboard card par jo likha aata hai.', {req:1}],
+        ['n', 'bio_limit', 'Bio ki limit (characters)', 'Bio is se lambi nahi likhi ja sakegi.', 1, 1000]]}]},
+
+    posts: {sub:'Posts page aur nayi post banana — caption, upload size, video sound, views row aur Boost.',
+      sections:[
+      {h:'Nayi post banana', save:'Limits save karo', items:[
+        ['t', 'feature_create_posts', 'Post banana on / off', 'Off karne par users nayi post nahi bana sakenge.'],
+        ['n', 'caption_limit', 'Caption limit (characters)', 'Caption is se lamba nahi likha ja sakega.', 1, 10000],
+        ['n', 'upload_max_mb', 'Upload max (MB)',
+         'Is se bari photo / video upload nahi hogi. Reels aur stories par bhi yahi limit hai.', 1, 500]]},
+      {h:'Posts page', items:[
+        ['t', 'posts_default_sound', 'Video sound default on',
+         'Posts page par video awaaz ke sath chale. Off = pehle mute, tap par awaaz. Phone browser kabhi pehli awaaz rok deta hai, tab ek tap se on ho jati hai.'],
+        ['t', 'posts_show_views_row', 'Views wali row', 'Apni post ke neeche views / insights wali row.']]},
+      {h:'Boost', save:'Text save karo', items:[
+        ['t', 'feature_boost', 'Boost on / off', 'Boost buttons, Posts aur Insights dono jagah. Abhi boost coming soon hai, koi payment nahi.'],
+        ['x', 'boost_button_text', 'Boost button ka text', 'Boost post', '', {req:1}]]}]},
+
+    insights: {sub:'Ek post / reel ke Insights — kaun se tabs dikhein, aur audience ki privacy wali limit.',
+      sections:[
+      {h:'Insights', items:[
+        ['t', 'feature_insights', 'Insights on / off', 'Apni post / reel ke View insights. Off = kisi ko insights nahi milenge.'],
+        ['t', 'insights_show_engagement', 'Engagement tab', 'Likes, comments, shares aur rates wala tab.'],
+        ['t', 'insights_show_audience', 'Audience tab', 'Kaun dekh raha hai — age, country, gender wala tab.']]},
+      {h:'Privacy limit', save:'Limit save karo', items:[
+        ['n', 'insights_min_people', 'Kam se kam kitne log',
+         'Age / country / gender tabhi dikhega jab kam se kam itne viewers ne ye info di ho, taake kisi ek bande ki info kabhi pata na chale. Isi liye ye 3 se neeche nahi jata.', 3, 100]]}]},
+
+    yourdash: {sub:'Your dashboard — poora dashboard page aur us ke tabs. Home tab hamesha rahega.',
+      sections:[
+      {h:'Your dashboard', items:[
+        ['t', 'feature_dashboard', 'Your dashboard on / off', 'Profile par dashboard card aur poora dashboard page, dono.'],
+        ['t', 'yourdash_show_performance', 'Performance tab', 'Views, interactions aur growth wala tab.'],
+        ['t', 'yourdash_show_content', 'Content tab', 'Sab se achi posts / reels wala tab.'],
+        ['t', 'yourdash_show_audience', 'Audience tab', 'Followers aur audience wala tab.']]}]},
+
+    stories: {sub:'Stories — on/off, apna circle, aur story kitni der rahe.',
+      sections:[
+      {h:'Stories', items:[
+        ['t', 'feature_stories', 'Stories on / off', 'Story banana aur dekhna. Off karne par Home ki stories row bhi nahi ayegi.'],
+        ['t', 'stories_show_your_story', '“Your story” circle', 'Row ke shuru mein apna circle, jahan se apni story lagti hai.']]},
+      {h:'Story kitni der rahe', save:'Limit save karo', items:[
+        ['n', 'story_hours', 'Kitne ghante', 'Default 24 ghante. Itni der baad story khud hat jati hai.', 1, 168]]}]},
+
+    notifications: {sub:'Notifications — on/off, unread badge, page ka title, aur sab ko announcement bhejna.',
+      sections:[
+      {h:'Notifications', save:'Text save karo', items:[
+        ['t', 'feature_notifications', 'Notifications on / off', 'Off karne par users ko notifications nahi dikhengi.'],
+        ['t', 'notifications_show_badge', 'Unread badge', 'Nayi notifications par chhota sa number / dot.'],
+        ['x', 'notifications_title', 'Page ka title', 'Notifications',
+         'Notifications page ke upar jo naam likha aata hai.', {req:1}]]},
+      {h:'Announcement bhejo', custom:'announce'}]},
+
+    settings: {sub:'Sirf general cheezein yahan hain. Kisi page ka control chahiye to teen-lines menu se wo page kholo.',
+      sections:[
+      {h:'App', save:'Maintenance message save karo', items:[
+        ['t', 'registration_open', 'Naye accounts (registration)',
+         'On = koi bhi naya account bana sakta hai. Off = sirf purane accounts login karenge.'],
+        ['t', 'maintenance', 'Maintenance mode',
+         'On karne par sab non-admin users ko maintenance screen milegi. Tum admin ho, tumhein panel aur app dono milte rahenge.'],
+        ['x', 'maintenance_message', 'Maintenance message', 'Maintenance screen par kya likha aye',
+         'Khali chhoro to app ka apna saaf sa message ayega.', {rows:2}]]},
+      {h:'Comments aur actions', save:'Comments settings save karo',
+       note:'Ye poori app par lagte hain — Home, Reels, Posts, sab jagah.',
+       items:[
+        ['t', 'feature_comments', 'Comments', 'Off = koi comment nahi kar sakega.'],
+        ['t', 'feature_likes', 'Likes', 'Off = like karna band.'],
+        ['t', 'feature_reposts', 'Reposts', 'Off = repost band.'],
+        ['t', 'feature_shares', 'Shares', 'Off = share band.'],
+        ['t', 'feature_saves', 'Saves (bookmark)', 'Off = post save karna band.'],
+        ['t', 'show_verified_ticks', 'Verified ticks',
+         'Naam ke sath blue tick. Off = ticks nazar nahi ayenge, verified status rehta hai. Kisi ko tick dena ho to Users page se.'],
+        ['x', 'comments_title', 'Comments ka title', 'Comments',
+         'Comments khulte waqt upar jo naam likha aata hai.', {req:1}],
+        ['n', 'comment_limit', 'Ek comment ki limit (characters)',
+         'Comment is se lamba nahi likha ja sakega.', 1, 5000]]},
+      {h:'Theme', custom:'accent'},
+      {h:'Support aur legal', save:'Save karo',
+       note:'Jo khali chhoro ge, wo profile menu mein dikhega hi nahi.',
+       items:[
+        ['x', 'support_email', 'Support email', 'you@example.com', 'Profile menu ka Support is email par le jayega.'],
+        ['x', 'terms_text', 'Terms', 'Terms ka text', '', {rows:4}],
+        ['x', 'privacy_text', 'Privacy', 'Privacy ka text', '', {rows:4}]]},
+      {h:'Ek sach baat', custom:'pixel'},
+      {h:'Demo data cleanup', custom:'cleanup', danger:1},
+      {h:'Account', custom:'account'}]}
+  };
 
   /* ---- panel actions (ek hi listener; app ke data-act se alag) ---- */
   document.addEventListener('click', function (e) {
@@ -711,7 +993,9 @@
     if (!b) return;
     var act = b.dataset.adm, k = b.dataset.k;
 
-    if (act === 'tab') { A.tab = k; paintTab(); }
+    if (act === 'page') { A.tab = k; setSide(false); paintTab(); }
+    else if (act === 'side-open') setSide(true);
+    else if (act === 'side-close') setSide(false);
     else if (act === 'open-app') CG.openAppFromAdmin();
     else if (act === 'logout') adminLogout();
     else if (act === 'recheck') { A.gate = ''; CG.openAdminRoute(); }
@@ -722,14 +1006,14 @@
       if (k === 'dashboard') { A.dashErr = ''; loadDash(); }
       else if (k === 'users') loadUsers();
       else if (k === 'content') loadContent(A.ctype);
-      if (!A.dash && k === 'dashboard' && body()) paintTab(true);
+      if (!A.dash && k === 'dashboard' && body()) paintTab(true, true);
     }
     else if (act === 'save-name') {
       var name = document.getElementById('adm-app-name').value.trim();
       if (!name) { CG.toast('Naam khali nahi ho sakta'); return; }
       saveConfig({app_name:name}, b, 'Naam badal gaya: ' + name).then(function () {
         A.nameDraft = null; paintTab(true);
-        var h = document.querySelector('.adm-head-t small');
+        var h = document.getElementById('adm-head-sub');
         if (h) h.textContent = CG.appName() + ' · @' + CG.ME;
       }).catch(function () {});
     }
@@ -807,9 +1091,8 @@
         var p = {}; p[k] = on;
         b.classList.toggle('on', on); b.setAttribute('aria-checked', on);
         saveConfig(p, null, null).then(function () {
-          CG.toast(on ? 'On ho gaya' : 'Off ho gaya');
-          if (k === 'maintenance' || k === 'registration_open') paintTab(true);
-        }).catch(function () { b.classList.toggle('on', !on); });
+          CG.toast(on ? 'On ho gaya — save ho gaya' : 'Off ho gaya — save ho gaya');
+        }).catch(function () { b.classList.toggle('on', !on); b.setAttribute('aria-checked', !on); });
       };
       if (k === 'maintenance' && on)
         confirmSheet('Maintenance on karo?',
@@ -820,36 +1103,45 @@
     }
     else if (act === 'feed') {
       if (CG.brand.feed_mode === k) return;
+      var seg = b.parentNode;
       saveConfig({feed_mode:k}, null, k === 'everyone' ? 'Feed: sab ki posts' : 'Feed: followed log')
-        .then(function () { paintTab(true); }).catch(function () {});
+        .then(function () {
+          seg.querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x.dataset.k === CG.brand.feed_mode); });
+        }).catch(function () {});
     }
     else if (act === 'save-accent' || act === 'reset-accent') {
       var col = act === 'reset-accent' ? '#0095f6' : document.getElementById('adm-accent').value;
-      saveConfig({accent_color:col}, b, 'Accent colour badal gaya')
-        .then(function () { paintTab(true); }).catch(function () {});
+      saveConfig({accent_color:col}, b, 'Accent colour badal gaya').then(function () {
+        var inp = document.getElementById('adm-accent'), hex = document.getElementById('adm-accent-hex');
+        if (inp) inp.value = CG.brand.accent_color;
+        if (hex) hex.textContent = CG.brand.accent_color + ' — primary buttons aur links ka rang';
+      }).catch(function () {});
     }
-    else if (act === 'save-texts') {
-      var patch2 = {};
-      ['search_placeholder', 'inbox_search_placeholder'].concat(TEXT_KEYS).forEach(function (key) {
-        var el = document.getElementById('adm-t-' + key);
-        if (el) patch2[key] = el.value.trim();
+    else if (act === 'save-section') {
+      /* sirf isi card ke fields: dusre card ka likha hua kuch nahi chhedega */
+      var card = b.closest('.adm-card'), patch2 = {}, bad = '', fields = [];
+      card.querySelectorAll('[data-ck]').forEach(function (el) {
+        fields.push(el);
+        var key = el.dataset.ck, label = el.dataset.label || key;
+        if (el.dataset.t === 'n') {
+          var n = Math.round(Number(el.value));
+          if (el.value.trim() === '' || !(n >= +el.dataset.min && n <= +el.dataset.max))
+            bad = label + ': ' + el.dataset.min + ' se ' + el.dataset.max + ' ke beech number rakho';
+          patch2[key] = n;
+        } else {
+          patch2[key] = el.value.trim();
+          if (el.dataset.req && !patch2[key]) bad = label + ' khali nahi ho sakta';
+        }
       });
-      if (patch2.support_email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(patch2.support_email)) {
-        CG.toast('Support email sahi likho'); return;
-      }
-      saveConfig(patch2, b, 'Texts save ho gaye').catch(function () {});
-    }
-    else if (act === 'save-limits') {
-      var ranges = {caption_limit:[1, 10000, 'Caption limit'], upload_max_mb:[1, 500, 'Upload max'], story_hours:[1, 168, 'Story hours']};
-      var patch3 = {}, bad = '';
-      Object.keys(ranges).forEach(function (key) {
-        var n = Math.round(Number(document.getElementById('adm-n-' + key).value));
-        if (!(n >= ranges[key][0] && n <= ranges[key][1]))
-          bad = ranges[key][2] + ' ' + ranges[key][0] + ' se ' + ranges[key][1] + ' ke beech rakho';
-        patch3[key] = n;
-      });
+      if (!bad && patch2.support_email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(patch2.support_email))
+        bad = 'Support email sahi likho';
       if (bad) { CG.toast(bad); return; }
-      saveConfig(patch3, b, 'Limits save ho gayi').catch(function () {});
+      saveConfig(patch2, b, 'Save ho gaya').then(function () {
+        fields.forEach(function (el) {       /* server ne jo rakha, wahi dikhao */
+          delete A.drafts[el.dataset.ck];
+          el.value = CG.brand[el.dataset.ck] == null ? '' : CG.brand[el.dataset.ck];
+        });
+      }).catch(function () {});
     }
     else if (act === 'announce') {
       var text = document.getElementById('adm-announce').value.trim();
@@ -858,7 +1150,8 @@
         'Sab ko bhejo', false, function (btn) {
           btn.disabled = true; btn.textContent = 'Bhej raha hai…';
           CG.api('/admin/announce', {method:'POST', body:{text:text}}).then(function (j) {
-            A.announce = ''; CG.closeOverlay(); paintTab(true);
+            A.announce = ''; CG.closeOverlay();
+            var ta = document.getElementById('adm-announce'); if (ta) ta.value = '';
             var n = j && (j.sent != null ? j.sent : j.count != null ? j.count : j.users);
             CG.toast(n != null ? 'Announcement ' + CG.fmt(n) + ' users ko chali gayi' : 'Announcement sab ko chali gayi');
           }).catch(function (err) { CG.closeOverlay(); CG.toast(err.message || 'Nahi bheji gayi'); });
@@ -886,7 +1179,9 @@
   var searchTimer = null;
   document.addEventListener('input', function (e) {
     var el = e.target;
-    if (el.id === 'adm-users-q') {
+    if (el.dataset && el.dataset.ck) A.drafts[el.dataset.ck] = el.value;
+    if (el.id === 'adm-side-q') { A.sideQ = el.value; paintSide(); }
+    else if (el.id === 'adm-users-q') {
       A.q = el.value.trim();
       clearTimeout(searchTimer);
       searchTimer = setTimeout(loadUsers, 300);

@@ -878,26 +878,51 @@ input::placeholder,textarea::placeholder{color:#737373}
 .maint-h{font-size:21px;font-weight:700;letter-spacing:-.4px}
 .adm-legal{white-space:pre-wrap;font-size:14px;line-height:1.65;color:#262626;margin-bottom:18px}
 
-/* ---------- v50 admin panel: saaf, bara, ZERO animation ---------- */
+/* ---------- v51 admin panel: hamburger sidebar, har page alag, ZERO animation ---------- */
 #admin{position:absolute;inset:0;z-index:90;background:#f5f5f7} /* overlay sheets (100) aur toast (200) is ke upar */
 .adm{position:absolute;inset:0;display:flex;flex-direction:column;background:#f5f5f7;color:#14141a}
 .adm *{animation:none!important;transition:none!important}
-.adm-head{flex:none;display:flex;align-items:center;gap:11px;padding:calc(12px + var(--sat)) 16px 12px;background:#fff;border-bottom:.5px solid #e4e4e8}
+.adm-head{flex:none;display:flex;align-items:center;gap:10px;padding:calc(10px + var(--sat)) 14px 10px 8px;background:#fff;border-bottom:.5px solid #e4e4e8}
+.adm-burger{width:44px;height:44px;flex:none;display:flex;align-items:center;justify-content:center;border-radius:13px;color:#14141a}
+.adm-burger:active{background:#f0f0f4}
 .adm-head-ic{width:40px;height:40px;border-radius:13px;flex:none;display:flex;align-items:center;justify-content:center;color:#fff;background:linear-gradient(135deg,#f77737,#e1306c 55%,#c13584)}
 .adm-head-t{flex:1;min-width:0}
-.adm-head-t b{display:block;font-size:17px;font-weight:700;letter-spacing:-.4px}
+.adm-head-t b{display:block;font-size:17.5px;font-weight:700;letter-spacing:-.4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .adm-head-t small{display:block;font-size:12px;color:#73737c;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .adm-open{flex:none;height:38px;padding:0 16px;border-radius:19px;background:#14141a;color:#fff;font-size:13.5px;font-weight:700}
-#adm-body{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none;padding:18px 16px 26px;overscroll-behavior:contain}
+#adm-body{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;padding:16px 16px calc(28px + var(--sab));overscroll-behavior:contain}
 #adm-body::-webkit-scrollbar{display:none}
-.adm-nav{flex:none;display:flex;background:#fff;border-top:.5px solid #e4e4e8;padding:7px 4px calc(7px + var(--sab))}
-.adm-nav button{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 0 3px;border-radius:13px;color:#8a8a93;font-size:10.5px;font-weight:600;letter-spacing:-.2px}
-.adm-nav button.on{color:#d62976;background:#e1306c10}
-.adm-title{margin:2px 2px 16px}
-.adm-title h1{font-size:24px;font-weight:700;letter-spacing:-.7px}
-.adm-title p{font-size:13.5px;line-height:1.5;color:#73737c;margin-top:4px}
+/* sidebar: seedha show/hide (animation upar hi band hai) — tap, aur menu hazir */
+#adm-side{position:absolute;inset:0;z-index:30}
+.adm-side-scrim{position:absolute;inset:0;background:#14141a66}
+.adm-side{position:absolute;left:0;top:0;bottom:0;width:min(302px,86%);background:#fff;display:flex;flex-direction:column;box-shadow:12px 0 34px #00000026}
+.adm-side-head{flex:none;display:flex;align-items:center;gap:11px;padding:calc(12px + var(--sat)) 8px 12px 16px}
+.adm-side-search{flex:none;margin:0 14px 8px;background:#f4f4f7;border:0;height:44px}
+.adm-side-search input{font-size:14px}
+#adm-side-list{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none;padding:2px 10px 14px;overscroll-behavior:contain}
+#adm-side-list::-webkit-scrollbar{display:none}
+.adm-side-group{font-size:11px;font-weight:700;letter-spacing:1.1px;text-transform:uppercase;color:#9a9aa4;margin:14px 10px 6px}
+.adm-side-gap{height:10px}
+.adm-side-item{display:flex;align-items:center;gap:12px;width:100%;min-height:47px;padding:5px 10px;border-radius:15px;text-align:left;font-size:15px;font-weight:600;letter-spacing:-.2px;color:#26262e}
+.adm-side-item:active{background:#f0f0f4}
+.adm-side-item.on{color:#d62976;background:linear-gradient(90deg,#f7773712,#e1306c14,#c1358412);font-weight:700}
+.adm-side-ic{width:36px;height:36px;flex:none;border-radius:12px;background:#f2f2f5;display:flex;align-items:center;justify-content:center;color:#3d3d47}
+.adm-side-item.on .adm-side-ic{background:#fff;color:#d62976;box-shadow:0 1px 6px #e1306c22}
+.adm-side-empty{font-size:13.5px;line-height:1.6;color:#73737c;padding:22px 14px;text-align:center}
+.adm-side-foot{flex:none;display:flex;gap:9px;padding:12px 16px calc(12px + var(--sab));border-top:.5px solid #eeeef2}
+.adm-side-foot .adm-chip-btn{flex:1;height:42px}
+.adm-sub{font-size:13.5px;line-height:1.55;color:#73737c;margin:0 2px 12px}
+.adm-howto{font-size:12.5px;line-height:1.55;color:#6d6d76;background:#ececf0;border-radius:13px;padding:10px 13px;margin-bottom:14px}
+.adm-pill{flex:none;font-size:11.5px;font-weight:700;padding:5px 12px;border-radius:12px;background:#ececf0;color:#6d6d76}
+.adm-pill.ok{background:#0aa06e16;color:#07805a}
+.adm-pill.warn{background:#ed495616;color:#d63040}
+.adm-quick{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}
+.adm-quick button{display:flex;align-items:center;gap:10px;min-height:54px;padding:8px 12px;border-radius:16px;background:#f7f7f9;font-size:14px;font-weight:700;text-align:left}
+.adm-quick button:active{background:#eeeef2}
 .adm-card{background:#fff;border:.5px solid #e7e7ec;border-radius:20px;padding:18px;margin-bottom:14px}
 .adm-card h2{font-size:16.5px;font-weight:700;letter-spacing:-.4px;margin-bottom:6px}
+.adm-card .adm-row+.adm-field{border-top:.5px solid #eeeef2;padding-top:16px;margin-top:2px}
+.adm-card h2+.adm-field,.adm-card .adm-note+.adm-field{margin-top:8px}
 .adm-note{font-size:13px;line-height:1.6;color:#6d6d76;margin-bottom:14px}
 .adm-note:last-child{margin-bottom:0}
 .adm-hero{border-radius:22px;padding:20px;margin-bottom:14px;color:#fff;background:linear-gradient(135deg,#f77737,#e1306c 52%,#8a2be2 130%)}
@@ -1013,4 +1038,4 @@ input::placeholder,textarea::placeholder{color:#737373}
 .adm-warn{background:#fff6e8;border:1px solid #f2d5a0;border-radius:15px;padding:13px 15px;font-size:13px;line-height:1.65;color:#6b4d12;margin:16px 0 4px}
 .adm-check{display:flex;gap:11px;align-items:flex-start;font-size:13.5px;line-height:1.55;padding:14px 2px 4px;cursor:pointer}
 .adm-check input{width:21px;height:21px;flex:none;accent-color:#e1306c;margin-top:1px}
-@media(max-width:345px){.adm-nav button{font-size:9.5px}.adm-grid2{gap:9px}#adm-body{padding-left:13px;padding-right:13px}}
+@media(max-width:345px){.adm-grid2{gap:9px}#adm-body{padding-left:13px;padding-right:13px}.adm-open{padding:0 12px}.adm-quick{grid-template-columns:1fr}}

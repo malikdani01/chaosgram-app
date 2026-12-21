@@ -140,7 +140,11 @@ CG.openInsights = function (id) {
       '<div class="ins-counts">' + rows.map(function (r) {
         return '<div class="ins-count"><span class="ins-count-ic">' + CG.icon(r[0], r[2], 1.7) + '</span><span>' + CG.fmt(r[1] || 0) + '</span></div>';
       }).join('') + '</div>' +
-      '<div class="ins-tabs">' + [['overview','Overview'],['engagement','Engagement'],['audience','Audience']].map(function (t) {
+      '<div class="ins-tabs">' + [['overview','Overview'],['engagement','Engagement'],['audience','Audience']]
+        .filter(function (t) {
+          return t[0] === 'overview' ||
+            (t[0] === 'engagement' ? CG.on('insights_show_engagement') : CG.on('insights_show_audience'));
+        }).map(function (t) {
         return '<button class="' + (tab === t[0] ? 'on' : '') + '" data-ins-tab="' + t[0] + '">' + t[1] + '</button>';
       }).join('') + '</div>';
   }

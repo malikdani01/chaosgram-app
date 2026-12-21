@@ -14,8 +14,9 @@ CG.pages.home = function (el) {
     if (s.user === CG.ME || seen[s.user]) return;
     seen[s.user] = 1; storyUsers.push(s);
   });
-  var stories = '<button class="story me" data-act="create-story"><div class="plain"><img src="' + CG.avatarURL + '" alt="">' +
-      '<span class="plusbadge">+</span></div><p>Your story</p></button>' +
+  var stories = (CG.on('stories_show_your_story')
+      ? '<button class="story me" data-act="create-story"><div class="plain"><img src="' + CG.avatarURL + '" alt="">' +
+          '<span class="plusbadge">+</span></div><p>Your story</p></button>' : '') +
     storyUsers.map(function (s) {
       return '<button class="story" data-act="story" data-user="' + CG.esc(s.user) + '" data-id="' + CG.esc(s.id || '') + '" data-img="' + CG.esc(s.img) + '">' +
         '<div class="ring"><img src="' + CG.avatarOf(s.user) + '" alt=""></div><p>' + CG.esc(s.user) + '</p></button>';
@@ -28,23 +29,30 @@ CG.pages.home = function (el) {
   });
   var feed = posts.length
     ? posts.map(CG.postCard).join('') +
-      '<div class="empty" style="padding:26px 32px 44px"><b>You are all caught up</b>Tap + to add your own photo or reel.</div>'
+      '<div class="empty" style="padding:26px 32px 44px"><b>You are all caught up</b>' +
+      (CG.on('feature_create_posts') ? 'Tap + to add your own photo or reel.' : 'New posts will show up here.') + '</div>'
     : CG.D.feed.length
       ? '<div class="empty"><b>No ' + CG.homeFilter + ' in your feed yet</b>Tap the Chaosgram logo and choose All posts to see everything.</div>'
-      : '<div class="empty"><b>Your feed is empty</b>Follow someone, or share your first photo — ' +
-        'posts from people you follow will show up here.' +
-        '<div class="empty-btns"><button class="primary" data-nav="search">Find people</button>' +
-        '<button class="ghost" data-act="create">Share a photo</button></div></div>';
+      : '<div class="empty"><b>Your feed is empty</b>' +
+        CG.esc(CG.txt('home_empty_text',
+          'Follow someone, or share your first photo — posts from people you follow will show up here.')) +
+        '<div class="empty-btns">' +
+        (CG.on('feature_search') ? '<button class="primary" data-nav="search">Find people</button>' : '') +
+        (CG.on('feature_create_posts') ? '<button class="ghost" data-act="create">Share a photo</button>' : '') +
+        '</div></div>';
 
   el.innerHTML =
     '<div class="h-head">' +
-      '<button class="l icon-btn" data-act="create" aria-label="Create">' + CG.icon('plus', 28, 1.6) + '</button>' +
+      '<button class="l icon-btn" data-act="create" aria-label="Create"' +
+        (CG.on('feature_create_posts') ? '' : ' style="visibility:hidden"') + '>' + CG.icon('plus', 28, 1.6) + '</button>' +
       '<button class="logo" data-act="home-menu" aria-label="Feed options">' + CG.homeLogoHTML() + '' +
         '<span class="logo-chev">' + CG.icon('chevP', 16, 2.2) + '</span></button>' +
-      '<button class="r icon-btn" data-act="notifications" aria-label="Notifications">' + CG.icon('heart', 27, 1.6) +
-      (CG.D.unread ? '<span class="nav-badge">' + (CG.D.unread > 9 ? '9+' : CG.D.unread) + '</span>' : '') + '</button></div>' +
+      (CG.on('feature_notifications')
+        ? '<button class="r icon-btn" data-act="notifications" aria-label="Notifications">' + CG.icon('heart', 27, 1.6) +
+            (CG.on('notifications_show_badge') && CG.D.unread
+              ? '<span class="nav-badge">' + (CG.D.unread > 9 ? '9+' : CG.D.unread) + '</span>' : '') + '</button>' : '') + '</div>' +
     CG.bannerHTML() +
-    (CG.feat('stories') ? '<div class="stories">' + stories + '</div>' : '') +
+    (CG.feat('stories') && CG.on('home_show_stories') && stories ? '<div class="stories">' + stories + '</div>' : '') +
     '<div id="feed">' + feed + '</div>';
   CG.observeVideos(el, 0.5);
 };

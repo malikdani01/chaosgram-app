@@ -2,24 +2,34 @@
    Data: /auth/me counts + GET /users/:me/posts. */
 CG.pages.profile = function (el) {
   var u = CG.user || {}; var postsCount = u.posts_count != null ? u.posts_count : CG.D.profileItems.length;
-  var tabs = [['posts','grid'], ['reels','reelsP'], ['reposts','repostP'], ['tagged','tagged']];
+  var tabs = [['posts','grid'], ['reels','reelsP'], ['reposts','repostP'], ['tagged','tagged']]
+    .filter(function (t) { return t[0] !== 'reposts' || CG.on('feature_reposts'); });
+  if (!tabs.some(function (t) { return t[0] === CG.profileTab; })) CG.profileTab = 'posts';
   var note = ''; try { note = localStorage.getItem('cg-note') || ''; } catch (e) {}
 
   el.innerHTML =
-    '<div class="p-head"><button class="icon-btn" data-act="create" aria-label="Create" style="margin-left:-7px">' + CG.icon('plus', 29, 1.7) + '</button>' +
+    '<div class="p-head"><button class="icon-btn" data-act="create" aria-label="Create" style="margin-left:-7px' +
+      (CG.on('feature_create_posts') ? '' : ';visibility:hidden') + '">' + CG.icon('plus', 29, 1.7) + '</button>' +
       '<button class="hname" data-act="profile-account"><span class="hname-t">' + CG.esc(CG.ME) + '</span>' + CG.icon('chevP', 13, 3.0) + '<span class="reddot"></span></button>' +
-      '<button class="icon-btn" style="position:absolute;right:53px" data-act="profile-at" aria-label="Username">' + CG.symbolHTML() + '</button>' +
+      (CG.on('profile_show_symbol')
+        ? '<button class="icon-btn" style="position:absolute;right:53px" data-act="profile-at" aria-label="Username">' + CG.symbolHTML() + '</button>' : '') +
       '<button class="icon-btn" style="position:absolute;right:8px" data-act="profile-menu" aria-label="Menu">' + CG.icon('menu', 24, 1.9) + '</button></div>' +
-    '<div class="p-top"><div class="p-ava"><button class="bubble" data-act="profile-note">' + CG.esc(note || 'Start your first note...') + '</button>' +
+    '<div class="p-top"><div class="p-ava">' +
+      (CG.on('feature_notes')
+        ? '<button class="bubble" data-act="profile-note">' + CG.esc(note || 'Start your first note...') + '</button>' : '') +
        '<img src="' + CG.avatarURL + '" alt="">' + (CG.feat('stories') ? '<span class="plusbadge" data-act="create-story">' + CG.icon('plus', 14.5, 1.7) + '</span>' : '') + '</div>' +
       '<div class="p-info"><div class="p-name">' + CG.esc(u.display_name || CG.ME) + '<span class="dash">' + CG.icon('dashCheck', 16, 1.8) + '</span></div>' +
-      '<div class="stats">' +
-        '<div class="stat"><b>' + postsCount + '</b><span>posts</span></div>' +
-        '<button class="stat" data-act="followers" data-user="' + CG.esc(CG.ME) + '"><b>' + CG.compact(u.followers_count || 0) + '</b><span>followers</span></button>' +
-        '<button class="stat" data-act="following" data-user="' + CG.esc(CG.ME) + '"><b>' + CG.compact(u.following_count || 0) + '</b><span>following</span></button></div></div></div>' +
+      (CG.on('profile_show_stats')
+        ? '<div class="stats">' +
+            '<div class="stat"><b>' + postsCount + '</b><span>posts</span></div>' +
+            '<button class="stat" data-act="followers" data-user="' + CG.esc(CG.ME) + '"><b>' + CG.compact(u.followers_count || 0) + '</b><span>followers</span></button>' +
+            '<button class="stat" data-act="following" data-user="' + CG.esc(CG.ME) + '"><b>' + CG.compact(u.following_count || 0) + '</b><span>following</span></button></div>' : '') +
+      '</div></div>' +
     (u.bio ? '<div class="bio">' + CG.esc(u.bio) + '</div>' : '') +
-    '<button class="banner" data-act="banner">' + CG.icon('plus', 13, 2) + 'Add banners</button>' +
-    (CG.feat('dashboard') ? '<button class="p-dash" data-act="dashboard"><b>Your dashboard</b>' +
+    (CG.on('profile_show_add_banners')
+      ? '<button class="banner" data-act="banner">' + CG.icon('plus', 13, 2) + 'Add banners</button>' : '') +
+    (CG.feat('dashboard') ? '<button class="p-dash" data-act="dashboard"><b>' +
+      CG.esc(CG.txt('profile_dashboard_text', 'Your dashboard')) + '</b>' +
       '<span class="p-dash-sub"><span class="p-dash-up">' + CG.icon('dashUp', 11, 3.2) + '</span>' +
       '<span id="dash-views">' + CG.compact((CG._dashboard && CG._dashboard.views_30d) || 0) + ' views in the last 30 days.</span></span></button>' : '') +
     '<div class="p-btns"><button data-act="edit">Edit profile</button><button data-act="share-profile">Share profile</button></div>' +
@@ -45,13 +55,13 @@ CG.pages.profile = function (el) {
       /* Posts tab -> continuous Posts scroll list (recording); Reels tab
          keeps the full-screen Reels player */
       var lk = CG.profileTab === 'posts' ? CG.registerPostList(items) : null;
-      body.innerHTML = '<div class="grid">' + items.map(function (i) { return CG.tile(i, {play:i.kind === 'reel', reelViews:true, reelNav:true, postsList:lk}); }).join('') + '</div>';
+      body.innerHTML = '<div class="grid">' + items.map(function (i) { return CG.tile(i, {play:i.kind === 'reel', reelViews:CG.on('profile_show_reel_views'), hideViews:!CG.on('profile_show_reel_views'), reelNav:true, postsList:lk}); }).join('') + '</div>';
     }
     else if (CG.profileTab === 'tagged')  body.innerHTML = CG.empty('No tagged posts', 'Photos and reels you are tagged in will show up here.');
     else if (CG.profileTab === 'reposts') {
       if (CG._reposts) {
         body.innerHTML = CG._reposts.length
-          ? '<div class="grid">' + CG._reposts.map(function (i) { return CG.tile(i, {play:i.kind === 'reel', reelViews:true, postsList:CG._repostList || (CG._repostList = CG.registerPostList(CG._reposts))}); }).join('') + '</div>'
+          ? '<div class="grid">' + CG._reposts.map(function (i) { return CG.tile(i, {play:i.kind === 'reel', reelViews:CG.on('profile_show_reel_views'), hideViews:!CG.on('profile_show_reel_views'), postsList:CG._repostList || (CG._repostList = CG.registerPostList(CG._reposts))}); }).join('') + '</div>'
           : CG.empty('No reposts yet', 'Posts and reels you repost will show up here.');
       } else {
         body.innerHTML = '<div class="empty" style="padding:34px"><div class="spinner small"></div></div>';
@@ -64,7 +74,8 @@ CG.pages.profile = function (el) {
         });
       }
     }
-    else body.innerHTML = CG.empty('Nothing here yet', 'Tap + to add your first photo or reel.');
+    else body.innerHTML = CG.empty('Nothing here yet',
+      CG.on('feature_create_posts') ? 'Tap + to add your first photo or reel.' : 'Photos and reels will show up here.');
   }
   el.querySelector('#profile-tabs').addEventListener('click', function (e) {
     var b = e.target.closest('[data-ptab]'); if (!b) return;

@@ -6,21 +6,31 @@ CG.pages.reels = function (el) {
   }
   function reel(p) {
     var liked = CG.isLiked(p.id);
+    /* counts off: the <p> stays (rail pitch) but empty and WITHOUT its
+       data-*-count hook, so paintCounts cannot write a number back in */
+    var counts = CG.on('reels_show_counts');
+    function cnt(kind, n) {
+      return counts ? '<p data-' + kind + '-count="' + p.id + '">' + CG.countText(n) + '</p>' : '<p></p>';
+    }
     return '<section class="reel" data-reel="' + p.id + '">' +
       CG.media(p, 'reel-bg') + '<div class="shade-t"></div><div class="shade-b"></div>' +
       '<div class="rail">' +
-        '<button class="a r-heart' + (liked ? ' liked' : '') + '" data-act="like" data-id="' + p.id + '" data-size="29" data-stroke="1.6" data-rail="1">' +
-          CG.icon(liked ? 'heartF' : 'heart', 29, 1.6) +
-          '<p data-like-count="' + p.id + '">' + CG.countText(CG.likeCount(p)) + '</p></button>' +
-        '<button class="a" data-act="comments" data-id="' + p.id + '">' + CG.icon('comment', 29, 1.6) +
-          '<p data-comment-count="' + p.id + '">' + CG.countText(p.comments || 0) + '</p></button>' +
-        '<button class="a' + (p.reposted ? ' reposted' : '') + '" data-act="repost" data-id="' + p.id + '" data-size="29" data-stroke="1.6">' +
-          CG.icon('repost', 29, p.reposted ? 2.2 : 1.6) +
-          '<p data-repost-count="' + p.id + '">' + CG.countText(p.reposts || 0) + '</p></button>' +
-        '<button class="a" data-act="share" data-id="' + p.id + '">' + CG.icon('send', 27.5, 1.65) +
-          '<p data-share-count="' + p.id + '">' + CG.countText(p.shares || 0) + '</p></button>' +
-        '<button class="a r-save" data-act="save" data-id="' + p.id + '" data-size="26" data-bm="r" data-rail="1">' +
-          CG.icon(CG.isSaved(p.id) ? 'bookmarkRF' : 'bookmarkR', 26, 1.6) + '<p>' + CG.countText(p.saves || 0) + '</p></button>' +
+        (CG.on('feature_likes')
+          ? '<button class="a r-heart' + (liked ? ' liked' : '') + '" data-act="like" data-id="' + p.id + '" data-size="29" data-stroke="1.6" data-rail="1">' +
+              CG.icon(liked ? 'heartF' : 'heart', 29, 1.6) + cnt('like', CG.likeCount(p)) + '</button>' : '') +
+        (CG.on('feature_comments')
+          ? '<button class="a" data-act="comments" data-id="' + p.id + '">' + CG.icon('comment', 29, 1.6) +
+              cnt('comment', p.comments || 0) + '</button>' : '') +
+        (CG.on('feature_reposts')
+          ? '<button class="a' + (p.reposted ? ' reposted' : '') + '" data-act="repost" data-id="' + p.id + '" data-size="29" data-stroke="1.6">' +
+              CG.icon('repost', 29, p.reposted ? 2.2 : 1.6) + cnt('repost', p.reposts || 0) + '</button>' : '') +
+        (CG.on('feature_shares')
+          ? '<button class="a" data-act="share" data-id="' + p.id + '">' + CG.icon('send', 27.5, 1.65) +
+              cnt('share', p.shares || 0) + '</button>' : '') +
+        (CG.on('feature_saves')
+          ? '<button class="a r-save" data-act="save" data-id="' + p.id + '" data-size="26" data-bm="r" data-rail="1">' +
+              CG.icon(CG.isSaved(p.id) ? 'bookmarkRF' : 'bookmarkR', 26, 1.6) +
+              '<p>' + (counts ? CG.countText(p.saves || 0) : '') + '</p></button>' : '') +
         '<button class="a" style="height:30px;padding-top:1px" data-act="menu" data-id="' + p.id + '">' + CG.icon('lines', 26, 1.8) + '</button>' +
       '</div>' +
       '<div class="r-bottom"><div class="r-user"><div class="ring" data-act="user" data-user="' + CG.esc(p.user) + '"><img src="' + CG.avatarOf(p.user) + '" alt=""></div>' +
@@ -29,26 +39,49 @@ CG.pages.reels = function (el) {
         CG.followBtn(p.user) + '</div>' +
         (p.caption ? '<div class="r-cap"><span class="r-cap-text">' + CG.esc(p.caption) + '</span>' +
           (p.caption.length > 72 ? '<button class="r-more" data-more>more</button>' : '') + '</div>' : '') + '</div>' +
-      (p.mediaType === 'video' ? '<div class="r-progress" role="slider" aria-label="Video progress"><i></i></div><div class="r-loading" hidden></div>' : '') +
+      (p.mediaType === 'video'
+        ? (CG.on('reels_show_progress') ? '<div class="r-progress" role="slider" aria-label="Video progress"><i></i></div>' : '') +
+          '<div class="r-loading" hidden></div>' : '') +
       '</section>';
   }
 
   var body = CG.D.reels.length ? CG.D.reels.map(reel).join('')
     : '<div class="empty" style="padding-top:38vh"><b>No reels yet</b>Share the first reel and it will play here, full screen.' +
-      '<div class="empty-btns"><button class="primary" data-act="create">Share a reel</button></div></div>';
+      (CG.on('feature_create_posts') ? '<div class="empty-btns"><button class="primary" data-act="create">Share a reel</button></div>' : '') + '</div>';
   el.innerHTML =
     '<div class="reel-scroll" id="reel-scroll">' + body + '</div>' +
-    '<div class="r-head"><button class="icon-btn" data-act="create" aria-label="Create">' + CG.icon('plus', 28, 1.6) + '</button>' +
-    '<span class="t">Reels</span><span class="f">Friends <span class="fdots">' +
+    /* plus hidden with visibility, not removed: the title's measured
+       margin is measured FROM it, so the header must not shift */
+    '<div class="r-head"><button class="icon-btn" data-act="create" aria-label="Create"' +
+      (CG.on('feature_create_posts') ? '' : ' style="visibility:hidden"') + '>' + CG.icon('plus', 28, 1.6) + '</button>' +
+    '<span class="t">' + CG.esc(CG.txt('reels_title', 'Reels')) + '</span><span class="f">Friends <span class="fdots">' +
     CG.D.reels.slice(0, 3).map(function (r) { return '<i><img src="' + CG.avatarOf(r.user) + '" alt=""></i>'; }).join('') +
     '</span></span></div>';
 
   var scroller = el.querySelector('#reel-scroll');
-  CG.observeVideos(scroller, 0.6);
+  /* autoplay off: no observer at all, so nothing plays and nothing preloads
+     on its own - the poster frame shows and a tap plays / pauses that reel
+     (a reel opened by tapping its tile still plays: that tap asked for it) */
+  if (CG.on('reels_autoplay')) CG.observeVideos(scroller, 0.6);
+  else if (window.IntersectionObserver) {
+    /* nothing starts on its own, but a reel you tapped must still stop
+       when you scroll away from it - no sound playing off screen */
+    var pio = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (!e.isIntersecting) e.target.pause(); });
+    }, {root: scroller, threshold: 0.6});
+    scroller.querySelectorAll('video').forEach(function (v) { pio.observe(v); });
+  }
   /* tap a video reel to mute / unmute; double tap to like */
   scroller.addEventListener('click', function (e) {
     var v = e.target.closest ? e.target : null;
     if (v && v.tagName === 'VIDEO') {
+      if (!CG.on('reels_autoplay')) {
+        /* the tap asked for this reel, so it plays with sound (the mute
+           tap is the pause tap here, so muted-forever would be a dead end) */
+        if (v.paused) { v.muted = false; var pr = v.play(); if (pr) pr.catch(function () {}); }
+        else v.pause();
+        return;
+      }
       v.muted = !v.muted;
       CG.toast(v.muted ? 'Muted' : 'Sound on');
     }
@@ -56,10 +89,10 @@ CG.pages.reels = function (el) {
   /* progress bars: dynamic, tap/drag to seek; loading spinner while buffering */
   scroller.querySelectorAll('.reel').forEach(function (r) {
     var v = r.querySelector('video'), bar = r.querySelector('.r-progress'), spin = r.querySelector('.r-loading');
-    if (!v || !bar) return;
-    var fill = bar.querySelector('i'), raf = 0;
-    function paint() { fill.style.width = (v.duration ? Math.min(100, v.currentTime / v.duration * 100) : 0) + '%'; }
-    function loop() { paint(); if (!v.paused) raf = requestAnimationFrame(loop); }
+    if (!v) return;   /* no bar (reels_show_progress off) still needs views + spinner below */
+    var fill = bar && bar.querySelector('i'), raf = 0;
+    function paint() { if (fill) fill.style.width = (v.duration ? Math.min(100, v.currentTime / v.duration * 100) : 0) + '%'; }
+    function loop() { if (!fill) return; paint(); if (!v.paused) raf = requestAnimationFrame(loop); }
     v.addEventListener('play', function () { cancelAnimationFrame(raf); loop(); if (spin) spin.hidden = true;
       if (CG.current === 'reels') CG.registerView(r.dataset.reel); });
     v.addEventListener('pause', paint); v.addEventListener('timeupdate', paint);
@@ -71,7 +104,7 @@ CG.pages.reels = function (el) {
       if (v.duration) v.currentTime = Math.max(0, Math.min(1, (e.clientX - b.left) / b.width)) * v.duration;
       paint();
     }
-    bar.addEventListener('pointerdown', function (e) {
+    if (bar) bar.addEventListener('pointerdown', function (e) {
       e.preventDefault(); e.stopPropagation(); bar.setPointerCapture(e.pointerId); seek(e);
       var mv = function (x) { seek(x); };
       bar.addEventListener('pointermove', mv);

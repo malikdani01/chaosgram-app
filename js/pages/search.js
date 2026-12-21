@@ -4,7 +4,8 @@ CG.pages.search = function (el) {
   el.innerHTML =
     '<div class="s-head"><div class="pill">' + CG.icon('sparkSearch', 18.5, 2.1) +
       '<input id="search-q" placeholder="' + CG.esc(CG.brand.search_placeholder) + '" autocomplete="off" autocapitalize="none"></div>' +
-      '<button class="icon-btn" data-act="saved" aria-label="Saved">' + CG.icon('bookmarkS', 24, 1.8) + '</button></div>' +
+      (CG.on('feature_saves')
+        ? '<button class="icon-btn" data-act="saved" aria-label="Saved">' + CG.icon('bookmarkS', 24, 1.8) + '</button>' : '') + '</div>' +
     '<div id="search-body"></div>';
 
   var body = el.querySelector('#search-body'), input = el.querySelector('#search-q');
@@ -28,12 +29,23 @@ CG.pages.search = function (el) {
     }
     return out;
   }
+  /* admin: which kinds this page may show, and whether tiles carry the
+     eye + quantity (defaults: both kinds, views on every tile) */
+  function kinds(items) {
+    return items.filter(function (i) {
+      return i.kind === 'reel' ? CG.on('search_include_reels') : CG.on('search_include_posts');
+    });
+  }
+  function tileOpts() {
+    return CG.on('search_show_views') ? {reelNav:true, viewsAlways:true}
+                                      : {reelNav:true, hideViews:true};
+  }
   function explore() {
-    var items = tidy(CG.D.explore);
+    var items = tidy(kinds(CG.D.explore)).slice(0, CG.num('explore_limit', 60));
     body.innerHTML = items.length
-      ? '<div class="grid">' + items.map(function (i) { return CG.tile(i, {reelNav:true, viewsAlways:true}); }).join('') + '</div>'
+      ? '<div class="grid">' + items.map(function (i) { return CG.tile(i, tileOpts()); }).join('') + '</div>'
       : '<div class="empty"><b>Nothing here yet</b>When people share photos and reels, they will show up here.' +
-        '<div class="empty-btns"><button class="primary" data-act="create">Share the first one</button></div></div>';
+        (CG.on('feature_create_posts') ? '<div class="empty-btns"><button class="primary" data-act="create">Share the first one</button></div>' : '') + '</div>';
   }
   var seq = 0, timer = null;
   input.addEventListener('input', function () {
@@ -46,14 +58,14 @@ CG.pages.search = function (el) {
       CG.api('/search?q=' + encodeURIComponent(q)).then(function (j) {
         if (mine !== seq) return;               // a newer keystroke already won
         var users = (j.users || []).filter(function (u) { return u.username !== CG.ME; });
-        var posts = CG.mapItems(j.posts);
+        var posts = kinds(CG.mapItems(j.posts));
         if (!users.length && !posts.length) {
           body.innerHTML = CG.empty('No results', 'Nothing matches “' + q + '” yet. Try a username or a word from a caption.');
           return;
         }
         body.innerHTML =
           (users.length ? '<div class="user-list">' + users.map(function (u) { return CG.userRow(u); }).join('') + '</div>' : '') +
-          (posts.length ? '<div class="grid">' + posts.map(function (i) { return CG.tile(i, {reelNav:true, viewsAlways:true}); }).join('') + '</div>' : '');
+          (posts.length ? '<div class="grid">' + posts.map(function (i) { return CG.tile(i, tileOpts()); }).join('') + '</div>' : '');
       }).catch(function (e) {
         if (mine !== seq) return;
         body.innerHTML = CG.empty('Search failed', e.message || 'Try again in a moment.');

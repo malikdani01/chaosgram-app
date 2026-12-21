@@ -75,6 +75,9 @@ CG.fullView = function (title, body, extra) {
 /* ---------- create: own photo / video -> real upload ---------- */
 CG._createKind = null;
 CG.openCreate = function (kind) {
+  if (kind !== 'story' && !CG.on('feature_create_posts')) {
+    CG.toast('Posting is off right now'); return;
+  }
   CG._createKind = kind || null;
   CG.sheet('<h2>' + (kind === 'story' ? 'Your story' : 'Create') + '</h2>' +
     '<button class="drop" id="pick-media">' + CG.icon('image', 40, 1.4) +
@@ -91,14 +94,21 @@ CG.createForm = function (file) {
   var isVideo = file.type.indexOf('video') === 0;
   var kind = CG._createKind || (isVideo ? 'reel' : 'post');
   if ((kind === 'reel' && !CG.feat('reels')) || (kind === 'story' && !CG.feat('stories'))) kind = 'post';
+  /* reached from Your story while posting is off: a story is the only
+     thing this file may become, so the Post/Reel switch cannot undo it */
+  if (!CG.on('feature_create_posts')) {
+    if (!CG.feat('stories')) { CG.toast('Posting is off right now'); return; }
+    kind = 'story';
+  }
   CG._createKind = null;
   var url = URL.createObjectURL(file);
   CG.sheet('<h2>New ' + (isVideo ? 'video' : 'photo') + '</h2>' +
     '<div class="preview" id="up-preview">' + (isVideo
       ? '<video src="' + url + '" controls playsinline muted></video>'
       : '<img src="' + url + '" alt="">') + '</div>' +
-    '<div class="seg" id="kind-seg"><button data-kind="post">Post</button>' +
-    (CG.feat('reels') ? '<button data-kind="reel">Reel</button>' : '') +
+    '<div class="seg" id="kind-seg">' +
+    (CG.on('feature_create_posts') ? '<button data-kind="post">Post</button>' : '') +
+    (CG.on('feature_create_posts') && CG.feat('reels') ? '<button data-kind="reel">Reel</button>' : '') +
     (CG.feat('stories') ? '<button data-kind="story">Story</button>' : '') + '</div>' +
     '<div class="field" id="cap-field"><label>CAPTION</label><textarea id="cap" rows="2" maxlength="' + CG.brand.caption_limit + '" placeholder="Write a caption…"></textarea></div>' +
     '<p class="auth-note" id="up-note" hidden></p>' +
@@ -219,11 +229,12 @@ CG._postsItem = function (p) {
       '<div class="posts-audio">' + CG.icon('music', 11, 2.2) + '<span>' + CG.esc(p.user) + ' · ' + CG.esc(p.audio || 'Original audio') + '</span></div></div>' +
       '<button class="icon-btn posts-menu" data-act="menu" data-id="' + p.id + '" aria-label="More options">' + CG.icon('lines', 24, 1.8) + '</button></div>' +
     '<button class="posts-mute" data-mute="' + p.id + '" aria-label="Sound">' + CG._postsSoundIcon() + '</button>' : '';
-  var insights = p.own && (CG.feat('insights') || CG.feat('boost')) ?
+  var insights = p.own && CG.on('posts_show_views_row') && (CG.feat('insights') || CG.feat('boost')) ?
     '<div class="posts-insights">' +
       (CG.feat('insights') ? '<button class="posts-views" data-act="insights" data-id="' + p.id + '">' +
         CG.icon('eye', 16.5, 2) + '<span><span data-views-count="' + p.id + '">' + CG.compact(p.viewCount || 0) + '</span> · View insights</span></button>' : '<span></span>') +
-      (CG.feat('boost') ? '<button class="posts-boost" data-act="boost" data-id="' + p.id + '">Boost post</button>' : '') + '</div>' : '';
+      (CG.feat('boost') ? '<button class="posts-boost" data-act="boost" data-id="' + p.id + '">' +
+        CG.esc(CG.txt('boost_button_text', 'Boost post')) + '</button>' : '') + '</div>' : '';
   return '<article class="post posts-item" data-post="' + p.id + '">' + head +
     '<div class="posts-media-wrap">' + CG.mediaBox(p, 'post-media', 'data-dbl="' + p.id + '"') + overlay + '</div>' +
     insights + CG.postActions(p, true) +
@@ -233,7 +244,8 @@ CG._postsItem = function (p) {
 CG.openPosts = function (items, id) {
   items = (items || []).filter(Boolean);
   if (!items.length) return;
-  CG._postsMuted = false;   /* every Posts open starts with sound ON */
+  /* every Posts open starts the way the admin set it: sound ON by default */
+  CG._postsMuted = !CG.on('posts_default_sound');
   var html = '<div class="full posts-full"><div class="scroll posts-scroll">' +
     '<div class="posts-head"><button class="icon-btn" data-act="posts-back" aria-label="Back">' + CG.icon('back', 23.5, 1.8) + '</button>' +
     '<div class="posts-title">Posts</div></div>' +
@@ -314,7 +326,7 @@ CG.openPosts = function (items, id) {
   } else CG.registerView(id, 'profile');
 };
 CG.openBoost = function () {
-  CG.sheet('<h2>Boost post</h2>' +
+  CG.sheet('<h2>' + CG.esc(CG.txt('boost_button_text', 'Boost post')) + '</h2>' +
     '<p class="sheet-note" style="margin-top:0">Boost jald aa raha hai. Abhi Chaosgram mein paid ads system nahi hai, is liye koi payment nahi li jayegi. Jab ye feature ready hoga, yahin se post zyada logon tak pohncha sako ge.</p>' +
     '<button class="ghost" data-act="close">Theek hai</button>');
 };
@@ -352,10 +364,16 @@ CG.openDashboard = function () {
   var days = 30, tab = 'home', data = null;
   var o = CG.openOverlay('<div class="full db-full">' +
     '<div class="db-head"><button class="icon-btn" data-act="close" aria-label="Back">' + CG.icon('backD', 29, 1.45) + '</button>' +
-      '<div class="db-title">Your dashboard</div><span class="sp"></span>' +
+      '<div class="db-title">' + CG.esc(CG.txt('profile_dashboard_text', 'Your dashboard')) + '</div><span class="sp"></span>' +
       '<button class="icon-btn" id="db-share" aria-label="Share">' + CG.icon('share', 26, 1.6) + '</button>' +
       '<button class="icon-btn" id="db-info" aria-label="About these numbers">' + CG.icon('info', 24.5, 1.7) + '</button></div>' +
-    '<div class="db-tabs" id="db-tabs">' + [['home','Home'],['performance','Performance'],['content','Content'],['audience','Audience']].map(function (t) {
+    '<div class="db-tabs" id="db-tabs">' + [['home','Home'],['performance','Performance'],['content','Content'],['audience','Audience']]
+      .filter(function (t) {
+        return t[0] === 'home' ||
+          (t[0] === 'performance' ? CG.on('yourdash_show_performance')
+           : t[0] === 'content' ? CG.on('yourdash_show_content')
+           : CG.on('yourdash_show_audience'));
+      }).map(function (t) {
         return '<button data-dbtab="' + t[0] + '"' + (t[0] === 'home' ? ' class="on"' : '') + '>' + t[1] + '</button>'; }).join('') + '</div>' +
     '<div class="scroll db-scroll" id="db-body"></div></div>');
   var body = o.querySelector('#db-body');
@@ -795,10 +813,12 @@ CG.openUser = function (username) {
       '<div class="p-top" style="padding-top:18px"><div class="p-ava">' +
         '<img src="' + CG.avatarOf(u.username) + '" alt=""></div>' +
         '<div class="p-info"><div class="p-name">' + CG.esc(u.display_name || u.username) + '</div>' +
-        '<div class="stats">' +
-          '<div class="stat"><b>' + (u.posts_count || 0) + '</b><span>posts</span></div>' +
-          '<button class="stat" data-act="followers" data-user="' + CG.esc(u.username) + '"><b>' + CG.compact(u.followers_count || 0) + '</b><span>followers</span></button>' +
-          '<button class="stat" data-act="following" data-user="' + CG.esc(u.username) + '"><b>' + CG.compact(u.following_count || 0) + '</b><span>following</span></button></div></div></div>' +
+        (CG.on('profile_show_stats')
+          ? '<div class="stats">' +
+              '<div class="stat"><b>' + (u.posts_count || 0) + '</b><span>posts</span></div>' +
+              '<button class="stat" data-act="followers" data-user="' + CG.esc(u.username) + '"><b>' + CG.compact(u.followers_count || 0) + '</b><span>followers</span></button>' +
+              '<button class="stat" data-act="following" data-user="' + CG.esc(u.username) + '"><b>' + CG.compact(u.following_count || 0) + '</b><span>following</span></button></div>' : '') +
+        '</div></div>' +
       (u.bio ? '<div class="bio">' + CG.esc(u.bio) + '</div>' : '') +
       '<div class="p-btns" style="margin:14px 0 12px">' +
         '<button id="u-follow" class="' + (CG.follows[u.username] ? '' : 'follow-cta') + '">' +
@@ -806,7 +826,7 @@ CG.openUser = function (username) {
         (CG.feat('messages') ? '<button data-act="message-user" data-user="' + CG.esc(u.username) + '">Message</button>' : '') + '</div>' +
       '<div class="p-highlights" id="u-highlights"></div>' +
       (items.length
-        ? '<div class="grid">' + items.map(function (i) { return CG.tile(i, {play:i.kind === 'reel', reelViews:true, postsList:CG._userList || (CG._userList = CG.registerPostList(items))}); }).join('') + '</div>'
+        ? '<div class="grid">' + items.map(function (i) { return CG.tile(i, {play:i.kind === 'reel', reelViews:CG.on('profile_show_reel_views'), hideViews:!CG.on('profile_show_reel_views'), postsList:CG._userList || (CG._userList = CG.registerPostList(items))}); }).join('') + '</div>'
         : CG.empty('No posts yet', '@' + u.username + ' has not shared anything yet.')) +
       '</div>');
     CG.paintHighlights(document.getElementById('u-highlights'), u.username, false);
@@ -842,10 +862,12 @@ CG.openFollowList = function (username, kind) {
 
 /* ---------- comments ---------- */
 CG.openComments = function (id) {
+  if (!CG.on('feature_comments')) return;
   var p = CG.findItem(id); if (!p) return;
-  CG.sheet('<h2>Comments</h2><div id="comment-list"><div class="empty" style="padding:26px"><div class="spinner small"></div></div></div>' +
+  CG.sheet('<h2>' + CG.esc(CG.txt('comments_title', 'Comments')) + '</h2><div id="comment-list"><div class="empty" style="padding:26px"><div class="spinner small"></div></div></div>' +
     '<div class="composer" style="border:0;padding:14px 0 0"><img src="' + CG.avatarURL + '" style="width:34px;height:34px;border-radius:50%" alt="">' +
-    '<input id="comment-input" placeholder="Add a comment…"><button class="primary" id="comment-send">Post</button></div>');
+    '<input id="comment-input" maxlength="' + CG.num('comment_limit', 1000) + '" placeholder="Add a comment…">' +
+    '<button class="primary" id="comment-send">Post</button></div>');
   var list = document.getElementById('comment-list'), comments = [];
   function paint() {
     list.innerHTML = comments.length ? comments.map(function (c) {
@@ -860,6 +882,9 @@ CG.openComments = function (id) {
   function send() {
     var i = document.getElementById('comment-input'), t = i.value.trim();
     if (!t) return;
+    if (t.length > CG.num('comment_limit', 1000)) {
+      CG.toast('Comment max ' + CG.num('comment_limit', 1000) + ' characters'); return;
+    }
     var btn = document.getElementById('comment-send'); btn.disabled = true;
     CG.api('/posts/' + encodeURIComponent(id) + '/comments', {method:'POST', body:{body:t}})
       .then(function (j) {
@@ -877,8 +902,10 @@ CG.openMenu = function (id) {
   var p = CG.findItem(id); if (!p) return;
   CG.sheet(
     (p.own ? '<button class="menu-row danger" id="del">' + CG.icon('trash', 23, 1.7) + ' Delete</button>' : '') +
-    '<button class="menu-row" data-act="save-close" data-id="' + id + '">' + CG.icon('bookmark', 23, 1.7) + ' ' + (CG.isSaved(id) ? 'Remove from saved' : 'Save') + '</button>' +
-    '<button class="menu-row" data-act="share" data-id="' + id + '">' + CG.icon('share', 23, 1.7) + ' Share</button>' +
+    (CG.on('feature_saves')
+      ? '<button class="menu-row" data-act="save-close" data-id="' + id + '">' + CG.icon('bookmark', 23, 1.7) + ' ' + (CG.isSaved(id) ? 'Remove from saved' : 'Save') + '</button>' : '') +
+    (CG.on('feature_shares')
+      ? '<button class="menu-row" data-act="share" data-id="' + id + '">' + CG.icon('share', 23, 1.7) + ' Share</button>' : '') +
     '<button class="menu-row" data-act="close">' + CG.icon('x', 23, 1.7) + ' Cancel</button>');
   var d = document.getElementById('del');
   if (d) d.onclick = function () {
@@ -930,7 +957,8 @@ CG.openChat = function (id) {
     '<img src="' + CG.avatarOf(c.username) + '" alt=""><div class="title">' + CG.esc(c.display_name || c.username) +
     '<div style="font-size:12px;color:var(--muted);font-weight:400">@' + CG.esc(c.username) + '</div></div></div>' +
     '<div class="msgs" id="msgs"><div class="empty" style="padding:26px"><div class="spinner small"></div></div></div>' +
-    '<div class="composer"><input id="msg-input" placeholder="Message…"><button class="primary" id="msg-send">Send</button></div></div>');
+    '<div class="composer"><input id="msg-input" maxlength="' + CG.num('message_limit', 2000) + '" placeholder="Message…">' +
+    '<button class="primary" id="msg-send">Send</button></div></div>');
   var box = document.getElementById('msgs'), msgs = [], last = null, alive = true;
   function paint() {
     box.innerHTML = msgs.length
@@ -967,6 +995,9 @@ CG.openChat = function (id) {
   function send() {
     var i = document.getElementById('msg-input'), t = i.value.trim();
     if (!t) return;
+    if (t.length > CG.num('message_limit', 2000)) {
+      CG.toast('Message max ' + CG.num('message_limit', 2000) + ' characters'); return;
+    }
     i.value = '';
     CG.api('/conversations/' + encodeURIComponent(id) + '/messages', {method:'POST', body:{body:t}})
       .then(function (j) {
@@ -989,7 +1020,8 @@ CG.openStory = function (user, img, id) {
   }, 5000);
 };
 CG.openNotifications = function () {
-  CG.fullView('Notifications', '<div class="scroll" id="notif-list" style="padding:10px 16px">' +
+  if (!CG.on('feature_notifications')) return;
+  CG.fullView(CG.esc(CG.txt('notifications_title', 'Notifications')), '<div class="scroll" id="notif-list" style="padding:10px 16px">' +
     '<div class="empty" style="padding:26px"><div class="spinner small"></div></div></div>');
   CG.api('/notifications').then(function (j) {
     CG.D.notifications = j.notifications || []; CG.D.unread = 0;
@@ -1023,6 +1055,7 @@ CG.openNotifications = function () {
 
 /* ---------- saved ---------- */
 CG.openSaved = function () {
+  if (!CG.on('feature_saves')) return;
   CG.fullView('Saved', '<div class="scroll" id="saved-list">' +
     '<div class="empty" style="padding:26px"><div class="spinner small"></div></div></div>');
   CG.api('/me/saved').then(function (j) {
@@ -1046,7 +1079,8 @@ CG.openEdit = function () {
     '<button id="change-ava" style="color:var(--blue);font-weight:600;font-size:14.5px;margin-top:12px">Change profile photo</button></div>' +
     '<div class="field"><label>NAME</label><input id="edit-name" value="' + CG.esc(u.display_name || '') + '"></div>' +
     '<div class="field"><label>USERNAME</label><input value="' + CG.esc(CG.ME) + '" disabled style="opacity:.55"></div>' +
-    '<div class="field"><label>BIO</label><textarea id="edit-bio" rows="4">' + CG.esc(u.bio || '') + '</textarea></div>' +
+    '<div class="field"><label>BIO</label><textarea id="edit-bio" rows="4" maxlength="' + CG.num('bio_limit', 300) + '">' +
+      CG.esc(u.bio || '') + '</textarea></div>' +
     CG.audienceFields('edit', u) +
     '<button class="primary" id="edit-save" style="width:100%;height:44px">Save</button></div>');
   document.getElementById('change-ava').onclick = function () { document.getElementById('avatar-input').click(); };
@@ -1056,6 +1090,11 @@ CG.openEdit = function () {
     if (img && f) img.src = URL.createObjectURL(f);
   };
   document.getElementById('edit-save').onclick = function () {
+    /* maxlength stops typing past the limit, but a bio saved before the
+       limit shrank is still sitting in the box - say so, never cut it silently */
+    if (document.getElementById('edit-bio').value.length > CG.num('bio_limit', 300)) {
+      CG.toast('Bio max ' + CG.num('bio_limit', 300) + ' characters'); return;
+    }
     var btn = this; btn.disabled = true; btn.textContent = 'Saving…';
     var form = new FormData();
     form.append('display_name', document.getElementById('edit-name').value.trim());

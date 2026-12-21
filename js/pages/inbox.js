@@ -25,10 +25,13 @@ CG.pages.inbox = function (el) {
     '<div class="i-search"><div class="pill">' + CG.icon('sparkSearch', 18, 1.8) +
       '<input id="inbox-q" placeholder="' + CG.esc(CG.brand.inbox_search_placeholder) + '" autocomplete="off"></div>' +
       '<button class="filter" id="i-filter">Filter</button></div>' +
-    '<div class="notes">' +
-      '<button class="note" id="i-note"><div class="bubble">' + CG.esc(note) + '</div><img class="ava" src="' + CG.avatarURL + '" alt="">' +
-        '<p>Your note</p><div class="loc"><svg class="locoff" width="8" height="8" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.6 2.4 2.2 10.6l7 3.3 1.9 7.9z" fill="#ff3040" stroke="#ff3040" stroke-width="1.6" stroke-linejoin="round"/><path d="M4.2 3.4 20.6 17.6" stroke="var(--bg)" stroke-width="4" stroke-linecap="round"/><path d="M4.2 3.4 20.6 17.6" stroke="#ff3040" stroke-width="2.2" stroke-linecap="round"/></svg><span>Location off</span></div></button>' +
-      '<button class="note" id="i-map"><div class="globe">' + globe + '</div><p>Map</p></button></div>' +
+    /* inbox_show_notes off = no row at all (Map included); feature_notes
+       off = just the note goes, the Map circle stays where it was */
+    (CG.on('inbox_show_notes') ? '<div class="notes">' +
+      (CG.on('feature_notes')
+        ? '<button class="note" id="i-note"><div class="bubble">' + CG.esc(note) + '</div><img class="ava" src="' + CG.avatarURL + '" alt="">' +
+        '<p>Your note</p><div class="loc"><svg class="locoff" width="8" height="8" viewBox="0 0 24 24" aria-hidden="true"><path d="M21.6 2.4 2.2 10.6l7 3.3 1.9 7.9z" fill="#ff3040" stroke="#ff3040" stroke-width="1.6" stroke-linejoin="round"/><path d="M4.2 3.4 20.6 17.6" stroke="var(--bg)" stroke-width="4" stroke-linecap="round"/><path d="M4.2 3.4 20.6 17.6" stroke="#ff3040" stroke-width="2.2" stroke-linecap="round"/></svg><span>Location off</span></div></button>' : '') +
+      '<button class="note" id="i-map"><div class="globe">' + globe + '</div><p>Map</p></button></div>' : '') +
     '<div class="tabs" id="inbox-tabs">' + Object.keys(widths).map(function (t) {
         return '<button class="tab' + (CG.inboxTab === t ? ' on' : '') + '" style="width:' + widths[t] + 'px" data-tab="' + t + '">' +
                t + (t === 'Requests' ? tchev : '') + '</button>';
@@ -60,7 +63,7 @@ CG.pages.inbox = function (el) {
              '<img src="' + CG.avatarOf(c.username) + '" alt="">' +
              '<div style="min-width:0"><div class="n">' + CG.esc(c.display_name || c.username) + '</div>' +
              '<div class="m"><span class="t">' + CG.esc(msg) + '</span>' + when + '</div></div>' +
-             (c.unread_count ? '<span class="reddot"></span>' : '') + '</button>';
+             (CG.on('inbox_show_unread_dot') && c.unread_count ? '<span class="reddot"></span>' : '') + '</button>';
     }).join('');
   }
   el.querySelector('#inbox-q').addEventListener('input', paint);
@@ -106,7 +109,7 @@ CG.pages.inbox = function (el) {
   on('#i-account', function () {
     if (CG.sheet) CG.sheet('<h2>@' + CG.esc(CG.ME) + '</h2>' +
       '<button class="menu-row" data-act="edit">' + CG.icon('compose', 23, 1.7) + ' Edit profile</button>' +
-      '<button class="menu-row" data-act="saved">' + CG.icon('bookmark', 23, 1.7) + ' Saved</button>' +
+      (CG.on('feature_saves') ? '<button class="menu-row" data-act="saved">' + CG.icon('bookmark', 23, 1.7) + ' Saved</button>' : '') +
       '<button class="menu-row" data-act="close">' + CG.icon('x', 23, 1.7) + ' Cancel</button>');
   });
   on('#i-note', function () {

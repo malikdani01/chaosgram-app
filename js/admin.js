@@ -24,7 +24,7 @@
   /* page-wise show/hide switches: sab default ON (= measured app jaisi thi) */
   var BOOL_KEYS = ['show_verified_ticks', 'home_show_stories', 'home_show_follow_pill', 'home_show_counts',
     'reels_show_counts', 'reels_show_progress', 'reels_autoplay', 'inbox_show_notes', 'inbox_show_unread_dot',
-    'search_show_views', 'search_include_reels', 'search_include_posts', 'profile_show_stats',
+    'search_show_views', 'search_include_reels', 'search_include_posts', 'search_mosaic', 'profile_show_stats',
     'profile_show_reel_views', 'profile_show_symbol', 'profile_show_add_banners', 'posts_default_sound',
     'posts_show_views_row', 'insights_show_engagement', 'insights_show_audience', 'yourdash_show_performance',
     'yourdash_show_content', 'yourdash_show_audience', 'notifications_show_badge', 'stories_show_your_story'];
@@ -45,7 +45,7 @@
     home_show_stories:true, home_show_follow_pill:true, home_show_counts:true,
     reels_show_counts:true, reels_show_progress:true, reels_autoplay:true,
     inbox_show_notes:true, inbox_show_unread_dot:true, search_show_views:true,
-    search_include_reels:true, search_include_posts:true, profile_show_stats:true,
+    search_include_reels:true, search_include_posts:true, search_mosaic:true, profile_show_stats:true,
     profile_show_reel_views:true, profile_show_symbol:true, profile_show_add_banners:true,
     posts_default_sound:true, posts_show_views_row:true, insights_show_engagement:true,
     insights_show_audience:true, yourdash_show_performance:true, yourdash_show_content:true,
@@ -882,7 +882,8 @@
         ['t', 'feature_search', 'Search on / off', 'Off karne par Search tab band.'],
         ['t', 'search_include_posts', 'Posts dikhao', 'Explore grid mein photo posts ayein.'],
         ['t', 'search_include_reels', 'Reels dikhao', 'Explore grid mein reels bhi ayein.'],
-        ['t', 'search_show_views', 'Views ke numbers', 'Har tile par ankh ke sath views. Off = numbers chhup jayenge, views ginna band nahi hoga.']]},
+        ['t', 'search_show_views', 'Views ke numbers', 'Har tile par ankh ke sath views. Off = numbers chhup jayenge, views ginna band nahi hoga.'],
+        ['t', 'search_mosaic', 'Mosaic layout (bare + lambe tiles)', 'Kuch tiles bare (2x2), lambi reels lambi (1x2), baqi chhote — media ke ratio ke hisab se. Off = sab tiles ek hi size.']]},
       {h:'Text aur limit', save:'Save karo', items:[
         ['x', 'search_placeholder', 'Search box ka text', 'Search with AI',
          'Search box mein halka sa jo likha hota hai.', {req:1}],

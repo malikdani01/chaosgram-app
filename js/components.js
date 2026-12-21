@@ -32,8 +32,8 @@ CG.media = function (item, cls, attrs) {
 /* Grid tile hamesha ek halki photo hai, kabhi <video> nahi: video ka poster
    frame aata hai. Yehi Search/Profile lag ka sab se bara fix hai. Sirf
    dev (ghair-Cloudinary) video par poster nahi ban sakta, wahan preload=none. */
-CG.thumb = function (item) {
-  var u = CG.thumbURL(item.src, item.mediaType === 'video');
+CG.thumb = function (item, t) {
+  var u = CG.thumbURL(item.src, item.mediaType === 'video', t);
   if (!u) return '<video src="' + item.src + '" muted playsinline preload="none"></video>';
   return '<img src="' + u + '" alt="" loading="lazy" decoding="async">';
 };
@@ -279,8 +279,8 @@ CG.tile = function (item, opts) {
             : opts.reelViews && item.kind === 'reel' ? CG.compact(item.viewCount || 0)
             : item.kind === 'reel' && item.viewCount > 0 ? CG.compact(item.viewCount) : null;
   var act = opts.postsList ? 'posts' : opts.reelNav && item.kind === 'reel' ? 'open-reel' : 'detail';
-  return '<button class="tile" data-act="' + act + '" data-id="' + item.id + '"' +
-    (opts.postsList ? ' data-list="' + opts.postsList + '"' : '') + '>' + CG.thumb(item) +
+  return '<button class="tile' + (opts.cls ? ' ' + opts.cls : '') + '" data-act="' + act + '" data-id="' + item.id + '"' +
+    (opts.postsList ? ' data-list="' + opts.postsList + '"' : '') + '>' + CG.thumb(item, opts.thumb) +
     (views || (opts.caption && item.caption) ? '<div class="shade"></div>' : '') +
     (opts.play ? '<span class="playic">' + CG.icon('playBadge', 24, 1.8) + '</span>' : '') +
     (opts.caption && item.caption ? '<div class="cap">' + CG.esc(item.caption) + '</div>' : '') +

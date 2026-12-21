@@ -84,8 +84,8 @@ CG.posterURL = function (u, t) {
   return CG.cld(u, 'so_0,' + t).replace(/\.(mp4|mov|webm|m4v|avi|mkv)(\?.*)?$/i, '.jpg');
 };
 /* Grid thumbnail: tile ~128x172 CSS, 360px wide = DPR ~2.8 tak saaf. */
-CG.thumbURL = function (u, isVideo) {
-  var t = 'w_360,h_482,c_fill,f_auto,q_auto';
+CG.thumbURL = function (u, isVideo, t) {
+  t = t || 'w_360,h_482,c_fill,f_auto,q_auto';
   return isVideo ? (CG.posterURL(u, t) || '') : CG.cld(u, t);
 };
 CG.avaURL = function (u) { return CG.cld(u, 'w_256,h_256,c_fill,f_auto,q_auto'); };

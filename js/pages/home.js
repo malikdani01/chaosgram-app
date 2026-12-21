@@ -17,7 +17,7 @@ CG.pages.home = function (el) {
   var stories = '<button class="story me" data-act="create-story"><div class="plain"><img src="' + CG.avatarURL + '" alt="">' +
       '<span class="plusbadge">+</span></div><p>Your story</p></button>' +
     storyUsers.map(function (s) {
-      return '<button class="story" data-act="story" data-user="' + CG.esc(s.user) + '" data-img="' + CG.esc(s.img) + '">' +
+      return '<button class="story" data-act="story" data-user="' + CG.esc(s.user) + '" data-id="' + CG.esc(s.id || '') + '" data-img="' + CG.esc(s.img) + '">' +
         '<div class="ring"><img src="' + CG.avatarOf(s.user) + '" alt=""></div><p>' + CG.esc(s.user) + '</p></button>';
     }).join('');
 

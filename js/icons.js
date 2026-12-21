@@ -163,7 +163,9 @@ checkF:'<circle cx="12" cy="12" r="10" fill="currentColor" stroke="none"/><path 
 money:'<rect x="2.6" y="6.2" width="18.8" height="11.6" rx="1.8" stroke-width="1.7"/><circle cx="12" cy="12" r="3" stroke-width="1.7"/><circle cx="5.8" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="18.2" cy="12" r="1" fill="currentColor" stroke="none"/>',
 recap:'<path stroke-width="1.8" d="M4.6 12a7.4 7.4 0 1 1 2.2 5.2"/><path stroke-width="1.8" d="M4.2 17.8v-5h5"/><path stroke-width="1.8" d="M12 8.2V12l2.8 1.8"/>',
 calendar:'<rect x="3.4" y="5" width="17.2" height="16" rx="2.4" stroke-width="1.7"/><path stroke-width="1.7" d="M3.4 10h17.2M8 2.8V6.6M16 2.8v3.8"/><circle cx="8" cy="14" r="1.05" fill="currentColor" stroke="none"/><circle cx="12" cy="14" r="1.05" fill="currentColor" stroke="none"/><circle cx="16" cy="14" r="1.05" fill="currentColor" stroke="none"/><circle cx="8" cy="17.6" r="1.05" fill="currentColor" stroke="none"/><circle cx="12" cy="17.6" r="1.05" fill="currentColor" stroke="none"/>',
-chevR:'<path stroke-width="2.1" d="m9 4.8 7.2 7.2-7.2 7.2"/>'
+chevR:'<path stroke-width="2.1" d="m9 4.8 7.2 7.2-7.2 7.2"/>',
+extLink:'<path stroke-width="1.8" d="M10 5H5.6A1.6 1.6 0 0 0 4 6.6v12.8A1.6 1.6 0 0 0 5.6 21h12.8A1.6 1.6 0 0 0 20 19.4V14"/><path stroke-width="1.8" d="M14 4h6v6M20 4 11.5 12.5"/>',
+shop:'<path stroke-width="1.7" d="M4 10.2V20a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-9.8"/><path stroke-width="1.7" d="M3 6.4 4.6 3.4h14.8L21 6.4a3.2 3.2 0 0 1-6 1.6 3.4 3.4 0 0 1-6 0A3.2 3.2 0 0 1 3 6.4Z"/><path stroke-width="1.7" d="M9.5 21v-6h5v6"/>'
 };
 
 CG.icon = function (name, size, width) {

@@ -334,8 +334,8 @@ CG.loadDashboard = function () {
    company. ALL numbers real (GET /me/dashboard?days=): views + previous
    period + daily chart from view events, followers, net = new follows
    (unfollows are not tracked - the info sheet says so plainly). The period
-   selector really reloads 7/30/90. Performance/Content/Audience and the
-   unbuilt tools say coming soon honestly until Ammar sends those pages. */
+   selector really reloads 7/30/90. All 4 tabs built 2026-12-21 (see tabs comment below);
+   unbuilt tools say coming soon honestly. */
 CG.openDashboard = function () {
   var days = 30, tab = 'home', data = null;
   var o = CG.openOverlay('<div class="full db-full">' +
@@ -375,8 +375,223 @@ CG.openDashboard = function () {
     ['recap','Monthly recap', CG.icon('recap', 17, 1.8)],
     ['competitive','Competitive insights', '<span class="db-tool-sub">Chaosgram</span>'],
     ['scheduled','Scheduled content', CG.icon('calendar', 17, 1.7)]];
+  /* Performance / Content / Audience (WA0041/47, WA0051/42, WA0049/44/46/48/43,
+     all 716px .5447, dark -> light): metric cards 139.4x89.3 gap11 in a
+     horizontal scroll, selected = 2px outline (black on light), magenta
+     #cc39cf chart x51-372 with y labels, 10px band, section headings 15/700
+     + info, legend dots, stacked bars x15-317 h8.5 pitch ~46.5 (magenta +
+     #e688de, track #ededed), outline pills h37, profile-activity circles
+     O44. Content thumbs 44x58 r8 pitch 66. Active-times bars 8x 3-hour
+     buckets. Every number comes from /me/dashboard; live videos, bio and
+     business taps have no system yet and read 0, demographics under 3
+     people read "Not enough data yet". */
+  var metric = 'views', inter = 'all', sort = 'latest', cFilter = 'all', loc = 'countries', audCard = 'followers', actDay = new Date().getDay();
+  function headRow(title, filter) {
+    return '<div class="db-sum-head">' + (filter
+      ? '<button class="db-hbtn" id="db-filter">' + title + ' ' + CG.icon('chevP', 13, 2.4) + '</button><span class="sp" style="flex:1"></span>'
+      : '<h2>' + title + '</h2>') +
+      '<button id="db-days">' + days + ' days ' + CG.icon('chevP', 13, 2.4) + '</button></div>';
+  }
+  function bindDays() {
+    var el = body.querySelector('#db-days'); if (!el) return;
+    el.onclick = function () {
+      var layer = CG.sheet('<h2>Time period</h2>' + [7, 30, 90].map(function (n) {
+        return '<button class="menu-row" data-dbdays="' + n + '"><span style="flex:1">Last ' + n + ' days</span>' +
+               (n === days ? CG.icon('check', 20, 2) : '') + '</button>'; }).join(''));
+      layer.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-dbdays]'); if (!b) return;
+        days = +b.dataset.dbdays; data = null;
+        if (layer.classList.contains('sheet-layer')) layer.remove();
+        paint(); load();
+      });
+    };
+  }
+  function infoBtn(t) { return '<button class="db-inf" data-dbinfo="' + CG.esc(t) + '" aria-label="Info">' + CG.icon('info', 17, 1.7) + '</button>'; }
+  function secH(t) { return '<div class="db-sec-h"><h2>' + t + '</h2>' + infoBtn(t) + '</div>'; }
+  function bindInfo() {
+    body.querySelectorAll('[data-dbinfo]').forEach(function (b) {
+      b.onclick = function () {
+        CG.sheet('<h2>' + CG.esc(b.dataset.dbinfo) + '</h2><p class="sheet-note" style="margin-top:0;line-height:1.65">' +
+          'Ye tumhare asal Chaosgram numbers hain. View tracking 20 Dec 2026 se, story views, shares aur unfollows ki tracking 21 Dec 2026 se shuru hui, is liye us se pehle ka hissa khali hoga. Live videos, bio link aur business address ka system abhi nahi hai, wo 0 rahenge. Gender, age, city aur country sirf tab dikhte hain jab kam az kam 3 followers ne khud bataya ho.</p>' +
+          '<button class="ghost" data-act="close">Theek hai</button>');
+      };
+    });
+  }
+  function legend(a, b) {
+    return '<div class="db-legend"><span><i class="m"></i>' + a + '</span><span><i class="l"></i>' + b + '</span></div>';
+  }
+  function stacked(rows, fmt, scale) { /* percent bars use scale 100, as in the reference */
+    var max = scale || 0; if (!scale) rows.forEach(function (r) { max = Math.max(max, r[1] + r[2]); });
+    return rows.map(function (r) {
+      var w = function (v) { return max ? (v / max * 100).toFixed(2) : 0; };
+      return '<div class="db-bar"><span class="db-bar-lab">' + CG.esc(r[0]) + '</span>' +
+        '<div class="db-bar-line"><div class="db-track">' +
+          (r[1] ? '<i class="m" style="width:' + w(r[1]) + '%"></i>' : '') +
+          (r[2] ? '<i class="l" style="width:' + w(r[2]) + '%"></i>' : '') +
+        '</div><b>' + CG.esc(r[3] != null ? r[3] : fmt(r[1] + r[2])) + '</b></div></div>';
+    }).join('');
+  }
+  function bigChart(daily, key, p, narrow) {
+    var vals = daily.map(function (x) { return x[key] || 0; });
+    var max = Math.max.apply(null, vals.concat([0])), min = Math.min.apply(null, vals.concat([max]));
+    var top, bot;
+    if (narrow && max > 0) { var pad = Math.max(1, (max - min) * .7, max * .02); top = max + pad; bot = Math.max(0, min - pad); }
+    else { top = max || 1; bot = Math.min(0, min); }
+    var W = 324, H = 112;
+    var pts = vals.map(function (v, i) {
+      var x = vals.length > 1 ? i * (W - 2) / (vals.length - 1) + 1 : W / 2;
+      var y = H - 2 - (v - bot) / ((top - bot) || 1) * (H - 6);
+      return x.toFixed(1) + ',' + y.toFixed(1);
+    }).join(' ');
+    var mid = daily[Math.floor(daily.length / 2)];
+    return '<div class="db-bigchart"><div class="db-ylabels"><span>' + CG.compact(Math.round(top)) + '</span>' +
+      (narrow ? '' : '<span>' + CG.compact(Math.round((top + bot) / 2)) + '</span>') +
+      '<span>' + CG.compact(Math.round(bot)) + '</span></div>' +
+      '<div class="db-plot"><svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true">' +
+      '<line x1="0" y1="2" x2="' + W + '" y2="2" stroke="#e6e6e6"/><line x1="0" y1="' + (H / 2) + '" x2="' + W + '" y2="' + (H / 2) + '" stroke="#eeeeee"/>' +
+      '<line x1="0" y1="' + (H - 2) + '" x2="' + W + '" y2="' + (H - 2) + '" stroke="#e6e6e6"/>' +
+      '<polyline points="' + pts + '" fill="none" stroke="#d61fd0" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>' +
+      '<div class="db-xlabels"><span>' + dateText(p.start_date) + '</span><span>' + (mid ? dateText(mid.date) : '') + '</span><span>' + dateText(p.end_date) + '</span></div></div></div>';
+  }
+  function metricCards(cards, selected, attr) {
+    return '<div class="db-mcards">' + cards.map(function (c) {
+      return '<button class="db-card db-mcard' + (c[0] === selected ? ' on' : '') + '" data-' + attr + '="' + c[0] + '">' +
+        '<span class="db-lab">' + c[1] + '</span><b class="db-num">' + c[2] + '</b>' +
+        (c[3] ? '<span class="db-pct">' + CG.esc(c[3]) + '</span>' : '') + '</button>';
+    }).join('') + '</div>';
+  }
+  function paintPerformance(p) {
+    var m = p.metrics || {};
+    var cards = [['views','Views'],['viewers','Viewers'],['follower_views','Follower views'],['non_follower_views','Non-follower views']]
+      .map(function (c) { return [c[0], c[1], CG.fmt(m[c[0]] || 0), pct(m[c[0]] || 0, m[c[0] + '_prev'] || 0, p.vs_date)]; });
+    var types = [['Stories','story'],['Posts','post'],['Reels','reel'],['Live videos','live']];
+    var barRows = function (obj) { return types.map(function (t) { var x = (obj || {})[t[1]] || {};
+      return [t[0], x.followers || 0, x.non_followers || 0]; }); };
+    var pills = [['all','All',''],['likes','Likes','heart'],['comments','Comments','comment'],['reposts','Reposts','repost'],['shares','Shares','send'],['saves','Saves','bookmark']];
+    var act = p.profile_activity || {};
+    body.innerHTML = headRow('All content') + metricCards(cards, metric, 'metric') +
+      bigChart(p.daily || [], metric, p) + '<div class="db-band"></div>' +
+      '<div class="db-sec">' + secH('Views by content type') + legend('Followers', 'Non-followers') +
+        stacked(barRows(p.views_by_type), CG.compact) + '</div>' +
+      '<div class="db-sec">' + secH('Interactions by content type') +
+        '<div class="db-pills">' + pills.map(function (x) {
+          return '<button data-inter="' + x[0] + '"' + (x[0] === inter ? ' class="on"' : '') + '>' +
+                 (x[2] ? CG.icon(x[2], 17, 1.7) : '') + x[1] + '</button>'; }).join('') + '</div>' +
+        legend('Followers', 'Non-followers') + stacked(barRows((p.interactions || {})[inter]), CG.compact) + '</div>' +
+      '<div class="db-sec">' + secH('Profile activity') +
+        [['person','Profile visits',act.profile_visits],['extLink','Bio link taps',act.bio_link_taps],['shop','Business address taps',act.business_address_taps]]
+        .map(function (r) { return '<div class="db-act"><span class="db-act-ic">' + CG.icon(r[0], 22, 1.6) + '</span><span>' + r[1] + '</span><b>' + CG.fmt(r[2] || 0) + '</b></div>'; }).join('') +
+      '</div><div class="db-end"></div>';
+    bindDays(); bindInfo();
+    body.querySelectorAll('[data-metric]').forEach(function (b) { b.onclick = function () { metric = b.dataset.metric; paint(); }; });
+    body.querySelectorAll('[data-inter]').forEach(function (b) { b.onclick = function () { inter = b.dataset.inter; paint(); }; });
+  }
+  function paintContent(p) {
+    var sorts = [['latest','Latest'],['views','Views'],['viewers','Viewers'],['follows','Follows'],['likes','Likes'],
+                 ['comments','Comments'],['reposts','Reposts'],['shares','Shares'],['saves','Saves']];
+    var label = sort === 'latest' ? 'Views' : (sorts.filter(function (x) { return x[0] === sort; })[0] || [])[1];
+    var key = sort === 'latest' ? 'views' : sort;
+    var items = (data.content || []).filter(function (x) { return cFilter === 'all' || x.kind === cFilter; }).slice();
+    if (sort !== 'latest') items.sort(function (a, b) { return (b[key] || 0) - (a[key] || 0); });
+    var title = cFilter === 'all' ? 'All content' : cFilter === 'post' ? 'Posts' : 'Reels';
+    body.innerHTML = headRow(title, true) +
+      '<div class="db-pills db-pills-top">' + sorts.map(function (x) {
+        return '<button data-sort="' + x[0] + '"' + (x[0] === sort ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join('') + '</div>' +
+      (items.length ? items.map(function (x) {
+          var src = CG.mediaURL(x.media_url);
+          if (!CG.items[x.id]) CG.items[x.id] = {id:x.id, kind:x.kind, mediaType:x.media_type, src:src, user:CG.ME,
+            caption:x.caption || '', likes:x.likes, comments:x.comments, reposts:x.reposts, shares:x.shares, created_at:x.created_at};
+          var thumb = CG.thumbURL(src, x.media_type === 'video');
+          return '<button class="db-crow" data-crow="' + x.id + '">' +
+            '<span class="db-thumb">' + (thumb ? '<img src="' + CG.esc(thumb) + '" alt="" loading="lazy">' : '') +
+              (x.kind === 'reel' ? '<span class="db-thumb-ic">' + CG.icon('reels', 15, 1.8) + '</span>' : '') + '</span>' +
+            '<span class="db-cmid"><span class="db-age">' + CG.esc(CG.shortTime(x.created_at)) + '</span>' +
+              '<span class="db-cnt">' + CG.icon('heart', 16, 1.6) + CG.compact(x.likes || 0) +
+              '<i></i>' + CG.icon('comment', 16, 1.6) + CG.compact(x.comments || 0) +
+              '<i></i>' + CG.icon('send', 16, 1.6) + CG.compact(x.shares || 0) + '</span></span>' +
+            '<span class="db-cright"><b>' + CG.compact(x[key] || 0) + '</b><span>' + label + '</span></span></button>';
+        }).join('')
+        : CG.empty('No content in this period', 'Is period mein koi post ya reel share nahi hui.')) +
+      '<div class="db-end"></div>';
+    bindDays();
+    body.querySelector('#db-filter').onclick = function () {
+      var layer = CG.sheet('<h2>Content</h2>' + [['all','All content'],['post','Posts'],['reel','Reels']].map(function (x) {
+        return '<button class="menu-row" data-cfilter="' + x[0] + '"><span style="flex:1">' + x[1] + '</span>' +
+               (x[0] === cFilter ? CG.icon('check', 20, 2) : '') + '</button>'; }).join(''));
+      layer.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-cfilter]'); if (!b) return;
+        cFilter = b.dataset.cfilter;
+        if (layer.classList.contains('sheet-layer')) layer.remove();
+        paint();
+      });
+    };
+    body.querySelectorAll('[data-sort]').forEach(function (b) { b.onclick = function () { sort = b.dataset.sort; paint(); }; });
+    body.querySelectorAll('[data-crow]').forEach(function (b) { b.onclick = function () { CG.openInsights(b.dataset.crow); }; });
+  }
+  function paintAudience(p) {
+    var a = p.audience || {};
+    var signed = function (n) { return (n > 0 ? '+' : n < 0 ? '-' : '') + CG.fmt(Math.abs(n || 0)); };
+    var cards = [
+      ['followers','Followers', CG.fmt(p.followers || 0), pct(p.followers || 0, p.followers_at_start || 0, p.vs_date)],
+      ['net','Net followers', signed(a.net || 0), ''],
+      ['follows','Follows', signed(a.follows || 0), ''],
+      ['unfollows','Unfollows', a.unfollows ? '-' + CG.fmt(a.unfollows) : '0', '']];
+    var nodata = '<p class="db-nodata">Not enough data yet</p>';
+    var pctText = function (v) { return v.toFixed(1) + '%'; };
+    var g = a.gender || {}, age = a.age || {};
+    var langName = function (t) {
+      try { return new Intl.DisplayNames(['en'], {type:'language'}).of(String(t).split('-')[0]) || t; } catch (e) { return t; }
+    };
+    var topSec = function (obj, nameFn) {
+      if (!obj || !obj.items || !obj.items.length) return nodata;
+      return stacked(obj.items.map(function (x) { return [nameFn ? nameFn(x.name) : x.name, x.percent, 0, pctText(x.percent)]; }), CG.compact, 100);
+    };
+    var dayNames = ['Su','M','Tu','W','Th','F','Sa'], full = ['Sundays','Mondays','Tuesdays','Wednesdays','Thursdays','Fridays','Saturdays'];
+    var hours = ['12a','3a','6a','9a','12p','3p','6p','9p'];
+    var active = a.active || [], today = active[actDay] || [];
+    var amax = Math.max.apply(null, today.concat([0]));
+    var best = null;
+    active.forEach(function (row, d) { (row || []).forEach(function (n, i) { if (n && (!best || n > best.n)) best = {d:d, i:i, n:n}; }); });
+    var range = function (i) { var f = function (h) { h = h % 24; return (h % 12 || 12) + ' ' + (h < 12 ? 'am' : 'pm'); };
+      return f(i * 3) + ' - ' + f(i * 3 + 3); };
+    var tzName = '';
+    try { tzName = (new Intl.DateTimeFormat('en', {timeZoneName:'short'}).formatToParts(new Date())
+      .filter(function (x) { return x.type === 'timeZoneName'; })[0] || {}).value || ''; } catch (e) {}
+    body.innerHTML = headRow('All content') + metricCards(cards, audCard, 'audcard') +
+      bigChart(a.daily || [], audCard, p, audCard === 'followers') + '<div class="db-band"></div>' +
+      '<div class="db-sec">' + secH('Gender') +
+        (g.sample >= 3 ? stacked([['Women', g.women, 0, pctText(g.women)], ['Men', 0, g.men, pctText(g.men)]], CG.compact, 100) : nodata) + '</div>' +
+      '<div class="db-sec">' + secH('Age range') + (age.items && age.items.length
+        ? legend('Women', 'Men') + stacked(age.items.map(function (x) { return [x.label, x.women, x.men, pctText(x.percent)]; }), CG.compact, 100) : nodata) + '</div>' +
+      '<div class="db-sec">' + secH('Top locations') +
+        '<div class="db-pills">' + [['countries','Countries'],['cities','Cities']].map(function (x) {
+          return '<button data-loc="' + x[0] + '"' + (x[0] === loc ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join('') + '</div>' +
+        topSec(a[loc]) + '</div>' +
+      '<div class="db-sec">' + secH('Top languages') + topSec(a.languages, langName) + '</div>' +
+      '<div class="db-sec">' + secH('Follower active times') +
+        '<p class="db-tz">Based on your current time zone' + (tzName ? ' (' + CG.esc(tzName) + ')' : '') + '</p>' +
+        '<div class="db-days">' + dayNames.map(function (n, i) {
+          return '<button data-actday="' + i + '"' + (i === actDay ? ' class="on"' : '') + '>' + n + '</button>'; }).join('') + '</div>' +
+        '<div class="db-active">' + hours.map(function (h, i) {
+          var v = today[i] || 0;
+          return '<div class="db-abar"><i style="height:' + (amax ? Math.max(2, v / amax * 100) : 2) + '%"></i><span>' + h + '</span></div>';
+        }).join('') + '</div>' +
+        '<div class="db-most"><b>When followers are most active</b>' +
+          (best ? '<span>' + full[best.d] + '</span><span>' + range(best.i) + '</span>'
+                : '<span class="db-nodata" style="padding:4px 0 0">Not enough data yet</span>') + '</div>' +
+      '</div><div class="db-end"></div>';
+    bindDays(); bindInfo();
+    body.querySelectorAll('[data-audcard]').forEach(function (b) { b.onclick = function () { audCard = b.dataset.audcard; paint(); }; });
+    body.querySelectorAll('[data-loc]').forEach(function (b) { b.onclick = function () { loc = b.dataset.loc; paint(); }; });
+    body.querySelectorAll('[data-actday]').forEach(function (b) { b.onclick = function () { actDay = +b.dataset.actday; paint(); }; });
+  }
   function paint() {
-    if (tab !== 'home') {
+    if (tab !== 'home' && data) { var pp = data.period || {};
+      if (tab === 'performance') return paintPerformance(pp);
+      if (tab === 'content') return paintContent(pp);
+      if (tab === 'audience') return paintAudience(pp); }
+    if (tab !== 'home' && !data) { body.innerHTML = '<div class="empty" style="padding:44px"><div class="spinner small"></div></div>'; return; }
+    if (false) {
       body.innerHTML = '<div class="db-soon"><b>' + tab.charAt(0).toUpperCase() + tab.slice(1) + '</b>' +
         '<p>Ye page jald aa raha hai. Jab is ki screenshot bhejoge, bilkul waisa hi bana dunga.</p></div>';
       return;
@@ -396,7 +611,7 @@ CG.openDashboard = function () {
             '<b class="db-num">' + CG.fmt(p.followers || 0) + '</b>' +
             '<span class="db-pct">' + CG.esc(pct(p.followers || 0, p.followers_at_start || 0, p.vs_date)) + '</span></div>' +
           '<div class="db-card"><span class="db-lab">Net followers</span>' +
-            '<b class="db-num">' + ((p.new_followers || 0) > 0 ? '+' : '') + CG.fmt(p.new_followers || 0) + '</b></div>' +
+            '<b class="db-num">' + (((p.audience ? p.audience.net : p.new_followers) || 0) > 0 ? '+' : '') + CG.fmt((p.audience ? p.audience.net : p.new_followers) || 0) + '</b></div>' +
         '</div></div>' +
       '<div class="db-band"></div>' +
       '<div class="db-tools-head"><h2>Tools</h2><button id="db-tools-all" aria-label="All tools">' + CG.icon('chevR', 18, 2.1) + '</button></div>' +
@@ -446,14 +661,14 @@ CG.openDashboard = function () {
       '<button class="ghost" data-act="close">Theek hai</button>');
   }
   function load() {
-    CG.api('/me/dashboard?days=' + days).then(function (j) {
+    CG.api('/me/dashboard?days=' + days + '&tz=' + new Date().getTimezoneOffset()).then(function (j) {
       data = j.dashboard || null;
       if (data) { CG._dashboard = data;
         var v = document.getElementById('dash-views');
         if (v) v.textContent = CG.compact(data.views_30d || 0) + ' views in the last 30 days.'; }
       paint();
     }).catch(function () {
-      if (tab === 'home') body.innerHTML = CG.empty('Dashboard did not load', 'Try again in a moment.');
+      body.innerHTML = CG.empty('Dashboard did not load', 'Try again in a moment.');
     });
   }
   o.querySelector('#db-tabs').addEventListener('click', function (e) {
@@ -751,7 +966,8 @@ CG.openChat = function (id) {
 };
 
 /* ---------- story viewer / notifications ---------- */
-CG.openStory = function (user, img) {
+CG.openStory = function (user, img, id) {
+  if (id) CG.api('/stories/' + encodeURIComponent(id) + '/view', {method:'POST'}).catch(function () {});
   CG.openOverlay('<div class="story-view"><div class="progress"><i></i></div><img src="' + CG.esc(img) + '" alt="">' +
     '<div class="top"><img src="' + CG.avatarOf(user) + '" alt=""><b style="flex:1;font-size:14.5px">' + CG.esc(user) + '</b>' +
     '<button class="icon-btn" data-act="close">' + CG.icon('x', 26, 1.8) + '</button></div></div>');

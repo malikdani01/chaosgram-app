@@ -227,7 +227,7 @@ document.addEventListener('click', function (e) {
   else if (act === 'detail') CG.openDetail(id);
   else if (act === 'open-reel') CG.openReel(id);
   else if (act === 'chat') CG.openChat(id);
-  else if (act === 'story') CG.openStory(b.dataset.user, b.dataset.img);
+  else if (act === 'story') CG.openStory(b.dataset.user, b.dataset.img, b.dataset.id);
   else if (act === 'notifications') CG.openNotifications();
   else if (act === 'edit') CG.openEdit();
   else if (act === 'share') {

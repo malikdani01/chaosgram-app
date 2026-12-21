@@ -176,6 +176,13 @@ CG.setMe = function (u) {
   if (u) {
     CG.rememberUser(u);
     CG.avatarURL = u.avatar_url ? CG.avaURL(CG.mediaURL(u.avatar_url)) : CG.initialAvatar(u.display_name || u.username);
+    try { /* phone language, for Audience aggregates only (3+ people) */
+      if (navigator.language && u.language !== navigator.language && CG.api) {
+        u.language = navigator.language;
+        var f = new FormData(); f.append('language', navigator.language);
+        CG.api('/users/me/profile', {method:'PATCH', form:f}).catch(function () {});
+      }
+    } catch (e) {}
   }
 };
 

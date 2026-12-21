@@ -350,12 +350,14 @@ CG.audienceFields = function (pre, u) {
     '<div class="field"><label>GENDER (OPTIONAL)</label><select id="' + pre + '-gender">' +
       opts(['','woman','man','other'], u.gender || '', ['Prefer not to say','Woman','Man','Other']) + '</select></div>' +
     '<div class="field"><label>COUNTRY (OPTIONAL)</label><select id="' + pre + '-country">' +
-      opts([''].concat(CG.COUNTRIES), country) + '</select></div>';
+      opts([''].concat(CG.COUNTRIES), country) + '</select></div>' +
+    '<div class="field"><label>CITY (OPTIONAL)</label><input id="' + pre + '-city" maxlength="60" placeholder="e.g. Lahore" value="' + CG.esc(u.city || '') + '"></div>';
 };
 CG.appendAudience = function (form, pre) {
-  ['birth','gender','country'].forEach(function (k) {
+  ['birth','gender','country','city'].forEach(function (k) {
     var e = document.getElementById(pre + '-' + k);
     if (e) form.append(k === 'birth' ? 'birth_year' : k, e.value);
   });
+  try { if (navigator.language) form.append('language', navigator.language); } catch (e) {}
 };
 })();

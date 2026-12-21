@@ -421,3 +421,13 @@ Account Status real; other tools and Performance/Content/Audience honest
 coming-soon. Probe 390: cards y142 (ref 142.3), band y350.1 (ref 350),
 tool cards 114.1x77.4. `screenshots/dashboard-v47-final.png` is the real
 page with TEST numbers in the harness; live shows the account's own.
+
+Dashboard tabs v48 (same day): Performance WA0041/47 (metric cards
+139.4x89.3, magenta chart, stacked #cc39cf/#e688de bars, interaction pills,
+profile activity), Content WA0051/42 (filter + 9 sort pills, 44x58 thumbs,
+row -> insights), Audience WA0049/44/46/48/43 (Followers/Net/Follows/
+Unfollows, gender/age percent bars on a 100 scale, locations/languages,
+active times 3h buckets + most active). Backend 31db72b + 09b1038:
+story/share events (007), follow events + city/language (008), all real,
+demographics >=3 only, live/bio/business 0. Harness screenshots use TEST
+numbers; live shows the account's own.

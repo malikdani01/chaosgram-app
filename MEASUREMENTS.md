@@ -431,3 +431,22 @@ active times 3h buckets + most active). Backend 31db72b + 09b1038:
 story/share events (007), follow events + city/language (008), all real,
 demographics >=3 only, live/bio/business 0. Harness screenshots use TEST
 numbers; live shows the account's own.
+
+## FINAL measurement audit (2026-12-21, current code incl. v50 admin)
+Current code re-rendered in a sample-data harness at 390x844 (Home video
+overlay, Reels, Inbox, Search, Profile, Posts) + DOM geometry probe, and
+guide-line compares at the same CSS width vs WA0022/WA0018/WA0016/WA0020/
+WA0053/Posts WA0018 in screenshots/final-*.png. Dashboard v49 and Insights
+v43/v46 compares reused: v50 admin only added feature guards/branding
+defaults (features on, no banner/logo = identical layout), no page CSS
+changed. Probe: Home rings O93 x108/211/314 y68, own O78.5, media/overlay
+y183, ring O35 x10 y190.5, Follow 279/193.3 70x29.5, logo 36; Reels rail
+pitch 62, ring O41, progress above nav; Inbox pill 15/64 314.8x41, avatar
+O69 y155, tabs y262 h30 59.5/86/85/108.5, chat O49 y311 pitch 69; Search
+pill 11/4.5 335x40.3, grid y59, tiles 128.5x172 gap 2.2; Profile avatar
+O69 y82, plus O19, banner y234, dashboard y267.5, tabs y357.5, grid y401.5;
+Posts header h52, avatar O34, Boost 104x32, mute O25; nav h47 all pages,
+0 horizontal overflow. No >1px difference found beyond Ammar's settled
+exceptions (light/Reels dark, Chaosgram, generic @, logo36, plus O19,
+nav47, stories O93, clean overlay, real numbers, natural media ratio,
+Inter letterforms), so NO code change and no SW bump in this audit.

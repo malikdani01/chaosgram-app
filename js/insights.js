@@ -68,9 +68,13 @@ function chart(points, opts) {
   var texts = xl.length ? '<text x="' + L + '" y="' + xy + '" class="' + ax + '">' + CG.esc(xl[0] || '') + '</text>' +
     (xl[1] ? '<text x="' + ((L + W - R) / 2) + '" y="' + xy + '" text-anchor="middle" class="' + ax + '">' + CG.esc(xl[1]) + '</text>' : '') +
     '<text x="' + (W - R) + '" y="' + xy + '" text-anchor="end" class="' + ax + '">' + CG.esc(xl[2] || '') + '</text>' : '';
-  return '<svg class="ins-chart" viewBox="0 0 ' + W + ' ' + H + '">' + grid +
-    '<path d="' + d + '" fill="none" stroke="' + PINK + '" stroke-width="' + (opts.stroke || 2.4) + '" stroke-linejoin="round" stroke-linecap="round"/>' +
-    texts + '</svg>';
+  var handles = opts.handles ? points.map(function (p, i) {
+    return '<circle class="ins-pt" data-i="' + i + '" cx="' + X(p[0]).toFixed(1) + '" cy="' + Y(p[1]).toFixed(1) + '" r="7"/>';
+  }).join('') : '';
+  var hAttr = opts.handles ? ' data-handles="' + opts.handles + '" data-l="' + L + '" data-r="' + R + '" data-t="' + T + '" data-b="' + B + '" data-h="' + H + '" data-w="' + W + '" data-max="' + max + '"' : '';
+  return '<svg class="ins-chart' + (opts.handles ? ' ins-chart-edit' : '') + '" viewBox="0 0 ' + W + ' ' + H + '"' + hAttr + '>' + grid +
+    '<path class="ins-line" d="' + d + '" fill="none" stroke="' + PINK + '" stroke-width="' + (opts.stroke || 2.4) + '" stroke-linejoin="round" stroke-linecap="round"/>' +
+    texts + handles + '</svg>';
 }
 function bar(label, value, color, stacked) {
   var w = Math.max(0, Math.min(100, value));
@@ -85,6 +89,32 @@ function kv(label, n) {
   return '<div class="ins-kv"><span>' + label + '</span><b>' + CG.fmt(n || 0) + '</b></div>';
 }
 
+/* v56 Insights editor (2026-12-22, Ammar): ⋮ -> Edit post puts the WHOLE
+   insights page in editor mode (Overview, Engagement, Audience): every
+   number, %, date label, list row and graph point is editable in place.
+   Graph: drag a point up/down, tap empty graph space to add a point there,
+   or type values in the Point boxes. Thumbnail: tap it to pick a new one.
+   In editor mode ⋮ becomes Save. Save writes everything to the database
+   (PUT /posts/:id/insights/custom, migration 012), apart from the tracked
+   real data, so "Reset to real data" always works. localStorage is never
+   used for this. */
+var NUM_KEYS = ['views','viewers','avg_watch_seconds','follows','profile_visits','likes','comments',
+  'reposts','shares','saves','skip_rate','share_rate','like_rate','save_rate','repost_rate',
+  'comment_rate','follower_pct','non_follower_pct'];
+var SERIES_KEYS = ['views_all','views_followers','views_non','retention','like_curve'];
+var LIST_KEYS = ['sources','age','country','gender'];
+var PCT_SERIES = {retention:1, like_curve:1};
+function clone(o) { return JSON.parse(JSON.stringify(o)); }
+function parseClock(v) {
+  v = String(v == null ? '' : v).trim();
+  if (!v) return 0;
+  var m = v.match(/^(\d+):(\d{1,2})$/); if (m) return +m[1] * 60 + +m[2];
+  var h = v.match(/^(\d+)\s*h\s*(?:(\d+)\s*m)?$/i); if (h) return +h[1] * 3600 + (+h[2] || 0) * 60;
+  var mm = v.match(/^(\d+)\s*m$/i); if (mm) return +mm[1] * 60;
+  return Number(v.replace(/s$/i, ''));
+}
+function toNum(v) { return Number(String(v == null ? '' : v).replace(/,/g, '').trim()); }
+
 CG.openInsights = function (id) {
   var p = CG.findItem(id); if (!p) return;
   var video = p.mediaType === 'video';
@@ -95,50 +125,174 @@ CG.openInsights = function (id) {
     '<div class="ins-title">' + noun + ' insights</div><span class="sp"></span>' +
     (CG.feat('boost') ? '<button class="icon-btn" data-ins-boost aria-label="Boost">' + CG.icon('trend', 22, 1.8) + '</button>' : '') +
     '<button class="icon-btn ins-dots" data-ins-menu aria-label="More">' +
-      '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5.8" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="12" cy="18.2" r="1.9"/></svg></button></div>' +
+      '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5.8" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="12" cy="18.2" r="1.9"/></svg></button>' +
+    '<button class="ins-save" data-ins-save hidden>Save</button></div>' +
+    '<input type="file" accept="image/*" class="ins-thumb-file" hidden>' +
     '<div class="ins-body">' +
     '<div class="empty" style="padding:70px"><div class="spinner small"></div></div></div></div></div>';
   if (!o.hidden) { root = document.createElement('div'); root.className = 'posts-layer ins-layer'; root.innerHTML = shell; o.appendChild(root); }
   else root = CG.openOverlay(shell);
   var body = root.querySelector('.ins-body'), sc = root.querySelector('.ins-scroll');
-  var D = null, tab = 'overview', vFilter = 'all', aud = 'Age';
+  var dots = root.querySelector('[data-ins-menu]'), saveBtn = root.querySelector('[data-ins-save]');
+  var fileIn = root.querySelector('.ins-thumb-file');
+  var D = null, M = null, E = null, custom = null, edit = false, thumbFile = null, thumbPreview = null;
+  var tab = 'overview', vFilter = 'all', aud = 'Age', dragged = false;
 
-  root.addEventListener('click', function (e) {
-    if (e.target.closest('[data-ins-back]')) {
-      if (root.classList.contains('ins-layer')) root.remove(); else CG.closeOverlay();
-      return;
-    }
-    if (e.target.closest('[data-ins-boost]')) { CG.openBoost(id); return; }
-    if (e.target.closest('[data-ins-menu]')) { CG.openMenu(id); return; }
-    var inf = e.target.closest('[data-ins-info]');
-    if (inf) {
-      CG.sheet('<h2>' + CG.esc(inf.dataset.insInfo) + '</h2><p class="sheet-note" style="margin-top:0">' +
-        'Ye numbers tumhari ' + noun.toLowerCase() + ' ke asal Chaosgram numbers hain. Watch time, sources aur audience ki tracking is version se shuru hui hai, is liye purani views ka ye hissa khali ho sakta hai.</p>' +
-        '<button class="ghost" data-act="close">Theek hai</button>');
-      return;
-    }
-    var t = e.target.closest('[data-ins-tab]');
-    if (t) { tab = t.dataset.insTab; paint(); sc.scrollTop = 0; return; }
-    var f = e.target.closest('[data-ins-filter]');
-    if (f) { vFilter = f.dataset.insFilter; paint(false); return; }
-    var a = e.target.closest('[data-ins-aud]');
-    if (a) { aud = a.dataset.insAud; paint(false); return; }
-    if (e.target.closest('[data-ins-play]')) {
-      if (p.kind === 'reel') { if (root.classList.contains('ins-layer')) root.remove(); CG.openReel(id); }
-      else CG.toast('Video Posts page par chal rahi hai');
-    }
-  });
+  function close() { if (root.classList.contains('ins-layer')) root.remove(); else CG.closeOverlay(); }
+  function V() { return edit ? E : M; }
+  function sheet(html) {
+    var layer = CG.sheet(html);
+    return layer || document.querySelector('#overlay .sheet-layer:last-child') || document.getElementById('overlay');
+  }
 
+  /* ---- real data -> one editable model ---- */
+  function derive(D) {
+    var start = new Date(D.created_at || p.created_at || Date.now()).getTime();
+    var end = Math.max(Date.now(), start + 3600000);
+    function series(filter) {
+      var ev = (D.view_events || []).filter(function (e) {
+        return filter === 'all' || (filter === 'followers') === !!e.is_follower;
+      }).map(function (e) { return new Date(e.at).getTime(); });
+      var base = filter === 'all' ? (D.legacy_views || 0) : 0, out = [];
+      for (var i = 0; i < 12; i++) {
+        var t = start + i / 11 * (end - start);
+        out.push(base + ev.filter(function (x) { return x <= t; }).length);
+      }
+      return out;
+    }
+    var srcNames = {reels:'Reels tab', explore:'Explore', profile:'Profile', home:'Home', posts:'Profile', detail:'Other', unknown:'Other'};
+    var src = {};
+    (D.sources || []).forEach(function (s) { var k = srcNames[s.source] || 'Other'; src[k] = (src[k] || 0) + Number(s.count || 0); });
+    var srcTotal = Object.keys(src).reduce(function (a, k) { return a + src[k]; }, 0);
+    var order = ['Reels tab', 'Explore', 'Profile', 'Home', 'Other'].filter(function (k) { return src[k] || !srcTotal && k !== 'Other' && k !== 'Home'; });
+    var ev = (D.like_events || []).filter(function (e) { return e.progress !== null && e.progress !== undefined; });
+    var bins = new Array(11).fill(0);
+    ev.forEach(function (e) { bins[Math.max(0, Math.min(10, Math.round(Number(e.progress) * 10)))]++; });
+    var A = D.audience || {};
+    function aud(key) {
+      var rows = A[key] || [], total = A[key + '_sample'] || 0;
+      if (!rows.length || total < 3) return [];
+      return rows.filter(function (r) { return !(key === 'gender' && r.label === 'Other' && !r.count); })
+        .map(function (r) { return {label:r.label, value:Math.round(rate(r.count, total) * 10) / 10}; });
+    }
+    var f = D.follower_views || 0, n = D.non_follower_views || 0, t = f + n, r1 = function (x) { return Math.round(x * 10) / 10; };
+    return {
+      views:D.views || 0, viewers:D.viewers || 0, avg_watch_seconds:D.avg_watch_seconds || 0,
+      follows:D.follows || 0, profile_visits:D.profile_visits || 0,
+      likes:D.likes || 0, comments:D.comments || 0, reposts:D.reposts || 0, shares:D.shares || 0, saves:D.saves || 0,
+      skip_rate:r1(D.skip_rate || 0), share_rate:r1(rate(D.shares, D.views)), like_rate:r1(rate(D.likes, D.views)),
+      save_rate:r1(rate(D.saves, D.views)), repost_rate:r1(rate(D.reposts, D.views)), comment_rate:r1(rate(D.comments, D.views)),
+      follower_pct:r1(rate(f, t)), non_follower_pct:r1(rate(n, t)),
+      views_all:series('all'), views_followers:series('followers'), views_non:series('non'),
+      retention:(D.retention || []).slice(), like_curve:bins.map(function (b) { return r1(ev.length ? b / ev.length * 100 : 0); }),
+      sources:order.map(function (k) { return {label:k, value:r1(rate(src[k] || 0, srcTotal))}; }),
+      age:aud('age'), country:aud('country'), gender:aud('gender'),
+      labels:{views_x0:dayLabel(start), views_x1:dayLabel((start + end) / 2), views_x2:dayLabel(end),
+              like_x0:'0:00', like_x2:D.duration_seconds ? clock(D.duration_seconds) : ''}
+    };
+  }
+  function merged() {
+    var m = derive(D), c = custom && custom.data || {};
+    Object.keys(c).forEach(function (k) {
+      if (k === 'labels') Object.keys(c.labels || {}).forEach(function (l) { m.labels[l] = c.labels[l]; });
+      else m[k] = clone(c[k]);
+    });
+    return m;
+  }
+
+  /* ---- field helpers: text in normal mode, inputs in editor mode ---- */
+  function fNum(k, shown) {
+    return edit ? '<input class="ins-in" data-k="' + k + '" inputmode="decimal" value="' + CG.esc(String(E[k] == null ? '' : E[k])) + '">' : shown;
+  }
+  function fClock(k) {
+    var v = V()[k];
+    return edit ? '<input class="ins-in" data-k="' + k + '" data-clock value="' + CG.esc(typeof v === 'string' ? v : clock(v)) + '" placeholder="0:17">' : clock(v);
+  }
+  function fPct(k) {
+    return edit ? '<span class="ins-in-pct"><input class="ins-in" data-k="' + k + '" inputmode="decimal" value="' + CG.esc(String(E[k] == null ? '' : E[k])) + '">%</span>' : pct(M[k]);
+  }
+  function fLabel(name) {
+    var v = (V().labels || {})[name] || '';
+    return '<input class="ins-in ins-lab-in" data-l="' + name + '" value="' + CG.esc(v) + '" placeholder="label">';
+  }
+  function n0(v) { var x = toNum(v); return isFinite(x) ? x : 0; }
+
+  /* ---- charts (same look; editor adds draggable points) ---- */
+  function lineChart(key, opts) {
+    var vals = (V()[key] || []).map(n0);
+    if (vals.length < 2) vals = vals.length ? [vals[0], vals[0]] : [0, 0];
+    var pts = vals.map(function (v, i) { return [i / (vals.length - 1), v]; });
+    var o2 = {}; for (var k in opts) o2[k] = opts[k];
+    if (edit) o2.handles = key;
+    var svg = chart(pts, o2);
+    if (!edit) return svg;
+    var raw = E[key] || [];
+    return '<div class="ins-chart-ed" data-chart="' + key + '">' + svg + '</div>' +
+      '<p class="ins-ed-hint">Point ko upar/neeche drag karo, ya graph par khaali jagah tap karke naya point lagao.</p>' +
+      '<div class="ins-pts">' + raw.map(function (v, i) {
+        return '<label><span>Point ' + (i + 1) + '</span><input class="ins-in" data-s="' + key + '" data-i="' + i + '" inputmode="decimal" value="' + CG.esc(String(v)) + '"></label>';
+      }).join('') + '</div>' +
+      '<div class="ins-pt-btns"><button data-ins-addpt="' + key + '">+ Add point</button>' +
+      '<button data-ins-delpt="' + key + '"' + (raw.length > 2 ? '' : ' disabled') + '>Remove last point</button></div>';
+  }
+  function viewsOpts() {
+    var L = V().labels || {};
+    var vals = (V()['views_' + vFilter] || []).map(n0);
+    return {max:ceiling(Math.max.apply(null, vals.concat([n0(V().views), 1]))),
+      t:37, plot:119, l:40, r:1, b:20, grid:'#e8e8e8', gridW:.8, xDy:16, stroke:2.4, yInside:true,
+      xLabels:[L.views_x0 || '', L.views_x1 || '', L.views_x2 || '']};
+  }
+  function retOpts() { return {max:100, fmt:function (n) { return Math.round(n) + '%'; }, t:67, plot:120, l:38, r:13, b:14, yLabelAlign:'start'}; }
+  function likeOpts() {
+    var vals = (V().like_curve || []).map(n0), L = V().labels || {};
+    return {max:Math.max(20, ceiling(Math.max.apply(null, vals.concat([0])))), fmt:function (n) { return Math.round(n) + '%'; },
+      xLabels:[L.like_x0 || '0:00', '', L.like_x2 || ''], t:58.7, plot:143.4, l:41, r:12, b:26.9,
+      grid:'#dedede', stroke:2.9, yLabelAlign:'start', ax:'eng'};
+  }
+  function optsFor(key) {
+    if (key === 'retention') return retOpts();
+    if (key === 'like_curve') return likeOpts();
+    return viewsOpts();
+  }
+  function repaintChart(key) {
+    var w = root.querySelector('[data-chart="' + key + '"]');
+    if (!w) return;
+    var holder = document.createElement('div');
+    holder.innerHTML = lineChart(key, optsFor(key));
+    w.innerHTML = holder.querySelector('[data-chart]').innerHTML;
+  }
+
+  /* ---- list rows (sources, age, country, gender) ---- */
+  function listBlock(key, color, stacked) {
+    var rows = V()[key] || [];
+    if (!edit) return rows.map(function (r) {
+      return bar(r.label, n0(r.value), typeof color === 'function' ? color(r) : color, stacked);
+    }).join('');
+    return '<div class="ins-list-ed">' + rows.map(function (r, i) {
+      return '<div class="ins-lrow"><input class="ins-in" data-list="' + key + '" data-i="' + i + '" data-f="label" value="' + CG.esc(r.label) + '" placeholder="Name">' +
+        '<span class="ins-in-pct"><input class="ins-in" data-list="' + key + '" data-i="' + i + '" data-f="value" inputmode="decimal" value="' + CG.esc(String(r.value)) + '">%</span>' +
+        '<button class="ins-del" data-ins-delrow="' + key + '" data-i="' + i + '" aria-label="Delete">' + CG.icon('trash', 19, 1.7) + '</button></div>';
+    }).join('') + '<button class="ins-add" data-ins-addrow="' + key + '">+ Add</button></div>';
+  }
+
+  function thumbSrc() {
+    if (thumbPreview) return thumbPreview;
+    if (custom && custom.thumb_url) return CG.mediaURL(custom.thumb_url);
+    return CG.thumbURL(p.src, video);
+  }
   function thumb(cls, play) {
-    var u = CG.thumbURL(p.src, video);
-    return '<div class="' + cls + '">' + (u ? '<img src="' + CG.esc(u) + '" alt="">' : '') +
+    var u = thumbSrc();
+    return '<div class="' + cls + (edit && !play ? ' ins-thumb-edit" data-ins-thumb' : '"') + '>' + (u ? '<img src="' + CG.esc(u) + '" alt="">' : '') +
+      (edit && !play ? '<span class="ins-thumb-chg">Change</span>' : '') +
       (play ? '<button class="ins-play" data-ins-play aria-label="Play">' + CG.icon('play', 15) + '</button>' : '') + '</div>';
   }
   function top() {
-    var rows = [['heart', D.likes, 25], ['commentP', D.comments, 29], ['repost', D.reposts, 24.5], ['send', D.shares, 27], ['bookmarkP', D.saves, 24]];
-    return thumb('ins-thumb') +
+    var rows = [['heart', 'likes', 25], ['commentP', 'comments', 29], ['repost', 'reposts', 24.5], ['send', 'shares', 27], ['bookmarkP', 'saves', 24]];
+    return (edit ? '<div class="ins-ed-banner">Editor mode: sab kuch badal sakte ho. Kaam khatam ho to upar <b>Save</b> dabao.</div>' : '') +
+      thumb('ins-thumb') +
       '<div class="ins-counts">' + rows.map(function (r) {
-        return '<div class="ins-count"><span class="ins-count-ic">' + CG.icon(r[0], r[2], 1.7) + '</span><span>' + CG.fmt(r[1] || 0) + '</span></div>';
+        return '<div class="ins-count"><span class="ins-count-ic">' + CG.icon(r[0], r[2], 1.7) + '</span>' +
+          (edit ? fNum(r[1]) : '<span>' + CG.fmt(M[r[1]] || 0) + '</span>') + '</div>';
       }).join('') + '</div>' +
       '<div class="ins-tabs">' + [['overview','Overview'],['engagement','Engagement'],['audience','Audience']]
         .filter(function (t) {
@@ -148,116 +302,286 @@ CG.openInsights = function (id) {
         return '<button class="' + (tab === t[0] ? 'on' : '') + '" data-ins-tab="' + t[0] + '">' + t[1] + '</button>';
       }).join('') + '</div>';
   }
-  function viewsChart() {
-    var start = new Date(D.created_at || p.created_at || Date.now()).getTime();
-    var end = Math.max(Date.now(), start + 3600000);
-    var ev = (D.view_events || []).filter(function (e) {
-      return vFilter === 'all' || (vFilter === 'followers') === !!e.is_follower;
-    });
-    var base = vFilter === 'all' ? (D.legacy_views || 0) : 0;
-    var pts = [[0, base]], n = base;
-    ev.forEach(function (e) {
-      n++;
-      pts.push([Math.max(0, Math.min(1, (new Date(e.at).getTime() - start) / (end - start))), n]);
-    });
-    pts.push([1, n]);
-    return chart(pts, {t:37, plot:119, l:40, r:1, b:20, grid:'#e8e8e8', gridW:.8, xDy:16, stroke:2.4, yInside:true,
-      xLabels:[dayLabel(start), dayLabel((start + end) / 2), dayLabel(end)]});
-  }
   function overview() {
-    var cards = [['Views', CG.fmt(D.views)], ['Viewers', CG.fmt(D.viewers)]];
-    if (video) cards.push(['Average watch time', clock(D.avg_watch_seconds)]);
-    cards.push(['Follows', CG.fmt(D.follows)]);
-    var srcNames = {reels:'Reels tab', explore:'Explore', profile:'Profile', home:'Home', posts:'Profile', detail:'Other', unknown:'Other'};
-    var src = {};
-    (D.sources || []).forEach(function (s) { var k = srcNames[s.source] || 'Other'; src[k] = (src[k] || 0) + Number(s.count || 0); });
-    var srcTotal = Object.keys(src).reduce(function (a, k) { return a + src[k]; }, 0);
-    var order = ['Reels tab', 'Explore', 'Profile', 'Home', 'Other'].filter(function (k) { return src[k] || !srcTotal && k !== 'Other' && k !== 'Home'; });
-    var ret = (D.retention && D.retention.length)
-      ? D.retention.map(function (v, i) { return [i / (D.retention.length - 1), v]; })
-      : [[0, 0], [1, 0]];
+    var X = V();
+    var cards = [['Views', 'views'], ['Viewers', 'viewers']];
+    if (video) cards.push(['Average watch time', 'avg_watch_seconds']);
+    cards.push(['Follows', 'follows']);
     var rates = [];
-    if (video) rates.push(['clock', 'Skip rate', D.skip_rate || 0]);
-    rates = rates.concat([
-      ['send', 'Share rate', rate(D.shares, D.views)],
-      ['heart', 'Like rate', rate(D.likes, D.views)],
-      ['bookmarkP', 'Save rate', rate(D.saves, D.views)],
-      ['repost', 'Repost rate', rate(D.reposts, D.views)],
-      ['commentP', 'Comment rate', rate(D.comments, D.views)]]);
+    if (video) rates.push(['clock', 'Skip rate', 'skip_rate']);
+    rates = rates.concat([['send', 'Share rate', 'share_rate'], ['heart', 'Like rate', 'like_rate'],
+      ['bookmarkP', 'Save rate', 'save_rate'], ['repost', 'Repost rate', 'repost_rate'], ['commentP', 'Comment rate', 'comment_rate']]);
+    var vKey = 'views_' + vFilter;
     return '<div class="ins-sec ins-sec-summary">' + h2('Summary') +
       '<div class="ins-cards">' + cards.map(function (c) {
-        return '<div class="ins-card"><span>' + c[0] + '</span><b>' + c[1] + '</b></div>';
+        var shown = c[1] === 'avg_watch_seconds' ? fClock(c[1]) : fNum(c[1], CG.fmt(n0(X[c[1]])));
+        return '<div class="ins-card"><span>' + c[0] + '</span><b>' + shown + '</b></div>';
       }).join('') + '</div></div>' +
       '<div class="ins-sec ins-sec-views">' + h2('Views over time') +
       '<div class="ins-pills">' + [['all','All'],['followers','Followers'],['non','Non-followers']].map(function (f) {
         return '<button class="' + (vFilter === f[0] ? 'on' : '') + '" data-ins-filter="' + f[0] + '">' + f[1] + '</button>';
-      }).join('') + '</div>' + viewsChart() + '</div>' +
+      }).join('') + '</div>' + lineChart(vKey, viewsOpts()) +
+      (edit ? '<div class="ins-labs"><label><span>Start date</span>' + fLabel('views_x0') + '</label><label><span>Middle date</span>' +
+        fLabel('views_x1') + '</label><label><span>End date</span>' + fLabel('views_x2') + '</label></div>' : '') + '</div>' +
       '<div class="ins-sec ins-sec-late">' + h2('What affects your views') +
       '<p class="ins-sub">Rates are listed in order of importance to reach.</p>' +
       rates.map(function (r) {
         var ic = r[0] === 'clock'
           ? '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="8.6" stroke-dasharray="2.2 2.6"/><path d="M12 7.5V12l3.2 2"/></svg>'
           : CG.icon(r[0], r[0] === 'bookmarkP' ? 16 : r[0] === 'commentP' ? 21 : r[0] === 'send' ? 20.5 : 19, 1.7);
-        return '<div class="ins-rate"><span class="ins-rate-ic">' + ic + '</span><span class="ins-rate-name">' + r[1] + '</span><b>' + pct(r[2]) + '</b></div>';
+        return '<div class="ins-rate"><span class="ins-rate-ic">' + ic + '</span><span class="ins-rate-name">' + r[1] + '</span><b>' + fPct(r[2]) + '</b></div>';
       }).join('') + '</div>' +
       (video ? '<div class="ins-sec ins-sec-ret">' + h2('How long people watched your ' + noun.toLowerCase()) +
-        thumb('ins-thumb small', true) +
-        chart(ret, {max:100, fmt:function (n) { return Math.round(n) + '%'; }, t:67, plot:120, l:38, r:13, b:14, yLabelAlign:'start'}) /* ref labels LEFT at x16.7, not right-aligned */ + '</div>' : '') +
-      '<div class="ins-sec ins-sec-src">' + h2('Top sources of views') +
-      order.map(function (k) { return bar(k, rate(src[k] || 0, srcTotal)); }).join('') + '</div>' +
-      (CG.feat('boost') && CG.on('insights_show_boost_row') ? '<div class="ins-sec ins-ad"><div class="ins-h"><h2>Ad</h2></div>' +
+        thumb('ins-thumb small', true) + lineChart('retention', retOpts()) + '</div>' : '') +
+      '<div class="ins-sec ins-sec-src">' + h2('Top sources of views') + listBlock('sources', PINK) + '</div>' +
+      (CG.feat('boost') && CG.on('insights_show_boost_row') && !edit ? '<div class="ins-sec ins-ad"><div class="ins-h"><h2>Ad</h2></div>' +
       '<button class="ins-boost" data-ins-boost>' + CG.icon('trend', 22, 1.8) +
       '<span>Boost this ' + noun + '</span><span class="ins-chev"><svg width="3.5" height="7" viewBox="0 0 7 14" fill="none" stroke="#737373" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1.5 5.5 7 1 12.5"/></svg></span></button></div>' : '');
   }
+  function kvRow(label, k) {
+    return '<div class="ins-kv"><span>' + label + '</span><b>' + fNum(k, CG.fmt(n0(V()[k]))) + '</b></div>';
+  }
   function engagement() {
-    var ev = (D.like_events || []).filter(function (e) { return e.progress !== null && e.progress !== undefined; });
-    var bins = new Array(11).fill(0);
-    ev.forEach(function (e) { bins[Math.max(0, Math.min(10, Math.round(Number(e.progress) * 10)))]++; });
-    var pts = bins.map(function (n, i) { return [i / 10, ev.length ? n / ev.length * 100 : 0]; });
-    var dur = D.duration_seconds || 0;
     return (video ? '<div class="ins-sec">' + h2('When people liked your ' + noun.toLowerCase()) +
-        chart(pts, {max:Math.max(20, ceiling(Math.max.apply(null, pts.map(function (x) { return x[1]; })))),
-                    fmt:function (n) { return Math.round(n) + '%'; },
-                    xLabels:['0:00', '', dur ? clock(dur) : ''], t:58.7, plot:143.4, l:41, r:12, b:26.9,
-                    grid:'#dedede', stroke:2.9, yLabelAlign:'start', ax:'eng'}) + '</div>' : '') +
+        lineChart('like_curve', likeOpts()) +
+        (edit ? '<div class="ins-labs"><label><span>Start label</span>' + fLabel('like_x0') + '</label><label><span>End label (duration)</span>' + fLabel('like_x2') + '</label></div>' : '') +
+        '</div>' : '') +
       '<div class="ins-sec ins-sec-late ins-sec-kv">' + h2('Actions after viewing') +
-      kv('Follows', D.follows) + kv('Profile visits', D.profile_visits) + '</div>' +
+      kvRow('Follows', 'follows') + kvRow('Profile visits', 'profile_visits') + '</div>' +
       '<div class="ins-sec ins-sec-late ins-sec-kv">' + h2('Interactions') +
-      kv('Likes', D.likes) + kv('Comments', D.comments) + kv('Reposts', D.reposts) +
-      kv('Shares', D.shares) + kv('Saves', D.saves) + '</div>';
+      kvRow('Likes', 'likes') + kvRow('Comments', 'comments') + kvRow('Reposts', 'reposts') +
+      kvRow('Shares', 'shares') + kvRow('Saves', 'saves') + '</div>';
   }
   function audience() {
-    var f = D.follower_views || 0, n = D.non_follower_views || 0, t = f + n;
-    return '<div class="ins-sec ins-sec-aud ins-who">' + h2('Who viewed your ' + noun.toLowerCase()) +
-      bar('Followers', rate(f, t), PINK, true) +
-      bar('Non-followers', rate(n, t), PURPLE, true) + '</div>' +
+    var X = V();
+    var who = edit
+      ? '<div class="ins-kv"><span>Followers</span><b>' + fPct('follower_pct') + '</b></div>' +
+        '<div class="ins-kv"><span>Non-followers</span><b>' + fPct('non_follower_pct') + '</b></div>'
+      : bar('Followers', n0(X.follower_pct), PINK, true) + bar('Non-followers', n0(X.non_follower_pct), PURPLE, true);
+    var key = aud === 'Age' ? 'age' : aud === 'Country' ? 'country' : 'gender';
+    var rows = X[key] || [];
+    var details = (!edit && !rows.length)
+      ? '<p class="ins-nodata">Not enough data yet</p>' +
+        '<p class="ins-sub" style="margin-top:6px">Jab kam se kam 3 viewers apni profile mein ye maloomat bharenge to yahan asal numbers aayenge. Kisi ek shakhs ki maloomat kabhi nahi dikhai jati.</p>'
+      : listBlock(key, function (r) { return key === 'gender' && r.label === 'Men' ? PURPLE : PINK; }, true);
+    return '<div class="ins-sec ins-sec-aud ins-who">' + h2('Who viewed your ' + noun.toLowerCase()) + who + '</div>' +
       '<div class="ins-sec ins-sec-late ins-sec-aud ins-details">' + h2('Audience details') +
       '<div class="ins-pills outline">' + ['Age','Country','Gender'].map(function (a) {
         return '<button class="' + (aud === a ? 'on' : '') + '" data-ins-aud="' + a + '">' + a + '</button>';
-      }).join('') + '</div>' +
-      audBars() + '</div>';
-  }
-  function audBars() {
-    var A = D.audience || {};
-    var key = aud === 'Age' ? 'age' : aud === 'Country' ? 'country' : 'gender';
-    var rows = A[key] || [], total = A[key + '_sample'] || 0;
-    if (!rows.length || total < 3)
-      return '<p class="ins-nodata">Not enough data yet</p>' +
-        '<p class="ins-sub" style="margin-top:6px">Jab kam se kam 3 viewers apni profile mein ye maloomat bharenge to yahan asal numbers aayenge. Kisi ek shakhs ki maloomat kabhi nahi dikhai jati.</p>';
-    return rows.filter(function (r) { return !(key === 'gender' && r.label === 'Other' && !r.count); }).map(function (r, i) {
-      return bar(r.label, rate(r.count, total), key === 'gender' && r.label === 'Men' ? PURPLE : PINK, true);
-    }).join('');
+      }).join('') + '</div>' + details + '</div>';
   }
   function paint(resetScroll) {
     if (!D) return;
     var y = sc.scrollTop;
+    root.classList.toggle('ins-editing', edit);
+    dots.style.display = edit ? 'none' : ''; saveBtn.hidden = !edit;
     body.innerHTML = top() + (tab === 'overview' ? overview() : tab === 'engagement' ? engagement() : audience()) +
+      (edit ? '<div class="ins-sec"><button class="ghost ins-cancel" data-ins-cancel>Cancel editing</button></div>' : '') +
       '<div class="ins-end"></div>';
     if (resetScroll === false) sc.scrollTop = y;
   }
+
+  function startEdit() {
+    E = clone(M);
+    SERIES_KEYS.forEach(function (k) { if (!E[k] || E[k].length < 2) E[k] = (E[k] && E[k].length) ? [E[k][0], E[k][0]] : [0, 0]; });
+    edit = true; thumbFile = null; thumbPreview = null; paint(false);
+  }
+  function stopEdit() {
+    edit = false; E = null; thumbFile = null;
+    if (thumbPreview) { try { URL.revokeObjectURL(thumbPreview); } catch (e) {} }
+    thumbPreview = null; paint(false);
+  }
+  function collect() {
+    var data = {labels:{}}, bad = null;
+    NUM_KEYS.forEach(function (k) {
+      if (E[k] === undefined || bad) return;
+      var v = k === 'avg_watch_seconds' && typeof E[k] === 'string' ? parseClock(E[k]) : toNum(E[k]);
+      if (String(E[k]).trim() === '') v = 0;
+      if (!isFinite(v) || v < 0) bad = k; else data[k] = v;
+    });
+    SERIES_KEYS.forEach(function (k) {
+      if (bad || !E[k]) return;
+      data[k] = E[k].map(function (v) { var x = String(v).trim() === '' ? 0 : toNum(v); if (!isFinite(x) || x < 0) bad = k; return x; });
+    });
+    LIST_KEYS.forEach(function (k) {
+      if (bad || !E[k]) return;
+      data[k] = E[k].filter(function (r) { return String(r.label || '').trim() || String(r.value).trim(); }).map(function (r) {
+        var x = toNum(r.value); if (!String(r.label || '').trim() || !isFinite(x) || x < 0) bad = k;
+        return {label:String(r.label || '').trim(), value:x};
+      });
+    });
+    Object.keys(E.labels || {}).forEach(function (l) { data.labels[l] = String(E.labels[l] || ''); });
+    return bad ? {bad:bad} : {data:data};
+  }
+  var NAMES = {views:'Views', viewers:'Viewers', avg_watch_seconds:'Average watch time', follows:'Follows', profile_visits:'Profile visits',
+    likes:'Likes', comments:'Comments', reposts:'Reposts', shares:'Shares', saves:'Saves', skip_rate:'Skip rate', share_rate:'Share rate',
+    like_rate:'Like rate', save_rate:'Save rate', repost_rate:'Repost rate', comment_rate:'Comment rate', follower_pct:'Followers %',
+    non_follower_pct:'Non-followers %', views_all:'Views graph (All)', views_followers:'Views graph (Followers)', views_non:'Views graph (Non-followers)',
+    retention:'Watch graph', like_curve:'Likes graph', sources:'Top sources', age:'Age', country:'Country', gender:'Gender'};
+  function save() {
+    var c = collect();
+    if (c.bad) { CG.toast((NAMES[c.bad] || c.bad) + ': sirf 0 ya us se bara number likho (aur har row ka naam)'); return; }
+    saveBtn.disabled = true; saveBtn.textContent = 'Saving…';
+    var base = '/posts/' + encodeURIComponent(id) + '/insights';
+    var first = Promise.resolve();
+    if (thumbFile) {
+      var form = new FormData(); form.append('media', thumbFile);
+      first = CG.api(base + '/thumbnail', {method:'POST', form:form});
+    }
+    first.then(function () {
+      return CG.api(base + '/custom', {method:'PUT', body:{data:c.data}});
+    }).then(function (j) {
+      custom = j.custom; M = merged();
+      saveBtn.disabled = false; saveBtn.textContent = 'Save';
+      stopEdit(); CG.toast('Insights saved permanently');
+    }).catch(function (e) {
+      saveBtn.disabled = false; saveBtn.textContent = 'Save'; CG.apiError(e);
+    });
+  }
+  function openMenu() {
+    var layer = sheet('<button class="menu-row" data-ins-m="edit">' + CG.icon('compose', 23, 1.7) + ' Edit post</button>' +
+      (custom ? '<button class="menu-row" data-ins-m="reset">' + CG.icon('repost', 23, 1.7) + ' Reset to real data</button>' : '') +
+      '<button class="menu-row" data-ins-m="more">' + CG.icon('dots', 23, 1.7) + ' More options</button>' +
+      '<button class="menu-row" data-act="close">' + CG.icon('x', 23, 1.7) + ' Cancel</button>');
+    layer.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-ins-m]'); if (!b) return;
+      e.stopPropagation();
+      var m = b.dataset.insM;
+      if (layer.classList && layer.classList.contains('sheet-layer')) layer.remove();
+      if (m === 'edit') startEdit();
+      else if (m === 'more') CG.openMenu(id);
+      else if (m === 'reset') {
+        CG.api('/posts/' + encodeURIComponent(id) + '/insights/custom', {method:'DELETE'}).then(function () {
+          custom = null; M = merged(); paint(false); CG.toast('Real data wapas aa gaya');
+        }).catch(CG.apiError);
+      }
+    });
+  }
+  function askDiscard(then) {
+    var layer = sheet('<h2>Changes save nahi hue</h2><p class="sheet-note" style="margin-top:0">Editor band karne se ye changes chale jayenge.</p>' +
+      '<button class="menu-row danger" data-ins-d="yes">Discard changes</button>' +
+      '<button class="menu-row" data-act="close">Keep editing</button>');
+    layer.addEventListener('click', function (e) {
+      if (!e.target.closest('[data-ins-d]')) return;
+      if (layer.classList && layer.classList.contains('sheet-layer')) layer.remove();
+      stopEdit(); if (then) then();
+    });
+  }
+
+  root.addEventListener('click', function (e) {
+    if (e.target.closest('[data-ins-back]')) { if (edit) askDiscard(close); else close(); return; }
+    if (e.target.closest('[data-ins-save]')) { save(); return; }
+    if (e.target.closest('[data-ins-cancel]')) { askDiscard(); return; }
+    if (e.target.closest('[data-ins-boost]')) { CG.openBoost(id); return; }
+    if (e.target.closest('[data-ins-menu]')) { openMenu(); return; }
+    if (e.target.closest('[data-ins-thumb]')) { fileIn.value = ''; fileIn.click(); return; }
+    var inf = e.target.closest('[data-ins-info]');
+    if (inf) {
+      CG.sheet('<h2>' + CG.esc(inf.dataset.insInfo) + '</h2><p class="sheet-note" style="margin-top:0">' +
+        (custom ? 'Ye numbers tumne Edit post se khud save kiye hain. ⋮ → Reset to real data se asal Chaosgram numbers wapas aa jate hain.'
+                : 'Ye numbers tumhari ' + noun.toLowerCase() + ' ke asal Chaosgram numbers hain. ⋮ → Edit post se tum inhein badal sakte ho.') + '</p>' +
+        '<button class="ghost" data-act="close">Theek hai</button>');
+      return;
+    }
+    var t = e.target.closest('[data-ins-tab]');
+    if (t) { tab = t.dataset.insTab; paint(); sc.scrollTop = 0; return; }
+    var f = e.target.closest('[data-ins-filter]');
+    if (f) { vFilter = f.dataset.insFilter; paint(false); return; }
+    var a = e.target.closest('[data-ins-aud]');
+    if (a) { aud = a.dataset.insAud; paint(false); return; }
+    var ap = e.target.closest('[data-ins-addpt]');
+    if (ap) { var s1 = E[ap.dataset.insAddpt]; s1.push(s1.length ? s1[s1.length - 1] : 0); paint(false); return; }
+    var dp = e.target.closest('[data-ins-delpt]');
+    if (dp) { var s2 = E[dp.dataset.insDelpt]; if (s2.length > 2) s2.pop(); paint(false); return; }
+    var ar = e.target.closest('[data-ins-addrow]');
+    if (ar) { (E[ar.dataset.insAddrow] = E[ar.dataset.insAddrow] || []).push({label:'', value:0}); paint(false); return; }
+    var dr = e.target.closest('[data-ins-delrow]');
+    if (dr) { E[dr.dataset.insDelrow].splice(+dr.dataset.i, 1); paint(false); return; }
+    if (edit) {
+      var svg = e.target.closest('svg[data-handles]');
+      if (svg && !e.target.closest('.ins-pt')) { if (dragged) { dragged = false; return; } addPointAt(svg, e); return; }
+    }
+    if (e.target.closest('[data-ins-play]')) {
+      if (edit) return;
+      if (p.kind === 'reel') { if (root.classList.contains('ins-layer')) root.remove(); CG.openReel(id); }
+      else CG.toast('Video Posts page par chal rahi hai');
+    }
+  });
+  fileIn.addEventListener('change', function () {
+    var f = fileIn.files && fileIn.files[0]; if (!f) return;
+    if (!/^image\//.test(f.type)) { CG.toast('Thumbnail ke liye photo chuno'); return; }
+    thumbFile = f; if (thumbPreview) { try { URL.revokeObjectURL(thumbPreview); } catch (e) {} }
+    thumbPreview = URL.createObjectURL(f); paint(false);
+  });
+  root.addEventListener('input', function (e) {
+    var el = e.target; if (!edit || !el.classList || !el.classList.contains('ins-in')) return;
+    if (el.dataset.k) E[el.dataset.k] = el.value;
+    else if (el.dataset.l) { E.labels = E.labels || {}; E.labels[el.dataset.l] = el.value; }
+    else if (el.dataset.s) E[el.dataset.s][+el.dataset.i] = el.value;
+    else if (el.dataset.list) E[el.dataset.list][+el.dataset.i][el.dataset.f] = el.value;
+  });
+  root.addEventListener('change', function (e) {
+    var el = e.target; if (!edit || !el.dataset) return;
+    if (el.dataset.s) repaintChart(el.dataset.s);
+    if (el.dataset.l && /^views_/.test(el.dataset.l)) repaintChart('views_' + vFilter);
+    if (el.dataset.l && /^like_/.test(el.dataset.l)) repaintChart('like_curve');
+  });
+
+  /* ---- graph editing: drag points, tap to add ---- */
+  function geo(svg) {
+    var g = svg.dataset;
+    return {L:+g.l, R:+g.r, T:+g.t, B:+g.b, H:+g.h, W:+g.w, max:+g.max, key:g.handles};
+  }
+  function svgPoint(svg, e) {
+    var pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+    var m = svg.getScreenCTM(); return m ? pt.matrixTransform(m.inverse()) : {x:0, y:0};
+  }
+  function valueAt(G, y) {
+    var v = (1 - (y - G.T) / (G.H - G.T - G.B)) * G.max;
+    v = Math.max(0, Math.min(G.max, v));
+    return PCT_SERIES[G.key] ? Math.round(v * 10) / 10 : Math.round(v);
+  }
+  function addPointAt(svg, e) {
+    var G = geo(svg), P = svgPoint(svg, e), s = E[G.key];
+    var x01 = Math.max(0, Math.min(1, (P.x - G.L) / (G.W - G.L - G.R)));
+    var idx = Math.max(1, Math.min(s.length, Math.ceil(x01 * (s.length - 1))));
+    s.splice(idx, 0, valueAt(G, P.y));
+    paint(false);
+  }
+  var drag = null;
+  root.addEventListener('pointerdown', function (e) {
+    var c = e.target.closest && e.target.closest('.ins-pt'); if (!c || !edit) return;
+    var svg = c.closest('svg'); e.preventDefault();
+    drag = {c:c, svg:svg, G:geo(svg), i:+c.dataset.i, moved:false};
+    try { c.setPointerCapture(e.pointerId); } catch (x) {}
+  });
+  root.addEventListener('pointermove', function (e) {
+    if (!drag) return;
+    var P = svgPoint(drag.svg, e), G = drag.G;
+    var y = Math.max(G.T, Math.min(G.H - G.B, P.y));
+    drag.c.setAttribute('cy', y.toFixed(1)); drag.moved = true;
+    E[G.key][drag.i] = valueAt(G, y);
+    var d = Array.prototype.map.call(drag.svg.querySelectorAll('.ins-pt'), function (pt, i) {
+      return (i ? 'L' : 'M') + pt.getAttribute('cx') + ' ' + pt.getAttribute('cy');
+    }).join(' ');
+    var line = drag.svg.querySelector('.ins-line'); if (line) line.setAttribute('d', d);
+    var inp = root.querySelector('input[data-s="' + G.key + '"][data-i="' + drag.i + '"]');
+    if (inp) inp.value = E[G.key][drag.i];
+  });
+  function endDrag() {
+    if (!drag) return;
+    var key = drag.G.key; dragged = drag.moved; drag = null;
+    repaintChart(key);
+    setTimeout(function () { dragged = false; }, 350);
+  }
+  root.addEventListener('pointerup', endDrag);
+  root.addEventListener('pointercancel', endDrag);
+
   CG.api('/posts/' + encodeURIComponent(id) + '/insights').then(function (j) {
     D = j.insights || j;
     if (D.post) CG.mapItem(D.post);
+    custom = D.custom || null;
+    M = merged();
     paint();
   }).catch(function (e) {
     body.innerHTML = CG.empty('Insights did not load', (e && e.message) || 'Try again in a moment.');

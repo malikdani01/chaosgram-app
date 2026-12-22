@@ -1057,3 +1057,30 @@ input::placeholder,textarea::placeholder{color:#737373}
 .adm-check{display:flex;gap:11px;align-items:flex-start;font-size:13.5px;line-height:1.55;padding:14px 2px 4px;cursor:pointer}
 .adm-check input{width:21px;height:21px;flex:none;accent-color:#e1306c;margin-top:1px}
 @media(max-width:345px){.adm-grid2{gap:9px}#adm-body{padding-left:13px;padding-right:13px}.adm-open{padding:0 12px}.adm-quick{grid-template-columns:1fr}}
+/* v56 insights editor mode (⋮ -> Edit post) */
+.ins-save{flex:none;border:0;background:none;color:#0095f6;font:600 16px/1 inherit;font-family:inherit;padding:8px 10px;cursor:pointer}
+.ins-save:disabled{opacity:.5}
+.ins-ed-banner{margin:6px 16px 12px;padding:9px 12px;border-radius:10px;background:#eef6ff;color:#1a4d80;font-size:13px;line-height:1.35}
+.ins-in{width:100%;min-width:0;box-sizing:border-box;border:1px solid #dbdbdb;border-radius:8px;background:#fafafa;padding:6px 8px;font:inherit;font-size:15px;color:#000;outline:none}
+.ins-in:focus{border-color:#0095f6;background:#fff}
+.ins-card .ins-in{font-size:18px;font-weight:700;margin-top:4px}
+.ins-count .ins-in{width:56px;text-align:center;padding:4px 2px;font-size:14px;margin-top:4px}
+.ins-in-pct{display:inline-flex;align-items:center;gap:3px;font-weight:600}
+.ins-in-pct .ins-in{width:72px;text-align:right}
+.ins-kv .ins-in{width:110px;text-align:right}
+.ins-rate b .ins-in-pct .ins-in{width:70px}
+.ins-chart-edit{touch-action:pan-y;cursor:crosshair}
+.ins-pt{fill:#fff;stroke:#ef009c;stroke-width:2.5;cursor:grab;touch-action:none}
+.ins-ed-hint{margin:4px 16px 8px;font-size:12px;color:#737373}
+.ins-pts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 16px}
+.ins-pts label,.ins-labs label{display:flex;flex-direction:column;gap:3px;font-size:11.5px;color:#737373}
+.ins-labs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 16px 0}
+.ins-pt-btns{display:flex;gap:8px;margin:10px 16px 0}
+.ins-pt-btns button,.ins-add{border:1px solid #dbdbdb;background:#fff;border-radius:8px;padding:7px 12px;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}
+.ins-pt-btns button:disabled{opacity:.4}
+.ins-list-ed{margin:0 16px}
+.ins-lrow{display:grid;grid-template-columns:1fr auto 34px;gap:8px;align-items:center;margin-bottom:8px}
+.ins-del{border:0;background:none;color:#ed4956;cursor:pointer;padding:4px}
+.ins-thumb-edit{position:relative;cursor:pointer;outline:2px dashed #0095f6;outline-offset:3px}
+.ins-thumb-chg{position:absolute;left:0;right:0;bottom:0;padding:5px 0;text-align:center;background:rgba(0,0,0,.55);color:#fff;font-size:12px;font-weight:600;border-radius:0 0 8px 8px}
+.ins-cancel{width:calc(100% - 32px);margin:8px 16px}

@@ -15,43 +15,46 @@ CG.pages.profile = function (el) {
   if (!tabs.some(function (t) { return t[0] === CG.profileTab; })) CG.profileTab = 'posts';
   var note = ''; try { note = localStorage.getItem('cg-note') || ''; } catch (e) {}
 
+  /* Profile editor (Plus, top-left): the page itself turns editable in place —
+     header username, photo, name, the three counts, bio, dashboard views.
+     Plus becomes Save; Save writes everything to the database (PATCH
+     /users/me/profile) and Plus comes back. A count left empty = real count. */
+  var shownName = u.profile_display_username || CG.ME;
+  var dashViews = u.profile_display_dashboard_views != null ? u.profile_display_dashboard_views : ((CG._dashboard && CG._dashboard.views_30d) || 0);
+  function numIn(id, val, label) { return '<input id="' + id + '" class="pe-inl pe-num" type="number" inputmode="numeric" min="0" step="1" value="' + (val == null ? '' : val) + '" aria-label="' + label + '" placeholder="real">'; }
   el.innerHTML =
-    '<div class="p-head"><button class="icon-btn" data-act="' + (editor ? 'profile-editor-save' : 'profile-editor-toggle') + '" aria-label="' + (editor ? 'Save profile changes' : 'Edit profile') + '" style="margin-left:-7px">' + (editor ? '<span style="font-size:13px;font-weight:700">Save</span>' : CG.icon('plus', 29, 1.7)) + '</button>' +
-      '<button class="hname" data-act="profile-account"><span class="hname-t">' + CG.esc(CG.ME) + '</span>' + CG.icon('chevP', 13, 3.0) + '<span class="reddot"></span></button>' +
+    '<div class="p-head"><button class="icon-btn' + (editor ? ' pe-savebtn' : '') + '" data-act="' + (editor ? 'profile-editor-save' : 'profile-editor-toggle') + '" aria-label="' + (editor ? 'Save profile changes' : 'Edit profile') + '" style="margin-left:-7px">' + (editor ? 'Save' : CG.icon('plus', 29, 1.7)) + '</button>' +
+      (editor
+        ? '<div class="hname pe-hname"><input id="pe-username" class="pe-inl" value="' + CG.esc(shownName) + '" maxlength="30" autocapitalize="none" spellcheck="false" aria-label="Username"></div>'
+        : '<button class="hname" data-act="profile-account"><span class="hname-t">' + CG.esc(shownName) + '</span>' + CG.icon('chevP', 13, 3.0) + '<span class="reddot"></span></button>') +
       (CG.on('profile_show_symbol')
-        ? '<button class="icon-btn" style="position:absolute;right:53px" data-act="profile-at" aria-label="Username">' + CG.symbolHTML() + '</button>' : '') +
+        ? '<button class="icon-btn p-threads" style="position:absolute;right:53px" data-act="profile-at" aria-label="Threads">' + CG.icon('threads', 21) + '</button>' : '') +
       '<button class="icon-btn" style="position:absolute;right:8px" data-act="profile-menu" aria-label="Menu">' + CG.icon('menu', 24, 1.9) + '</button></div>' +
-    (editor ? '<section id="profile-editor-panel" style="padding:12px 16px;border-bottom:1px solid var(--line);display:grid;gap:10px">' +
-      '<b style="font-size:13px">PROFILE EDITOR</b>' +
-      '<div style="display:flex;align-items:center;gap:12px"><img id="pe-avatar-preview" src="' + CG.avatarURL + '" style="width:58px;height:58px;border-radius:50%;object-fit:cover" alt=""><div><input id="pe-avatar" type="file" accept="image/*" style="max-width:190px"><small style="display:block;color:var(--muted)">Change profile photo (optional)</small></div></div>' +
-      '<label>Username<input id="pe-username" value="' + CG.esc(u.username || '') + '" disabled style="width:100%"></label>' +
-      '<label>Display name<input id="pe-name" value="' + CG.esc(u.display_name || '') + '" maxlength="60" style="width:100%"></label>' +
-      '<label>Biography<textarea id="pe-bio" maxlength="' + CG.num('bio_limit',1000) + '" rows="3" style="width:100%">' + CG.esc(u.bio || '') + '</textarea></label>' +
-      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">' +
-      '<label>Posts<input id="pe-posts" type="number" min="0" step="1" value="' + (u.profile_display_posts==null?'':u.profile_display_posts) + '" placeholder="Actual count" style="width:100%"></label>' +
-      '<label>Followers<input id="pe-followers" type="number" min="0" step="1" value="' + (u.profile_display_followers==null?'':u.profile_display_followers) + '" placeholder="Actual count" style="width:100%"></label>' +
-      '<label>Following<input id="pe-following" type="number" min="0" step="1" value="' + (u.profile_display_following==null?'':u.profile_display_following) + '" placeholder="Actual count" style="width:100%"></label>' +
-      '<label>Dashboard views<input id="pe-dashboard" type="number" min="0" step="1" value="' + (u.profile_display_dashboard_views==null?'':u.profile_display_dashboard_views) + '" placeholder="Actual views" style="width:100%"></label></div>' +
-      '<small style="color:var(--muted)">Leave quantity fields empty to show actual database counts.</small>' +
-      '<button id="pe-cancel" type="button">Cancel editing</button><button id="pe-save-hidden" type="button" hidden></button></section>' : '') +
+    (editor ? '<div class="pe-banner"><span>Editor mode: koi bhi cheez tap karke badlo, phir upar <b>Save</b>. Khaali count = asli count.</span><button id="pe-cancel" type="button">Cancel</button></div>' : '') +
     '<div class="p-top"><div class="p-ava">' +
-      (CG.on('feature_notes') && CG.on('profile_show_note_bubble')
+      (CG.on('feature_notes') && CG.on('profile_show_note_bubble') && !editor
         ? '<button class="bubble" data-act="profile-note">' + CG.esc(note || 'Start your first note...') + '</button>' : '') +
-       '<img src="' + CG.avatarURL + '" alt="">' + (CG.feat('stories') ? '<span class="plusbadge" data-act="create-story">' + CG.icon('plus', 14.5, 1.7) + '</span>' : '') + '</div>' +
-      '<div class="p-info"><div class="p-name">' + CG.esc(u.display_name || CG.ME) + '<span class="dash">' + CG.icon('dashCheck', 16, 1.8) + '</span></div>' +
-      (CG.on('profile_show_stats')
+       (editor
+        ? '<label class="pe-ava"><img id="pe-avatar-preview" src="' + CG.avatarURL + '" alt=""><span class="pe-ava-cam">' + CG.icon('camera', 18, 1.8) + '</span><input id="pe-avatar" type="file" accept="image/*" hidden></label>'
+        : '<img src="' + CG.avatarURL + '" alt="">' + (CG.feat('stories') ? '<span class="plusbadge" data-act="create-story">' + CG.icon('plus', 14.5, 1.7) + '</span>' : '')) + '</div>' +
+      '<div class="p-info"><div class="p-name">' + (editor ? '<input id="pe-name" class="pe-inl" value="' + CG.esc(u.display_name || '') + '" maxlength="60" placeholder="Name" aria-label="Name">' : CG.esc(u.display_name || CG.ME)) + '<span class="dash">' + CG.icon('dashCheck', 16, 1.8) + '</span></div>' +
+      (CG.on('profile_show_stats') || editor
         ? '<div class="stats">' +
-            '<div class="stat"><b>' + postsCount + '</b><span>posts</span></div>' +
-            '<button class="stat" data-act="followers" data-user="' + CG.esc(CG.ME) + '"><b>' + CG.compact(u.followers_count || 0) + '</b><span>followers</span></button>' +
-            '<button class="stat" data-act="following" data-user="' + CG.esc(CG.ME) + '"><b>' + CG.compact(u.following_count || 0) + '</b><span>following</span></button></div>' : '') +
+            '<div class="stat"><b>' + (editor ? numIn('pe-posts', u.profile_display_posts != null ? u.profile_display_posts : postsCount, 'Posts') : postsCount) + '</b><span>posts</span></div>' +
+            (editor ? '<div class="stat"><b>' + numIn('pe-followers', u.followers_count || 0, 'Followers') + '</b><span>followers</span></div>'
+                    : '<button class="stat" data-act="followers" data-user="' + CG.esc(CG.ME) + '"><b>' + CG.compact(u.followers_count || 0) + '</b><span>followers</span></button>') +
+            (editor ? '<div class="stat"><b>' + numIn('pe-following', u.following_count || 0, 'Following') + '</b><span>following</span></div>'
+                    : '<button class="stat" data-act="following" data-user="' + CG.esc(CG.ME) + '"><b>' + CG.compact(u.following_count || 0) + '</b><span>following</span></button>') + '</div>' : '') +
       '</div></div>' +
-    (u.bio && CG.on('profile_show_bio') ? '<div class="bio">' + CG.esc(u.bio) + '</div>' : '') +
+    (editor ? '<div class="bio"><textarea id="pe-bio" class="pe-inl pe-bio" maxlength="' + CG.num('bio_limit',1000) + '" rows="4" placeholder="Bio">' + CG.esc(u.bio || '') + '</textarea></div>'
+            : (u.bio && CG.on('profile_show_bio') ? '<div class="bio">' + CG.esc(u.bio) + '</div>' : '')) +
     (CG.on('profile_show_add_banners')
       ? '<button class="banner" data-act="banner">' + CG.icon('plus', 13, 2) + 'Add banners</button>' : '') +
-    (CG.feat('dashboard') && CG.on('profile_show_dashboard_card') ? '<button class="p-dash" data-act="dashboard"><b>' +
+    (CG.feat('dashboard') && CG.on('profile_show_dashboard_card') ? (editor ? '<div class="p-dash"><b>' : '<button class="p-dash" data-act="dashboard"><b>') +
       CG.esc(CG.txt('profile_dashboard_text', 'Your dashboard')) + '</b>' +
       '<span class="p-dash-sub"><span class="p-dash-up">' + CG.icon('dashUp', 11, 3.2) + '</span>' +
-      '<span id="dash-views">' + CG.compact(u.profile_display_dashboard_views != null ? u.profile_display_dashboard_views : ((CG._dashboard && CG._dashboard.views_30d) || 0)) + ' views in the last 30 days.</span></span></button>' : '') +
+      (editor ? '<span>' + numIn('pe-dashboard', dashViews, 'Dashboard views') + ' views in the last 30 days.</span></span></div>'
+              : '<span id="dash-views">' + CG.compact(dashViews) + ' views in the last 30 days.</span></span></button>') : '') +
     /* Edit profile hamesha rehta hai - use band karne ka control jaan boojh
        kar nahi hai, warna user apni hi profile se lock ho jayega */
     '<div class="p-btns"><button data-act="edit">Edit profile</button>' +
@@ -110,15 +113,18 @@ CG.pages.profile = function (el) {
     var avatarInput=el.querySelector('#pe-avatar');
     avatarInput.addEventListener('change',function(){var f=this.files&&this.files[0];if(!f)return;if(!/^image\//.test(f.type)){CG.toast('Choose an image file');this.value='';return;}var preview=el.querySelector('#pe-avatar-preview');if(preview)preview.src=URL.createObjectURL(f);});
     el.querySelector('#pe-cancel').addEventListener('click',function(){CG.profileEditorMode=false;CG.pages.profile(el);});
-    el.querySelector('#pe-save-hidden').addEventListener('click',function(){
-      var form=new FormData(),bio=el.querySelector('#pe-bio').value;
+    CG.saveProfileEditor=function(){
+      var form=new FormData(),bio=el.querySelector('#pe-bio').value,un=el.querySelector('#pe-username').value.trim().replace(/^@/,'').toLowerCase();
       if(bio.length>CG.num('bio_limit',1000)){CG.toast('Biography is too long');return;}
-      form.append('display_name',el.querySelector('#pe-name').value.trim());form.append('bio',bio);
-      [['profile_display_posts','#pe-posts'],['profile_display_followers','#pe-followers'],['profile_display_following','#pe-following'],['profile_display_dashboard_views','#pe-dashboard']].forEach(function(x){form.append(x[0],el.querySelector(x[1]).value.trim());});
+      if(un&&!/^[a-z0-9._]{1,30}$/.test(un)){CG.toast('Username: sirf a-z, 0-9, . aur _');return;}
+      form.append('display_name',el.querySelector('#pe-name').value.trim());form.append('bio',bio);form.append('profile_display_username',un===CG.ME?'':un);
+      var bad=false;
+      [['profile_display_posts','#pe-posts'],['profile_display_followers','#pe-followers'],['profile_display_following','#pe-following'],['profile_display_dashboard_views','#pe-dashboard']].forEach(function(x){var i=el.querySelector(x[1]);if(!i)return;var v=i.value.trim();if(v&&!/^\d+$/.test(v))bad=true;form.append(x[0],v);});
+      if(bad){CG.toast('Counts sirf poore number hon');return;}
       var file=avatarInput.files&&avatarInput.files[0];if(file)form.append('avatar',file);
       var top=el.querySelector('[data-act="profile-editor-save"]');if(top){top.disabled=true;top.textContent='Saving…';}
       CG.api('/users/me/profile',{method:'PATCH',form:form}).then(function(j){CG.setMe(j.user);CG.profileEditorMode=false;return CG.reload(true);}).then(function(){CG.pages.profile(el);CG.toast('Profile saved permanently');}).catch(function(err){if(top){top.disabled=false;top.textContent='Save';}CG.apiError(err);});
-    });
+    };
   }
   paint();
 };

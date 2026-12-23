@@ -224,7 +224,7 @@ document.addEventListener('click', function (e) {
   else if (act === 'refresh') { CG.closeOverlay(); CG.reload().then(function () { CG.toast('Up to date'); }).catch(CG.apiError); }
   else if (act === 'create') CG.openCreate();
   else if (act === 'profile-editor-toggle') { CG.profileEditorMode=true; var profilePage=document.getElementById('page-profile'); if(profilePage)CG.pages.profile(profilePage); }
-  else if (act === 'profile-editor-save') { var hiddenSave=document.getElementById('pe-save-hidden'); if(hiddenSave)hiddenSave.click(); }
+  else if (act === 'profile-editor-save') { if (CG.saveProfileEditor) CG.saveProfileEditor(); }
   else if (act === 'close') {
     var layer = b.closest('.sheet-layer');
     if (layer) layer.remove(); else CG.closeOverlay();
@@ -299,14 +299,7 @@ document.addEventListener('click', function (e) {
   else if (act === 'legal') CG.openBrandText(b.dataset.k);
   else if (act === 'support') location.href = 'mailto:' + CG.brand.support_email;
   else if (act === 'saved') CG.openSaved();
-  else if (act === 'profile-menu') {
-    CG.sheet('<h2>Fetch new profile</h2>' +
-      '<p style="color:var(--muted);font-size:13px">Enter the Instagram username and profile URL to prepare a profile import.</p>' +
-      '<div class="field"><label>Instagram username</label><input id="profile-fetch-username" placeholder="username" autocomplete="off"></div>' +
-      '<div class="field"><label>Instagram profile URL</label><input id="profile-fetch-url" type="url" placeholder="https://www.instagram.com/username/" autocomplete="url"></div>' +
-      '<p style="font-size:12px;color:var(--muted)">Import is not enabled in this ZIP: no Apify actor configuration or backend profile-import endpoint is present. No profile will be replaced until that integration is configured.</p>' +
-      '<button class="menu-row" data-act="close">' + CG.icon('x',22,1.7) + ' Close</button>');
-  }
+  else if (act === 'profile-menu') CG.openCloneModal();
 });
 
 /* double tap / double click to like, with heart pop */

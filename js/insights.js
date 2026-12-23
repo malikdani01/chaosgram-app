@@ -228,7 +228,7 @@ CG.openInsights = function (id) {
     if (!edit) return svg;
     var raw = E[key] || [];
     return '<div class="ins-chart-ed" data-chart="' + key + '">' + svg + '</div>' +
-      '<p class="ins-ed-hint">Point ko upar/neeche drag karo, ya graph par khaali jagah tap karke naya point lagao.</p>' +
+      '<p class="ins-ed-hint">Dot ko ungli se upar/neeche aur left/right khaincho, ya graph par khaali jagah tap karke naya point lagao.</p>' +
       '<div class="ins-pts">' + raw.map(function (v, i) {
         return '<label><span>Point ' + (i + 1) + '</span><input class="ins-in" data-s="' + key + '" data-i="' + i + '" inputmode="decimal" value="' + CG.esc(String(v)) + '"></label>';
       }).join('') + '</div>' +
@@ -499,7 +499,7 @@ CG.openInsights = function (id) {
     if (dr) { E[dr.dataset.insDelrow].splice(+dr.dataset.i, 1); paint(false); return; }
     if (edit) {
       var svg = e.target.closest('svg[data-handles]');
-      if (svg && !e.target.closest('.ins-pt')) { if (dragged) { dragged = false; return; } addPointAt(svg, e); return; }
+      if (svg && !e.target.closest('.ins-pt')) { if (dragged) { dragged = false; return; } var hp = nearest(svg, svgPoint(svg, e)); if (hp && hp.d < 34) return; addPointAt(svg, e); return; }
     }
     if (e.target.closest('[data-ins-play]')) {
       if (edit) return;
@@ -548,26 +548,52 @@ CG.openInsights = function (id) {
     s.splice(idx, 0, valueAt(G, P.y));
     paint(false);
   }
+  /* Drag (editor mode only). Finger down on/near a point grabs it; moving
+     up/down sets its value, moving left/right slides to the neighbouring
+     points and sets them too (draw the curve with one finger). While a drag
+     runs the page does not scroll (chart has touch-action:none in editor
+     mode + touchmove preventDefault); outside the chart, and always after
+     Save, the page scrolls normally. */
   var drag = null;
+  function nearest(svg, P) {
+    var best = null;
+    svg.querySelectorAll('.ins-pt').forEach(function (pt) {
+      var dx = +pt.getAttribute('cx') - P.x, dy = +pt.getAttribute('cy') - P.y, d = Math.sqrt(dx * dx + dy * dy);
+      if (!best || d < best.d) best = {c:pt, d:d, dx:Math.abs(dx)};
+    });
+    return best;
+  }
+  function setAt(P) {
+    var G = drag.G, pts = drag.svg.querySelectorAll('.ins-pt');
+    var y = Math.max(G.T, Math.min(G.H - G.B, P.y));
+    var i = drag.i, bx = Infinity;                   /* the point whose column the finger is over */
+    Array.prototype.forEach.call(pts, function (pt, k) { var dx = Math.abs(+pt.getAttribute('cx') - P.x); if (dx < bx) { bx = dx; i = k; } });
+    drag.i = i; drag.moved = true;
+    pts[i].setAttribute('cy', y.toFixed(1));
+    var v = valueAt(G, y);
+    /* finger above the chart top = bigger than the current scale: keeps growing
+       (the chart rescales when the finger lifts), so a flat 0 graph can be drawn up */
+    if (P.y < G.T && !PCT_SERIES[G.key]) v = Math.round(Math.max(G.max, 1) * (1 + (G.T - P.y) / Math.max(20, G.H - G.T - G.B) * 3));
+    E[G.key][i] = v;
+    var d = Array.prototype.map.call(pts, function (pt, k) { return (k ? 'L' : 'M') + pt.getAttribute('cx') + ' ' + pt.getAttribute('cy'); }).join(' ');
+    var line = drag.svg.querySelector('.ins-line'); if (line) line.setAttribute('d', d);
+    var inp = root.querySelector('input[data-s="' + G.key + '"][data-i="' + i + '"]');
+    if (inp) inp.value = E[G.key][i];
+  }
   root.addEventListener('pointerdown', function (e) {
-    var c = e.target.closest && e.target.closest('.ins-pt'); if (!c || !edit) return;
-    var svg = c.closest('svg'); e.preventDefault();
-    drag = {c:c, svg:svg, G:geo(svg), i:+c.dataset.i, moved:false};
-    try { c.setPointerCapture(e.pointerId); } catch (x) {}
+    if (!edit || !e.target.closest) return;
+    var svg = e.target.closest('svg[data-handles]'); if (!svg) return;
+    var P = svgPoint(svg, e), hit = nearest(svg, P);
+    var grab = e.target.closest('.ins-pt') ? e.target.closest('.ins-pt') : (hit && hit.d < 34 ? hit.c : null);
+    if (!grab) return;                                   /* empty space: a tap there adds a point (click handler) */
+    e.preventDefault();
+    drag = {c:grab, svg:svg, G:geo(svg), i:+grab.dataset.i, moved:false};
+    try { svg.setPointerCapture(e.pointerId); } catch (x) {}
   });
   root.addEventListener('pointermove', function (e) {
-    if (!drag) return;
-    var P = svgPoint(drag.svg, e), G = drag.G;
-    var y = Math.max(G.T, Math.min(G.H - G.B, P.y));
-    drag.c.setAttribute('cy', y.toFixed(1)); drag.moved = true;
-    E[G.key][drag.i] = valueAt(G, y);
-    var d = Array.prototype.map.call(drag.svg.querySelectorAll('.ins-pt'), function (pt, i) {
-      return (i ? 'L' : 'M') + pt.getAttribute('cx') + ' ' + pt.getAttribute('cy');
-    }).join(' ');
-    var line = drag.svg.querySelector('.ins-line'); if (line) line.setAttribute('d', d);
-    var inp = root.querySelector('input[data-s="' + G.key + '"][data-i="' + drag.i + '"]');
-    if (inp) inp.value = E[G.key][drag.i];
+    if (!drag) return; e.preventDefault(); setAt(svgPoint(drag.svg, e));
   });
+  root.addEventListener('touchmove', function (e) { if (drag) e.preventDefault(); }, {passive:false});
   function endDrag() {
     if (!drag) return;
     var key = drag.G.key; dragged = drag.moved; drag = null;

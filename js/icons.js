@@ -28,8 +28,9 @@ heartF:'<path fill="currentColor" stroke="none" d="M12 20.4C5.9 16 2.7 12.9 2.7 
    Filled (WA0002/WA0005): same square silhouette, door cutout 32% wide, top 56%. */
 home:'<path stroke-width="1.6" d="M12 3.7 20.2 10.2v8.6q0 1.4-1.4 1.4h-4.1v-5.4a2.7 2.7 0 0 0-5.4 0v5.4H5.2q-1.4 0-1.4-1.4v-8.6Z"/>',
 homeF:'<path fill="currentColor" stroke="none" d="M12 2.9q.6 0 1.1.5l7.1 6.2q.8.7.8 1.6v8.4q0 1.4-1.4 1.4h-4.7v-5.1a2.9 2.9 0 0 0-5.8 0V21H4.4Q3 21 3 19.6v-8.4q0-.9.8-1.6l7.1-6.2Q11.4 2.9 12 2.9Z"/>',
-send:'<path d="M4.4 5h15.2q1.9 0 1.1 1.7L11.6 19.9q-.7 1.4-1.4.1L7.6 12.5 3.3 6.7Q2.4 5 4.4 5Z"/><path d="M7.6 12.5 18 8"/>',
-sendF:'<path fill="currentColor" d="M4.4 5h15.2q1.9 0 1.1 1.7L11.6 19.9q-.7 1.4-1.4.1L7.6 12.5 3.3 6.7Q2.4 5 4.4 5Z"/><path d="M7.6 12.5 18 8" style="stroke:var(--cutout,#fff)"/>',
+/* Share/DM plane redrawn 2026-12-23 to real Instagram (Post insights ref): rounded tilted triangle, left edge kinks at the fold, short inner fold line */
+send:'<path d="M5.6 4.4 18.9 4.15Q21.7 4.1 20.3 6.5L13 19Q11.9 20.9 11.1 18.8L8.1 11.4 4.3 6.1Q3 4.45 5.6 4.4Z"/><path d="M8.1 11.4 15.6 7.8"/>',
+sendF:'<path fill="currentColor" d="M5.6 4.4 18.9 4.15Q21.7 4.1 20.3 6.5L13 19Q11.9 20.9 11.1 18.8L8.1 11.4 4.3 6.1Q3 4.45 5.6 4.4Z"/><path d="M8.1 11.4 15.6 7.8" style="stroke:var(--cutout,#fff)"/>',
 search:'<circle cx="10.6" cy="10.6" r="7.1"/><path d="m15.7 15.7 4.5 4.5"/>',
 /* bookmark: reference measured 24x26px (w/h .92) — wide/short, deep notch, thicker stroke */
 bookmark:'<path stroke-width="1.9" d="M4.2 20.4V5.6A1.8 1.8 0 0 1 6 3.8h12a1.8 1.8 0 0 1 1.8 1.8v14.8L12 14.6Z"/>',

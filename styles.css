@@ -1069,7 +1069,7 @@ input::placeholder,textarea::placeholder{color:#737373}
 .ins-in-pct .ins-in{width:72px;text-align:right}
 .ins-kv .ins-in{width:110px;text-align:right}
 .ins-rate b .ins-in-pct .ins-in{width:70px}
-.ins-chart-edit{touch-action:pan-y;cursor:crosshair}
+.ins-chart-edit{touch-action:none;cursor:crosshair} /* editor only: finger on the chart drags points, page scroll elsewhere */
 .ins-pt{fill:#fff;stroke:#ef009c;stroke-width:2.5;cursor:grab;touch-action:none}
 .ins-ed-hint{margin:4px 16px 8px;font-size:12px;color:#737373}
 .ins-pts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 16px}
@@ -1084,3 +1084,47 @@ input::placeholder,textarea::placeholder{color:#737373}
 .ins-thumb-edit{position:relative;cursor:pointer;outline:2px dashed #0095f6;outline-offset:3px}
 .ins-thumb-chg{position:absolute;left:0;right:0;bottom:0;padding:5px 0;text-align:center;background:rgba(0,0,0,.55);color:#fff;font-size:12px;font-weight:600;border-radius:0 0 8px 8px}
 .ins-cancel{width:calc(100% - 32px);margin:8px 16px}
+
+/* v57 — profile header Threads glyph (real IG: ~20.5 css px, same 45px pitch to the three lines) */
+.p-threads .ic svg{width:22px;height:22px}
+/* v57 — profile editor in place (Plus -> Save) */
+.pe-savebtn{font-size:15px;font-weight:700;color:#0095f6;padding:0 6px}
+.pe-inl{font:inherit;color:inherit;background:#f3f6fb;border:1px dashed #8fb8e8;border-radius:7px;padding:2px 6px;outline:none;width:100%;box-sizing:border-box}
+.pe-inl:focus{border-style:solid;border-color:#0095f6;background:#fff}
+.pe-hname{max-width:calc(100% - 190px)}
+.pe-hname .pe-inl{font-size:18px;font-weight:700;text-align:center}
+.p-name .pe-inl{font-weight:600;max-width:200px}
+.pe-num{font-weight:700;width:86px;text-align:left;-moz-appearance:textfield}
+.pe-num::-webkit-inner-spin-button,.pe-num::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.p-dash .pe-num{width:90px;font-weight:400}
+.pe-bio{resize:vertical;line-height:1.35;min-height:76px}
+.pe-banner{display:flex;align-items:center;gap:10px;margin:4px 14px 6px;padding:8px 10px;border-radius:10px;background:#eef6ff;color:#1a4d80;font-size:12.5px;line-height:1.35}
+.pe-banner button{margin-left:auto;font-weight:600;color:#ed4956;flex:none}
+.pe-ava{position:relative;display:block;cursor:pointer}
+.pe-ava img{display:block;width:69px;height:69px;border-radius:50%;object-fit:cover}
+.pe-ava-cam{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;border-radius:50%;background:rgba(0,0,0,.35);color:#fff}
+/* v57 — Connect Instagram popup (screenshot 2026-12-21 22:44) */
+.igc-modal{position:fixed;left:6px;right:6px;top:50%;transform:translateY(-50%);max-height:calc(100% - 40px);overflow:auto;background:#fff;color:#000;padding:26px 25px 22px;z-index:2;box-shadow:0 8px 40px rgba(0,0,0,.25)}
+.igc-modal h2{text-align:center;font-size:19px;font-weight:600;margin:4px 0 6px}
+.igc-sub{text-align:center;color:#737373;font-size:14px;margin:0 0 18px}
+.igc-x{position:absolute;right:16px;top:16px}
+.igc-in{display:flex;align-items:center;gap:8px;background:#efefef;border-radius:8px;padding:0 12px;height:44px;margin-bottom:10px;color:#737373}
+.igc-in input{flex:1;border:0;background:none;font:inherit;font-size:16px;outline:none;color:#000;min-width:0}
+.igc-main{width:100%;height:44px;border-radius:8px;background:#0095f6;color:#fff;font-size:16px;font-weight:600;margin-top:4px}
+.igc-main:disabled{background:#7dc4fa}
+.igc-refresh{width:100%;height:44px;border-radius:8px;border:1px solid #dbdbdb;margin-top:10px;display:flex;align-items:center;justify-content:center;gap:10px;font-size:16px;color:#555}
+.igc-refresh:disabled{color:#a8a8a8}
+.igc-status{display:flex;gap:8px;align-items:center;margin-top:12px;padding:9px 11px;border-radius:8px;background:#f5f5f5;font-size:13px;line-height:1.35}
+.igc-status.ok{background:#eafaf0;color:#14652f}.igc-status.err{background:#fdecee;color:#a11a2b}
+.igc-note{text-align:center;color:#737373;font-size:12.5px;margin:14px 0}
+.igc-key{border:1px solid #dbdbdb;border-radius:10px;padding:14px 13px;margin-bottom:12px}
+.igc-key-top{display:flex;align-items:center;gap:10px;font-size:15.5px}.igc-key-top b{font-weight:400}
+.igc-added{margin-left:auto;color:#737373;font-size:14px}
+.igc-key-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px;color:#737373;font-size:14px}
+.igc-btn2{border:1px solid #dbdbdb;border-radius:8px;padding:7px 12px;font-size:14px;background:#fff;color:#000;box-shadow:0 1px 2px rgba(0,0,0,.08);flex:none}
+.igc-key-form{display:flex;gap:8px;margin-top:10px}
+.igc-key-form input{flex:1;min-width:0;border:1px solid #dbdbdb;border-radius:8px;padding:8px 10px;font:inherit;font-size:14px}
+.igc-sep{height:1px;background:#dbdbdb;margin:16px 0 8px}
+.igc-logout{width:100%;display:flex;justify-content:center;align-items:center;gap:10px;color:#ed4956;font-size:16px;padding:10px}
+.igc-key-form[hidden]{display:none}
+.p-info .stats .pe-num{width:78px}

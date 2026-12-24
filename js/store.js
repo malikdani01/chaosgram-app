@@ -19,6 +19,10 @@ CG.VERIFIED = CG.VERIFIED || {};                 // username -> bool, from the A
 CG.esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
   return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
 CG.fmt = function (n) { return Number(n || 0).toLocaleString('en-US'); };
+/* views on grid thumbnails: 3,261 in full, 10K from ten thousand up */
+CG.tileViews = function (n) { n = Number(n || 0); return n < 10000 ? CG.fmt(n) : CG.compact(n); };
+/* dashboard card on the profile: thousands as T (5.9T), as the user asked */
+CG.compactT = function (n) { return CG.compact(n).replace(/K$/, 'T'); };
 /* Action-row counts, reference style: 52, 221, 1234 -> 1.2K, 4400 -> 4.4K,
    128000 -> 128K, 1200000 -> 1.2M (truncated, never rounded up) */
 CG.compact = function (n) {

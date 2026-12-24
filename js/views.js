@@ -720,7 +720,7 @@ CG.openDashboard = function () {
       data = j.dashboard || null;
       if (data) { CG._dashboard = data;
         var v = document.getElementById('dash-views');
-        if (v) v.textContent = CG.compact(data.views_30d || 0) + ' views in the last 30 days.'; }
+        if (v) v.textContent = CG.compactT(data.views_30d || 0) + ' views in the last 30 days.'; }
       paint();
     }).catch(function () {
       body.innerHTML = CG.empty('Dashboard did not load', 'Try again in a moment.');

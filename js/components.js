@@ -297,9 +297,9 @@ CG.tile = function (item, opts) {
   /* hideViews must win over the reel-only default below, or a grid with
      views switched off would still number its reels */
   var views = opts.hideViews ? null
-            : opts.viewsAlways ? CG.compact(item.viewCount || 0)
-            : opts.reelViews && item.kind === 'reel' ? CG.compact(item.viewCount || 0)
-            : item.kind === 'reel' && item.viewCount > 0 ? CG.compact(item.viewCount) : null;
+            : opts.viewsAlways ? CG.tileViews(item.viewCount || 0)
+            : opts.reelViews && item.kind === 'reel' ? CG.tileViews(item.viewCount || 0)
+            : item.kind === 'reel' && item.viewCount > 0 ? CG.tileViews(item.viewCount) : null;
   var act = opts.postsList ? 'posts' : opts.reelNav && item.kind === 'reel' ? 'open-reel' : 'detail';
   return '<button class="tile' + (opts.cls ? ' ' + opts.cls : '') + '" data-act="' + act + '" data-id="' + item.id + '"' +
     (opts.postsList ? ' data-list="' + opts.postsList + '"' : '') + '>' + CG.thumb(item, opts.thumb) +

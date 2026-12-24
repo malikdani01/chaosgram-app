@@ -32,7 +32,6 @@ CG.fillInsights = function (M, video) {
     m.skip_rate = 38; m.share_rate = 1.2; m.like_rate = 5.4; m.save_rate = 0.9; m.repost_rate = 0.4; m.comment_rate = 0.7; on.rates = true;
   }
   if (video && empty(M.retention)) { m.retention = [100,82,70,62,55,49,44,40,36,33,30]; on.retention = true; }
-  if (video && empty(M.like_curve)) { m.like_curve = [4,7,10,14,16,13,11,9,7,5,4]; on.like_curve = true; }
   if (empty(M.follower_pct) && empty(M.non_follower_pct)) { m.follower_pct = 35; m.non_follower_pct = 65; on.who = true; }
   for (k in LISTS) if (empty(M[k])) {
     m[k] = LISTS[k].map(function (r) { return {label:r[0], value:r[1]}; }); on[k] = true;

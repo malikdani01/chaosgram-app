@@ -24,6 +24,12 @@ function clock(s) {
   s = Math.max(0, Math.round(Number(s) || 0));
   return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2);
 }
+/* average watch time, as in the real app: 12s, 1m:12s, 1m */
+function watchTime(s) {
+  s = Math.max(0, Math.round(Number(s) || 0));
+  var m = Math.floor(s / 60), x = s % 60;
+  return m ? m + 'm' + (x ? ':' + x + 's' : '') : x + 's';
+}
 function dayLabel(t) {
   return new Date(t).toLocaleDateString('en-US', {month:'short', day:'numeric'});
 }
@@ -111,6 +117,7 @@ function parseClock(v) {
   if (!v) return 0;
   var m = v.match(/^(\d+):(\d{1,2})$/); if (m) return +m[1] * 60 + +m[2];
   var h = v.match(/^(\d+)\s*h\s*(?:(\d+)\s*m)?$/i); if (h) return +h[1] * 3600 + (+h[2] || 0) * 60;
+  var ms = v.match(/^(\d+)\s*m\s*:?\s*(\d{1,2})\s*s?$/i); if (ms) return +ms[1] * 60 + +ms[2];
   var mm = v.match(/^(\d+)\s*m$/i); if (mm) return +mm[1] * 60;
   return Number(v.replace(/s$/i, ''));
 }
@@ -132,7 +139,9 @@ CG.openInsights = function (id) {
     '<div class="ins-body">' +
     '<div class="empty" style="padding:70px"><div class="spinner small"></div></div></div></div></div>';
   if (!o.hidden) { root = document.createElement('div'); root.className = 'posts-layer ins-layer'; root.innerHTML = shell; o.appendChild(root); }
-  else root = CG.openOverlay(shell);
+  /* listen on this page's own element, not the permanent #overlay: otherwise
+     every reopen kept the old page's handlers and the editor broke */
+  else root = CG.openOverlay(shell).querySelector('.ins-full');
   var body = root.querySelector('.ins-body'), sc = root.querySelector('.ins-scroll');
   var dots = root.querySelector('[data-ins-menu]'), saveBtn = root.querySelector('[data-ins-save]');
   var fileIn = root.querySelector('.ins-thumb-file');
@@ -209,7 +218,7 @@ CG.openInsights = function (id) {
   }
   function fClock(k) {
     var v = V()[k];
-    return edit ? '<input class="ins-in" data-k="' + k + '" data-clock value="' + CG.esc(typeof v === 'string' ? v : clock(v)) + '" placeholder="0:17">' : clock(v);
+    return edit ? '<input class="ins-in" data-k="' + k + '" data-clock value="' + CG.esc(typeof v === 'string' ? v : watchTime(v)) + '" placeholder="12s">' : watchTime(v);
   }
   function fPct(k) {
     return edit ? '<span class="ins-in-pct"><input class="ins-in" data-k="' + k + '" inputmode="decimal" value="' + CG.esc(String(E[k] == null ? '' : E[k])) + '">%</span>' : pct(V()[k]);
@@ -344,16 +353,39 @@ CG.openInsights = function (id) {
   function kvRow(label, k) {
     return '<div class="ins-kv"><span>' + label + '</span><b>' + fNum(k, CG.fmt(n0(V()[k]))) + '</b></div>';
   }
+  /* Likes graph on/off (Ammar, 2026-12-24): tick in the editor. Saved as
+     labels.like_show ('1'/'0'); never ticked = shown only when there is data.
+     Off -> the section moves to the bottom and says data is unavailable. The
+     graph values stay saved, so ticking again brings the same graph back. */
+  function likeShown() {
+    var s = (V().labels || {}).like_show;
+    return s ? s === '1' : (V().like_curve || []).some(function (v) { return n0(v) > 0; });
+  }
+  function noDataChart() {
+    var o = likeOpts(), W = 358, y0 = o.t, y1 = o.t + o.plot / 2, y2 = o.t + o.plot, x0 = 20, x1 = W, H = o.t + o.plot + o.b;
+    function ln(a, b, y) { return '<line x1="' + a + '" x2="' + b + '" y1="' + y + '" y2="' + y + '" stroke="' + o.grid + '"/>'; }
+    function tx(x, y, t, an) { return '<text x="' + x + '" y="' + y + '" text-anchor="' + an + '" class="ins-ax eng">' + t + '</text>'; }
+    return '<svg class="ins-chart" viewBox="0 0 ' + W + ' ' + H + '">' + ln(x0, x1, y0) + ln(x0, 95, y1) + ln(263, x1, y1) + ln(x0, x1, y2) +
+      [y0, y1, y2].map(function (y) { return tx(0, y + 3, '--', 'start'); }).join('') +
+      tx(x0, y2 + 17, '--', 'start') + tx((x0 + x1) / 2, y2 + 17, '--', 'middle') + tx(x1, y2 + 17, '--', 'end') +
+      '<text x="179" y="' + (y1 + 4) + '" text-anchor="middle" class="ins-unav">Data is currently unavailable.</text></svg>';
+  }
+  function likeSection() {
+    var on = likeShown();
+    return '<div class="ins-sec' + (on || edit ? '' : ' ins-sec-late') + ' ins-sec-like">' + h2('When people liked your ' + noun.toLowerCase()) +
+      (edit ? '<label class="ins-tick"><input type="checkbox" data-ins-likeshow' + (on ? ' checked' : '') + '><span>Graph dikhao' +
+        '<small>Tick hatane par Save ke baad ye section sabse neeche "Data is currently unavailable." ke saath dikhega.</small></span></label>' : '') +
+      (!on ? noDataChart() : lineChart('like_curve', likeOpts()) +
+        (edit ? '<div class="ins-labs"><label><span>Start label</span>' + fLabel('like_x0') + '</label><label><span>End label (duration)</span>' + fLabel('like_x2') + '</label></div>' : '')) + '</div>';
+  }
   function engagement() {
-    return (video ? '<div class="ins-sec">' + h2('When people liked your ' + noun.toLowerCase(), smp.like_curve) +
-        lineChart('like_curve', likeOpts()) +
-        (edit ? '<div class="ins-labs"><label><span>Start label</span>' + fLabel('like_x0') + '</label><label><span>End label (duration)</span>' + fLabel('like_x2') + '</label></div>' : '') +
-        '</div>' : '') +
-      '<div class="ins-sec ins-sec-late ins-sec-kv">' + h2('Actions after viewing') +
+    var up = edit || likeShown();
+    return (video && up ? likeSection() : '') +
+      '<div class="ins-sec' + (video && up ? ' ins-sec-late' : '') + ' ins-sec-kv">' + h2('Actions after viewing') +
       kvRow('Follows', 'follows') + kvRow('Profile visits', 'profile_visits') + '</div>' +
       '<div class="ins-sec ins-sec-late ins-sec-kv">' + h2('Interactions') +
       kvRow('Likes', 'likes') + kvRow('Comments', 'comments') + kvRow('Reposts', 'reposts') +
-      kvRow('Shares', 'shares') + kvRow('Saves', 'saves') + '</div>';
+      kvRow('Shares', 'shares') + kvRow('Saves', 'saves') + '</div>' + (video && !up ? likeSection() : '');
   }
   function audience() {
     var X = V();
@@ -526,6 +558,7 @@ CG.openInsights = function (id) {
   });
   root.addEventListener('change', function (e) {
     var el = e.target; if (!edit || !el.dataset) return;
+    if (el.hasAttribute('data-ins-likeshow')) { E.labels = E.labels || {}; E.labels.like_show = el.checked ? '1' : '0'; paint(false); return; }
     if (el.dataset.s) repaintChart(el.dataset.s);
     if (el.dataset.l && /^views_/.test(el.dataset.l)) repaintChart('views_' + vFilter);
     if (el.dataset.l && /^like_/.test(el.dataset.l)) repaintChart('like_curve');

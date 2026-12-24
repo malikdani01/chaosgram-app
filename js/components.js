@@ -361,6 +361,46 @@ CG.empty = function (title, text) {
   return '<div class="empty"><b>' + CG.esc(title) + '</b>' + CG.esc(text) + '</div>';
 };
 
+/* A screen opened on top (View insights, a profile, chat...) must silence the
+   video underneath, and coming back must start it again by itself.
+   Covered = not inside the top full screen of #overlay. Bottom sheets
+   (comments, menus) do not cover. Only a video that WAS playing resumes, so
+   one the user paused stays paused. */
+CG._coverTop = function () {
+  var o = document.getElementById('overlay'), top = null;
+  if (!o || o.hidden) return null;
+  Array.prototype.forEach.call(o.children, function (c) {
+    if (!c.matches('.scrim,.sheet,.sheet-layer')) top = c;
+  });
+  return top;
+};
+CG._syncCovered = function () {
+  var top = CG._coverTop();
+  document.querySelectorAll('.page video, #overlay video').forEach(function (v) {
+    if (top && !top.contains(v)) {
+      if (!v.paused) { v._cgHeld = true; v.pause(); }
+      return;
+    }
+    if (!v._cgHeld) return;
+    v._cgHeld = false;
+    var r = v.getBoundingClientRect(), shown = Math.min(r.bottom, innerHeight) - Math.max(r.top, 0);
+    if (!r.height || shown < Math.min(r.height, innerHeight) * 0.3) return;   /* other tab, or scrolled away */
+    var p = v.play();
+    if (p) p.catch(function (err) {
+      if (err && err.name === 'NotAllowedError' && !v.muted) { v.muted = true; var q = v.play(); if (q) q.catch(function () {}); }
+    });
+  });
+};
+(function () {
+  var o = document.getElementById('overlay');
+  if (o && window.MutationObserver) new MutationObserver(CG._syncCovered).observe(o, {childList:true, attributes:true, attributeFilter:['hidden']});
+  /* a late start (slow load, notification play button) while covered: hold it too */
+  document.addEventListener('play', function (e) {
+    var v = e.target, top = CG._coverTop();
+    if (top && v.tagName === 'VIDEO' && v.closest('.page, #overlay') && !top.contains(v)) { v._cgHeld = true; v.pause(); }
+  }, true);
+})();
+
 /* Autoplay videos that are in view, pause the rest (feed + reels) */
 CG.observeVideos = function (root, threshold) {
   var vids = root.querySelectorAll('video');

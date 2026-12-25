@@ -9,15 +9,15 @@
    GET /posts/:id/insights. Watch time / retention / skip / sources come
    from tracking that starts with this version, so they honestly begin
    at 0. Age/Country/Gender are NOT collected by Chaosgram, so that
-   section is empty until viewers share them. Empty sections show sample
-   numbers under a visible "Sample data" tag (js/sample.js), never saved. */
+   section is empty until viewers share them. Empty lists show their fixed
+   labels with a blank "--" value (PRESET), never an invented number. */
 (function () {
 var PINK = '#ef009c', PURPLE = '#8c34ea';
 function info(t) {
   return '<button class="ins-info" data-ins-info="' + CG.esc(t) + '" aria-label="About this">' +
     '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#555" stroke-width="1.7"><circle cx="12" cy="12" r="9.2"/><path d="M12 11v5.4" stroke-linecap="round"/><circle cx="12" cy="7.8" r="1.15" fill="#555" stroke="none"/></svg></button>';
 }
-function h2(t, sample) { return '<div class="ins-h"><h2>' + t + '</h2>' + info(t).replace('data-ins-info', (sample ? 'data-sample ' : '') + 'data-ins-info') + (sample ? CG.sampleTag : '') + '</div>'; }
+function h2(t) { return '<div class="ins-h"><h2>' + t + '</h2>' + info(t) + '</div>'; }
 function pct(n) { return (Math.round((Number(n) || 0) * 10) / 10).toFixed(1) + '%'; }
 function rate(n, d) { return d > 0 ? n / d * 100 : 0; }
 function clock(s) {
@@ -84,13 +84,13 @@ function chart(points, opts) {
     texts + handles + '</svg>';
 }
 function bar(label, value, color, stacked) {
-  var w = Math.max(0, Math.min(100, value));
+  var blank = value === '', w = Math.max(0, Math.min(100, Number(value) || 0)), shown = blank ? '--' : pct(value);
   if (stacked) return '<div class="ins-bar-st"><div class="ins-bar-lab">' + CG.esc(label) + '</div>' +
     '<div class="ins-bar-line"><span class="ins-track"><i style="width:' + w + '%;background:' + (color || PINK) + '"></i></span>' +
-    '<b>' + pct(value) + '</b></div></div>';
+    '<b>' + shown + '</b></div></div>';
   return '<div class="ins-bar"><span class="ins-bar-name">' + CG.esc(label) + '</span>' +
     '<span class="ins-track"><i style="width:' + w + '%;background:' + (color || PINK) + '"></i></span>' +
-    '<b>' + pct(value) + '</b></div>';
+    '<b>' + shown + '</b></div>';
 }
 function kv(label, n) {
   return '<div class="ins-kv"><span>' + label + '</span><b>' + CG.fmt(n || 0) + '</b></div>';
@@ -110,6 +110,14 @@ var NUM_KEYS = ['views','viewers','avg_watch_seconds','follows','profile_visits'
   'comment_rate','follower_pct','non_follower_pct'];
 var SERIES_KEYS = ['views_all','views_followers','views_non','retention','like_curve'];
 var LIST_KEYS = ['sources','age','country','gender'];
+/* Fixed labels for every reel/post (Ammar, 2026-12-25). A list with no real
+   and no saved rows starts with these and blank values, in view and editor. */
+var PRESET = {
+  sources:['Reels tab','Explore','Profile','Home'],
+  age:['13-17','18-24','25-34','35-44','45-54','55-64','65+'],
+  country:['Pakistan','India','United Arab Emirates','Saudi Arabia','Other'],
+  gender:['Men','Women']
+};
 var PCT_SERIES = {retention:1, like_curve:1};
 function clone(o) { return JSON.parse(JSON.stringify(o)); }
 function parseClock(v) {
@@ -149,9 +157,7 @@ CG.openInsights = function (id) {
   var tab = 'overview', vFilter = 'all', aud = 'Age', dragged = false;
 
   function close() { if (root.classList.contains('ins-layer')) root.remove(); else CG.closeOverlay(); }
-  /* S = M with empty sections filled by labelled sample data (js/sample.js), view mode only */
-  var S = null, smp = {};
-  function V() { return edit ? E : (S || M); }
+  function V() { return edit ? E : M; }
   function sheet(html) {
     var layer = CG.sheet(html);
     return layer || document.querySelector('#overlay .sheet-layer:last-child') || document.getElementById('overlay');
@@ -176,7 +182,7 @@ CG.openInsights = function (id) {
     var src = {};
     (D.sources || []).forEach(function (s) { var k = srcNames[s.source] || 'Other'; src[k] = (src[k] || 0) + Number(s.count || 0); });
     var srcTotal = Object.keys(src).reduce(function (a, k) { return a + src[k]; }, 0);
-    var order = ['Reels tab', 'Explore', 'Profile', 'Home', 'Other'].filter(function (k) { return src[k] || !srcTotal && k !== 'Other' && k !== 'Home'; });
+    var order = ['Reels tab', 'Explore', 'Profile', 'Home', 'Other'].filter(function (k) { return src[k]; });
     var ev = (D.like_events || []).filter(function (e) { return e.progress !== null && e.progress !== undefined; });
     var bins = new Array(11).fill(0);
     ev.forEach(function (e) { bins[Math.max(0, Math.min(10, Math.round(Number(e.progress) * 10)))]++; });
@@ -207,7 +213,10 @@ CG.openInsights = function (id) {
     var m = derive(D), c = custom && custom.data || {};
     Object.keys(c).forEach(function (k) {
       if (k === 'labels') Object.keys(c.labels || {}).forEach(function (l) { m.labels[l] = c.labels[l]; });
-      else m[k] = clone(c[k]);
+      else if (LIST_KEYS.indexOf(k) < 0 || (c[k] && c[k].length)) m[k] = clone(c[k]);   /* blank saved list never hides real rows */
+    });
+    LIST_KEYS.forEach(function (k) {
+      if (!m[k] || !m[k].length) m[k] = PRESET[k].map(function (l) { return {label:l, value:''}; });
     });
     return m;
   }
@@ -221,7 +230,7 @@ CG.openInsights = function (id) {
     return edit ? '<input class="ins-in" data-k="' + k + '" data-clock value="' + CG.esc(typeof v === 'string' ? v : watchTime(v)) + '" placeholder="12s">' : watchTime(v);
   }
   function fPct(k) {
-    return edit ? '<span class="ins-in-pct"><input class="ins-in" data-k="' + k + '" inputmode="decimal" value="' + CG.esc(String(E[k] == null ? '' : E[k])) + '">%</span>' : pct(V()[k]);
+    return edit ? '<span class="ins-in-pct"><input class="ins-in" data-k="' + k + '" inputmode="decimal" placeholder="0" value="' + CG.esc(String(E[k] || '')) + '">%</span>' : pct(V()[k]);
   }
   function fLabel(name) {
     var v = (V().labels || {})[name] || '';
@@ -278,11 +287,11 @@ CG.openInsights = function (id) {
   function listBlock(key, color, stacked) {
     var rows = V()[key] || [];
     if (!edit) return rows.map(function (r) {
-      return bar(r.label, n0(r.value), typeof color === 'function' ? color(r) : color, stacked);
+      return bar(r.label, r.value === '' ? '' : n0(r.value), typeof color === 'function' ? color(r) : color, stacked);
     }).join('');
     return '<div class="ins-list-ed">' + rows.map(function (r, i) {
       return '<div class="ins-lrow"><input class="ins-in" data-list="' + key + '" data-i="' + i + '" data-f="label" value="' + CG.esc(r.label) + '" placeholder="Name">' +
-        '<span class="ins-in-pct"><input class="ins-in" data-list="' + key + '" data-i="' + i + '" data-f="value" inputmode="decimal" value="' + CG.esc(String(r.value)) + '">%</span>' +
+        '<span class="ins-in-pct"><input class="ins-in" data-list="' + key + '" data-i="' + i + '" data-f="value" inputmode="decimal" placeholder="0" value="' + CG.esc(String(r.value)) + '">%</span>' +
         '<button class="ins-del" data-ins-delrow="' + key + '" data-i="' + i + '" aria-label="Delete">' + CG.icon('trash', 19, 1.7) + '</button></div>';
     }).join('') + '<button class="ins-add" data-ins-addrow="' + key + '">+ Add</button></div>';
   }
@@ -329,13 +338,13 @@ CG.openInsights = function (id) {
         var shown = c[1] === 'avg_watch_seconds' ? fClock(c[1]) : fNum(c[1], CG.fmt(n0(X[c[1]])));
         return '<div class="ins-card"><span>' + c[0] + '</span><b>' + shown + '</b></div>';
       }).join('') + '</div></div>' +
-      '<div class="ins-sec ins-sec-views">' + h2('Views over time', smp['views_' + vFilter]) +
+      '<div class="ins-sec ins-sec-views">' + h2('Views over time') +
       '<div class="ins-pills">' + [['all','All'],['followers','Followers'],['non','Non-followers']].map(function (f) {
         return '<button class="' + (vFilter === f[0] ? 'on' : '') + '" data-ins-filter="' + f[0] + '">' + f[1] + '</button>';
       }).join('') + '</div>' + lineChart(vKey, viewsOpts()) +
       (edit ? '<div class="ins-labs"><label><span>Start date</span>' + fLabel('views_x0') + '</label><label><span>Middle date</span>' +
         fLabel('views_x1') + '</label><label><span>End date</span>' + fLabel('views_x2') + '</label></div>' : '') + '</div>' +
-      '<div class="ins-sec ins-sec-late">' + h2('What impacts your views', smp.rates) +
+      '<div class="ins-sec ins-sec-late">' + h2('What impacts your views') +
       '<p class="ins-sub">Rates are listed in order of importance to reach.</p>' +
       rates.map(function (r) {
         var ic = r[0] === 'clock'
@@ -343,9 +352,9 @@ CG.openInsights = function (id) {
           : CG.icon(r[0], r[0] === 'bookmarkP' ? 16 : r[0] === 'commentP' ? 21 : r[0] === 'send' ? 20.5 : 19, 1.7);
         return '<div class="ins-rate"><span class="ins-rate-ic">' + ic + '</span><span class="ins-rate-name">' + r[1] + '</span><b>' + fPct(r[2]) + '</b></div>';
       }).join('') + '</div>' +
-      (video ? '<div class="ins-sec ins-sec-ret">' + h2('How long people watched your ' + noun.toLowerCase(), smp.retention) +
+      (video ? '<div class="ins-sec ins-sec-ret">' + h2('How long people watched your ' + noun.toLowerCase()) +
         thumb('ins-thumb small', true) + lineChart('retention', retOpts()) + '</div>' : '') +
-      '<div class="ins-sec ins-sec-src">' + h2('Top sources of views', smp.sources) + listBlock('sources', PINK) + '</div>' +
+      '<div class="ins-sec ins-sec-src">' + h2('Top sources of views') + listBlock('sources', PINK) + '</div>' +
       (CG.feat('boost') && CG.on('insights_show_boost_row') && !edit ? '<div class="ins-sec ins-ad"><div class="ins-h"><h2>Ad</h2></div>' +
       '<button class="ins-boost" data-ins-boost>' + CG.icon('trend', 22, 1.8) +
       '<span>Boost this ' + noun + '</span><span class="ins-chev"><svg width="3.5" height="7" viewBox="0 0 7 14" fill="none" stroke="#737373" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1.5 5.5 7 1 12.5"/></svg></span></button></div>' : '');
@@ -394,21 +403,16 @@ CG.openInsights = function (id) {
         '<div class="ins-kv"><span>Non-followers</span><b>' + fPct('non_follower_pct') + '</b></div>'
       : bar('Followers', n0(X.follower_pct), PINK, true) + bar('Non-followers', n0(X.non_follower_pct), PURPLE, true);
     var key = aud === 'Age' ? 'age' : aud === 'Country' ? 'country' : 'gender';
-    var rows = X[key] || [];
-    var details = (!edit && !rows.length)
-      ? '<p class="ins-nodata">Not enough data yet</p>' +
-        '<p class="ins-sub" style="margin-top:6px">Jab kam se kam 3 viewers apni profile mein ye maloomat bharenge to yahan asal numbers aayenge. Kisi ek shakhs ki maloomat kabhi nahi dikhai jati.</p>'
-      : listBlock(key, function (r) { return key === 'gender' && r.label === 'Men' ? PURPLE : PINK; }, true);
-    return '<div class="ins-sec ins-sec-aud ins-who">' + h2('Who viewed your ' + noun.toLowerCase(), smp.who) + who + '</div>' +
-      '<div class="ins-sec ins-sec-late ins-sec-aud ins-details">' + h2('Audience details', smp[key]) +
+    var details = listBlock(key, function (r) { return key === 'gender' && r.label === 'Men' ? PURPLE : PINK; }, true);
+    return '<div class="ins-sec ins-sec-aud ins-who">' + h2('Who viewed your ' + noun.toLowerCase()) + who + '</div>' +
+      '<div class="ins-sec ins-sec-late ins-sec-aud ins-details">' + h2('Audience details') +
       '<div class="ins-pills outline">' + ['Age','Country','Gender'].map(function (a) {
         return '<button class="' + (aud === a ? 'on' : '') + '" data-ins-aud="' + a + '">' + a + '</button>';
       }).join('') + '</div>' + details + '</div>';
   }
   function paint(resetScroll) {
     if (!D) return;
-    var y = sc.scrollTop, fs = edit ? {m:null, on:{}} : CG.fillInsights(M, video);
-    S = fs.m; smp = fs.on;
+    var y = sc.scrollTop;
     root.classList.toggle('ins-editing', edit);
     dots.style.display = edit ? 'none' : ''; saveBtn.hidden = !edit;
     body.innerHTML = top() + (tab === 'overview' ? overview() : tab === 'engagement' ? engagement() : audience()) +
@@ -441,6 +445,8 @@ CG.openInsights = function (id) {
     });
     LIST_KEYS.forEach(function (k) {
       if (bad || !E[k]) return;
+      /* untouched fixed labels, no value typed: nothing to save, stays blank */
+      if (E[k].every(function (r) { return String(r.value).trim() === '' && (!String(r.label || '').trim() || PRESET[k].indexOf(r.label) >= 0); })) { data[k] = []; return; }
       data[k] = E[k].filter(function (r) { return String(r.label || '').trim() || String(r.value).trim(); }).map(function (r) {
         var x = toNum(r.value); if (!String(r.label || '').trim() || !isFinite(x) || x < 0) bad = k;
         return {label:String(r.label || '').trim(), value:x};
@@ -514,7 +520,7 @@ CG.openInsights = function (id) {
     var inf = e.target.closest('[data-ins-info]');
     if (inf) {
       CG.sheet('<h2>' + CG.esc(inf.dataset.insInfo) + '</h2><p class="sheet-note" style="margin-top:0">' +
-        (inf.hasAttribute('data-sample') ? CG.sampleInfo : custom ? 'Ye numbers tumne Edit post se khud save kiye hain. ⋮ → Reset to real data se asal Chaosgram numbers wapas aa jate hain.'
+        (custom ? 'Ye numbers tumne Edit post se khud save kiye hain. ⋮ → Reset to real data se asal Chaosgram numbers wapas aa jate hain.'
                 : 'Ye numbers tumhari ' + noun.toLowerCase() + ' ke asal Chaosgram numbers hain. ⋮ → Edit post se tum inhein badal sakte ho.') + '</p>' +
         '<button class="ghost" data-act="close">Theek hai</button>');
       return;
@@ -530,7 +536,7 @@ CG.openInsights = function (id) {
     var dp = e.target.closest('[data-ins-delpt]');
     if (dp) { var s2 = E[dp.dataset.insDelpt]; if (s2.length > 2) s2.pop(); paint(false); return; }
     var ar = e.target.closest('[data-ins-addrow]');
-    if (ar) { (E[ar.dataset.insAddrow] = E[ar.dataset.insAddrow] || []).push({label:'', value:0}); paint(false); return; }
+    if (ar) { (E[ar.dataset.insAddrow] = E[ar.dataset.insAddrow] || []).push({label:'', value:''}); paint(false); return; }
     var dr = e.target.closest('[data-ins-delrow]');
     if (dr) { E[dr.dataset.insDelrow].splice(+dr.dataset.i, 1); paint(false); return; }
     if (edit) {

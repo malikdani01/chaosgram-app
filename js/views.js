@@ -457,12 +457,12 @@ CG.openDashboard = function () {
     };
   }
   function infoBtn(t) { return '<button class="db-inf" data-dbinfo="' + CG.esc(t) + '" aria-label="Info">' + CG.icon('info', 17, 1.7) + '</button>'; }
-  function secH(t, sample) { return '<div class="db-sec-h"><h2>' + t + '</h2>' + infoBtn(t).replace('data-dbinfo', (sample ? 'data-sample ' : '') + 'data-dbinfo') + (sample ? CG.sampleTag : '') + '</div>'; }
+  function secH(t) { return '<div class="db-sec-h"><h2>' + t + '</h2>' + infoBtn(t) + '</div>'; }
   function bindInfo() {
     body.querySelectorAll('[data-dbinfo]').forEach(function (b) {
       b.onclick = function () {
         CG.sheet('<h2>' + CG.esc(b.dataset.dbinfo) + '</h2><p class="sheet-note" style="margin-top:0;line-height:1.65">' +
-          (b.hasAttribute('data-sample') ? CG.sampleInfo : 'Ye tumhare asal Chaosgram numbers hain. View tracking 20 Dec 2026 se, story views, shares aur unfollows ki tracking 21 Dec 2026 se shuru hui, is liye us se pehle ka hissa khali hoga. Live videos, bio link aur business address ka system abhi nahi hai, wo 0 rahenge. Gender, age, city aur country sirf tab dikhte hain jab kam az kam 3 followers ne khud bataya ho.') + '</p>' +
+          'Ye tumhare asal Chaosgram numbers hain. View tracking 20 Dec 2026 se, story views, shares aur unfollows ki tracking 21 Dec 2026 se shuru hui, is liye us se pehle ka hissa khali hoga. Live videos, bio link aur business address ka system abhi nahi hai, wo 0 rahenge. Gender, age, city aur country sirf tab dikhte hain jab kam az kam 3 followers ne khud bataya ho.' + '</p>' +
           '<button class="ghost" data-act="close">Theek hai</button>');
       };
     });
@@ -511,7 +511,6 @@ CG.openDashboard = function () {
     }).join('') + '</div>';
   }
   function paintPerformance(p) {
-    var fd = CG.fillDashboard(p), smp = fd.on; p = fd.p; /* empty sections: labelled sample data */
     var m = p.metrics || {};
     var cards = [['views','Views'],['viewers','Viewers'],['follower_views','Follower views'],['non_follower_views','Non-follower views']]
       .map(function (c) { return [c[0], c[1], CG.fmt(m[c[0]] || 0), pct(m[c[0]] || 0, m[c[0] + '_prev'] || 0, p.vs_date)]; });
@@ -522,9 +521,9 @@ CG.openDashboard = function () {
     var act = p.profile_activity || {};
     body.innerHTML = headRow('All content') + metricCards(cards, metric, 'metric') +
       bigChart(p.daily || [], metric, p) + '<div class="db-band"></div>' +
-      '<div class="db-sec">' + secH('Views by content type', smp.types) + legend('Followers', 'Non-followers') +
+      '<div class="db-sec">' + secH('Views by content type') + legend('Followers', 'Non-followers') +
         stacked(barRows(p.views_by_type), CG.compact) + '</div>' +
-      '<div class="db-sec">' + secH('Interactions by content type', smp.inter) +
+      '<div class="db-sec">' + secH('Interactions by content type') +
         '<div class="db-pills db-pills-perf">' + pills.map(function (x) {
           return '<button data-inter="' + x[0] + '"' + (x[0] === inter ? ' class="on"' : '') + '>' +
                  (x[2] ? CG.icon(x[2], 16, 1.7) : '') + x[1] + '</button>'; }).join('') + '</div>' +
@@ -580,7 +579,6 @@ CG.openDashboard = function () {
     body.querySelectorAll('[data-crow]').forEach(function (b) { b.onclick = function () { CG.openInsights(b.dataset.crow); }; });
   }
   function paintAudience(p) {
-    var fd = CG.fillDashboard(p), smp = fd.on; p = fd.p; /* empty sections: labelled sample data */
     var a = p.audience || {};
     var signed = function (n) { return (n > 0 ? '+' : n < 0 ? '-' : '') + CG.fmt(Math.abs(n || 0)); };
     var cards = [
@@ -589,6 +587,8 @@ CG.openDashboard = function () {
       ['follows','Follows', signed(a.follows || 0), ''],
       ['unfollows','Unfollows', a.unfollows ? '-' + CG.fmt(a.unfollows) : '0', '']];
     var nodata = '<p class="db-nodata">Not enough data yet</p>';
+    /* fixed labels, blank values, until there is real data */
+    var blank = function (l) { return stacked(l.map(function (x) { return [x, 0, 0, '--']; }), CG.compact, 100); };
     var pctText = function (v) { return v.toFixed(1) + '%'; };
     var g = a.gender || {}, age = a.age || {};
     var langName = function (t) {
@@ -611,16 +611,16 @@ CG.openDashboard = function () {
       .filter(function (x) { return x.type === 'timeZoneName'; })[0] || {}).value || ''; } catch (e) {}
     body.innerHTML = headRow('All content') + metricCards(cards, audCard, 'audcard') +
       bigChart(a.daily || [], audCard, p, audCard === 'followers') + '<div class="db-band"></div>' +
-      '<div class="db-sec">' + secH('Gender', smp.gender) +
-        (g.sample >= 3 ? stacked([['Women', g.women, 0, pctText(g.women)], ['Men', 0, g.men, pctText(g.men)]], CG.compact, 100) : nodata) + '</div>' +
-      '<div class="db-sec">' + secH('Age range', smp.age) + (age.items && age.items.length
-        ? legend('Women', 'Men') + stacked(age.items.map(function (x) { return [x.label, x.women, x.men, pctText(x.percent)]; }), CG.compact, 100) : nodata) + '</div>' +
-      '<div class="db-sec">' + secH('Top locations', smp[loc]) +
+      '<div class="db-sec">' + secH('Gender') +
+        (g.sample >= 3 ? stacked([['Women', g.women, 0, pctText(g.women)], ['Men', 0, g.men, pctText(g.men)]], CG.compact, 100) : blank(['Women', 'Men'])) + '</div>' +
+      '<div class="db-sec">' + secH('Age range') + (age.items && age.items.length
+        ? legend('Women', 'Men') + stacked(age.items.map(function (x) { return [x.label, x.women, x.men, pctText(x.percent)]; }), CG.compact, 100) : blank(['13-17','18-24','25-34','35-44','45-54','55-64','65+'])) + '</div>' +
+      '<div class="db-sec">' + secH('Top locations') +
         '<div class="db-pills">' + [['countries','Countries'],['cities','Cities']].map(function (x) {
           return '<button data-loc="' + x[0] + '"' + (x[0] === loc ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join('') + '</div>' +
         topSec(a[loc]) + '</div>' +
-      '<div class="db-sec">' + secH('Top languages', smp.languages) + topSec(a.languages, langName) + '</div>' +
-      '<div class="db-sec">' + secH('Follower active times', smp.active) +
+      '<div class="db-sec">' + secH('Top languages') + topSec(a.languages, langName) + '</div>' +
+      '<div class="db-sec">' + secH('Follower active times') +
         '<p class="db-tz">Based on your current time zone' + (tzName ? ' (' + CG.esc(tzName) + ')' : '') + '</p>' +
         '<div class="db-days">' + dayNames.map(function (n, i) {
           return '<button data-actday="' + i + '"' + (i === actDay ? ' class="on"' : '') + '>' + n + '</button>'; }).join('') + '</div>' +

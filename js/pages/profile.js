@@ -20,7 +20,9 @@ CG.pages.profile = function (el) {
      Plus becomes Save; Save writes everything to the database (PATCH
      /users/me/profile) and Plus comes back. A count left empty = real count. */
   var shownName = u.profile_display_username || CG.ME;
-  var dashViews = u.profile_display_dashboard_views != null ? u.profile_display_dashboard_views : ((CG._dashboard && CG._dashboard.views_30d) || 0);
+  /* dashboard count: shown exactly as typed (5.5K, 500.5T, 5,000); nothing saved = live count */
+  var dashOwn = u.profile_display_dashboard_text || (u.profile_display_dashboard_views != null ? CG.compactT(u.profile_display_dashboard_views) : '');
+  var dashShown = dashOwn || CG.compactT((CG._dashboard && CG._dashboard.views_30d) || 0);
   function numIn(id, val, label) { return '<input id="' + id + '" class="pe-inl pe-num" type="number" inputmode="numeric" min="0" step="1" value="' + (val == null ? '' : val) + '" aria-label="' + label + '" placeholder="real">'; }
   el.innerHTML =
     '<div class="p-head"><button class="icon-btn' + (editor ? ' pe-savebtn' : '') + '" data-act="' + (editor ? 'profile-editor-save' : 'profile-editor-toggle') + '" aria-label="' + (editor ? 'Save profile changes' : 'Edit profile') + '" style="margin-left:-7px">' + (editor ? 'Save' : CG.icon('plus', 29, 1.7)) + '</button>' +
@@ -53,8 +55,8 @@ CG.pages.profile = function (el) {
     (CG.feat('dashboard') && CG.on('profile_show_dashboard_card') ? (editor ? '<div class="p-dash"><b>' : '<button class="p-dash" data-act="dashboard"><b>') +
       CG.esc(CG.txt('profile_dashboard_text', 'Your dashboard')) + '</b>' +
       '<span class="p-dash-sub"><span class="p-dash-up">' + CG.icon('dashUp', 11, 3.2) + '</span>' +
-      (editor ? '<span>' + numIn('pe-dashboard', dashViews, 'Dashboard views') + ' views in the last 30 days.</span></span></div>'
-              : '<span id="dash-views">' + CG.compact(dashViews) + ' views in the last 30 days.</span></span></button>') : '') +
+      (editor ? '<span>' + '<input id="pe-dashboard" class="pe-inl pe-num" type="text" inputmode="text" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" value="' + CG.esc(dashOwn) + '" aria-label="Dashboard views" placeholder="5.5K">' + ' views in the last 30 days.</span></span></div>'
+              : '<span id="dash-views">' + CG.esc(dashShown) + ' views in the last 30 days.</span></span></button>') : '') +
     /* Edit profile hamesha rehta hai - use band karne ka control jaan boojh
        kar nahi hai, warna user apni hi profile se lock ho jayega */
     '<div class="p-btns"><button data-act="edit">Edit profile</button>' +
@@ -69,7 +71,7 @@ CG.pages.profile = function (el) {
   CG.paintHighlights(el.querySelector('#p-highlights'), CG.ME, true);
   if (CG.feat('dashboard')) CG.loadDashboard().then(function (d) {
     var v = el.querySelector('#dash-views');
-    if (v && d && !(CG.user && CG.user.profile_display_dashboard_views != null)) v.textContent = CG.compact(d.views_30d || 0) + ' views in the last 30 days.';
+    if (v && d && !dashOwn) v.textContent = CG.compactT(d.views_30d || 0) + ' views in the last 30 days.';
   });
   var body = el.querySelector('#profile-body');
   function paint() {
@@ -119,8 +121,11 @@ CG.pages.profile = function (el) {
       if(un&&!/^[a-z0-9._]{1,30}$/.test(un)){CG.toast('Username: sirf a-z, 0-9, . aur _');return;}
       form.append('display_name',el.querySelector('#pe-name').value.trim());form.append('bio',bio);form.append('profile_display_username',un===CG.ME?'':un);
       var bad=false;
-      [['profile_display_posts','#pe-posts'],['profile_display_followers','#pe-followers'],['profile_display_following','#pe-following'],['profile_display_dashboard_views','#pe-dashboard']].forEach(function(x){var i=el.querySelector(x[1]);if(!i)return;var v=i.value.trim();if(v&&!/^\d+$/.test(v))bad=true;form.append(x[0],v);});
+      [['profile_display_posts','#pe-posts'],['profile_display_followers','#pe-followers'],['profile_display_following','#pe-following']].forEach(function(x){var i=el.querySelector(x[1]);if(!i)return;var v=i.value.trim();if(v&&!/^\d+$/.test(v))bad=true;form.append(x[0],v);});
       if(bad){CG.toast('Counts sirf poore number hon');return;}
+      var dash=el.querySelector('#pe-dashboard');
+      if(dash){var dv=dash.value.trim();if(dv&&!/^\d[\d.,]*\s?[A-Za-z]{0,3}$/.test(dv)){CG.toast('Dashboard: number likho, jaise 5.5K, 5.8T ya 5,000');return;}
+        if(dv!==dashOwn)form.append('profile_display_dashboard_text',dv);}
       var file=avatarInput.files&&avatarInput.files[0];if(file)form.append('avatar',file);
       var top=el.querySelector('[data-act="profile-editor-save"]');if(top){top.disabled=true;top.textContent='Saving…';}
       CG.api('/users/me/profile',{method:'PATCH',form:form}).then(function(j){CG.setMe(j.user);CG.profileEditorMode=false;return CG.reload(true);}).then(function(){CG.pages.profile(el);CG.toast('Profile saved permanently');}).catch(function(err){if(top){top.disabled=false;top.textContent='Save';}CG.apiError(err);});

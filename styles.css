@@ -1129,10 +1129,6 @@ input::placeholder,textarea::placeholder{color:#737373}
 .igc-key-form[hidden]{display:none}
 .p-info .stats .pe-num{width:78px}
 
-/* v59: tag on analytics sections that show sample numbers (js/sample.js) */
-.sample-tag{margin-left:auto;flex:none;font-size:11px;font-weight:600;line-height:1;letter-spacing:0;color:#8a5a00;background:#fff1cc;border-radius:6px;padding:5px 7px;white-space:nowrap}
-.ins-sec-ret .ins-h:has(.sample-tag){flex-wrap:wrap}
-.ins-sec-ret .ins-h:has(.sample-tag) h2{white-space:nowrap}
 
 /* v60: likes graph tick (editor) and "unavailable" state */
 .ins-unav{font-size:12.2px;fill:#262626;font-family:Inter,Roboto,sans-serif}

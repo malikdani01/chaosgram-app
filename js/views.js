@@ -720,7 +720,8 @@ CG.openDashboard = function () {
       data = j.dashboard || null;
       if (data) { CG._dashboard = data;
         var v = document.getElementById('dash-views');
-        if (v) v.textContent = CG.compactT(data.views_30d || 0) + ' views in the last 30 days.'; }
+        var me = CG.user || {};
+        if (v && !me.profile_display_dashboard_text && me.profile_display_dashboard_views == null) v.textContent = CG.compactT(data.views_30d || 0) + ' views in the last 30 days.'; }
       paint();
     }).catch(function () {
       body.innerHTML = CG.empty('Dashboard did not load', 'Try again in a moment.');

@@ -113,7 +113,7 @@ var LIST_KEYS = ['sources','age','country','gender'];
 /* Fixed labels for every reel/post (Ammar, 2026-12-25). A list with no real
    and no saved rows starts with these and blank values, in view and editor. */
 var PRESET = {
-  sources:['Reels tab','Explore','Profile','Home'],
+  sources:['Reels tab','Explore','Feed','Profile'],
   age:['13-17','18-24','25-34','35-44','45-54','55-64','65+'],
   country:['Pakistan','India','United Arab Emirates','Saudi Arabia','Other'],
   gender:['Men','Women']
@@ -178,11 +178,11 @@ CG.openInsights = function (id) {
       }
       return out;
     }
-    var srcNames = {reels:'Reels tab', explore:'Explore', profile:'Profile', home:'Home', posts:'Profile', detail:'Other', unknown:'Other'};
+    var srcNames = {reels:'Reels tab', explore:'Explore', profile:'Profile', home:'Feed', posts:'Profile', detail:'Other', unknown:'Other'};
     var src = {};
     (D.sources || []).forEach(function (s) { var k = srcNames[s.source] || 'Other'; src[k] = (src[k] || 0) + Number(s.count || 0); });
     var srcTotal = Object.keys(src).reduce(function (a, k) { return a + src[k]; }, 0);
-    var order = ['Reels tab', 'Explore', 'Profile', 'Home', 'Other'].filter(function (k) { return src[k]; });
+    var order = ['Reels tab', 'Explore', 'Feed', 'Profile', 'Other'].filter(function (k) { return src[k]; });
     var ev = (D.like_events || []).filter(function (e) { return e.progress !== null && e.progress !== undefined; });
     var bins = new Array(11).fill(0);
     ev.forEach(function (e) { bins[Math.max(0, Math.min(10, Math.round(Number(e.progress) * 10)))]++; });

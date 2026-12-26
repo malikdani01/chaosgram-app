@@ -242,13 +242,13 @@ CG._postsItem = function (p) {
   var overlay = video ?
     '<div class="posts-ov"><img class="posts-ava" src="' + CG.avatarOf(p.user) + '" alt="" data-act="user" data-user="' + CG.esc(p.user) + '">' +
       '<div class="posts-who"><div class="posts-user" data-act="user" data-user="' + CG.esc(p.user) + '">' + CG.esc(p.user) + '</div>' +
-      '<div class="posts-audio">' + CG.icon('music', 11, 2.2) + '<span>' + CG.esc(p.user) + ' · ' + CG.esc(p.audio || 'Original audio') + '</span></div></div>' +
-      '<button class="icon-btn posts-menu" data-act="menu" data-id="' + p.id + '" aria-label="More options">' + CG.icon('lines', 24, 1.8) + '</button></div>' +
+      '<div class="posts-audio">' + CG.icon('musicF', 11, 1.4) + '<span>' + CG.esc(p.user) + ' · ' + CG.esc(p.audio || 'Original audio') + '</span></div></div>' +
+      '<button class="icon-btn posts-menu" data-act="menu" data-id="' + p.id + '" aria-label="More options">' + CG.icon('linesH', 30, 1.8) + '</button></div>' +
     '<button class="posts-mute" data-mute="' + p.id + '" aria-label="Sound">' + CG._postsSoundIcon() + '</button>' : '';
   var insights = p.own && CG.on('posts_show_views_row') && (CG.feat('insights') || CG.feat('boost')) ?
     '<div class="posts-insights">' +
       (CG.feat('insights') ? '<button class="posts-views" data-act="insights" data-id="' + p.id + '">' +
-        CG.icon('eye', 16.5, 2) + '<span><span data-views-count="' + p.id + '">' + CG.compact(p.viewCount || 0) + '</span> · View insights</span></button>' : '<span></span>') +
+        CG.icon('eyeV', 12.5, 2) + '<span><span data-views-count="' + p.id + '">' + CG.compact(p.viewCount || 0) + '</span> · View insights</span></button>' : '<span></span>') +
       (CG.feat('boost') ? '<button class="posts-boost" data-act="boost" data-id="' + p.id + '">' +
         CG.esc(CG.txt('boost_button_text', 'Boost post')) + '</button>' : '') + '</div>' : '';
   return '<article class="post posts-item" data-post="' + p.id + '">' + head +
@@ -264,7 +264,7 @@ CG.openPosts = function (items, id) {
   /* every Posts open starts the way the admin set it: sound ON by default */
   CG._postsMuted = !CG.on('posts_default_sound');
   var html = '<div class="full posts-full"><div class="scroll posts-scroll">' +
-    '<div class="posts-head"><button class="icon-btn" data-act="posts-back" aria-label="Back">' + CG.icon('back', 23.5, 1.8) + '</button>' +
+    '<div class="posts-head"><button class="icon-btn" data-act="posts-back" aria-label="Back">' + CG.icon('backD', 30, 1.45) + '</button>' +
     '<div class="posts-title">Posts</div></div>' +
     items.map(CG._postsItem).join('') + '<div class="posts-end"></div></div></div>';
   var o = document.getElementById('overlay'), root;

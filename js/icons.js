@@ -27,10 +27,10 @@ heartF:'<path fill="currentColor" stroke="none" d="M12 20.4C5.9 16 2.7 12.9 2.7 
    arch top 47%) OPEN at the bottom - one path, no line across the door.
    Filled (WA0002/WA0005): same square silhouette, door cutout 32% wide, top 56%. */
 home:'<path stroke-width="1.6" d="M12 3.7 20.2 10.2v8.6q0 1.4-1.4 1.4h-4.1v-5.4a2.7 2.7 0 0 0-5.4 0v5.4H5.2q-1.4 0-1.4-1.4v-8.6Z"/>',
-homeF:'<path fill="currentColor" stroke="none" d="M12 2.9q.6 0 1.1.5l7.1 6.2q.8.7.8 1.6v8.4q0 1.4-1.4 1.4h-4.7v-5.1a2.9 2.9 0 0 0-5.8 0V21H4.4Q3 21 3 19.6v-8.4q0-.9.8-1.6l7.1-6.2Q11.4 2.9 12 2.9Z"/>',
+homeF:'<path fill="currentColor" stroke="none" d="M12 2.8c.6 0 1.2.2 1.7.7l5.8 5c1 .9 1.5 1.9 1.5 3.2v6.5c0 1.9-1 2.8-2.8 2.8h-3.3v-5.3a2.9 2.9 0 0 0-5.8 0V21H5.8C4 21 3 20.1 3 18.2v-6.5c0-1.3.5-2.3 1.5-3.2l5.8-5c.5-.5 1.1-.7 1.7-.7Z"/>',
 /* Share/DM plane redrawn 2026-12-23 to real Instagram (Post insights ref): rounded tilted triangle, left edge kinks at the fold, short inner fold line */
-send:'<path d="M5.6 4.4 18.9 4.15Q21.7 4.1 20.3 6.5L13 19Q11.9 20.9 11.1 18.8L8.1 11.4 4.3 6.1Q3 4.45 5.6 4.4Z"/><path d="M8.1 11.4 15.6 7.8"/>',
-sendF:'<path fill="currentColor" d="M5.6 4.4 18.9 4.15Q21.7 4.1 20.3 6.5L13 19Q11.9 20.9 11.1 18.8L8.1 11.4 4.3 6.1Q3 4.45 5.6 4.4Z"/><path d="M8.1 11.4 15.6 7.8" style="stroke:var(--cutout,#fff)"/>',
+send:'<path d="M5.2 4.1H19.2C21.2 4.1 22 5.9 21 7.5L14.3 19.2C13.3 21 10.4 20.7 9.9 18.7L8.4 12.4C8.3 11.8 7.9 11.3 7.5 10.9L3.7 7.3C2.2 5.9 3.2 4.1 5.2 4.1Z"/><path d="M8.3 11.7 15.4 8"/>',
+sendF:'<path fill="currentColor" d="M5.2 4.1H19.2C21.2 4.1 22 5.9 21 7.5L14.3 19.2C13.3 21 10.4 20.7 9.9 18.7L8.4 12.4C8.3 11.8 7.9 11.3 7.5 10.9L3.7 7.3C2.2 5.9 3.2 4.1 5.2 4.1Z"/><path d="M8.3 11.7 15.4 8" style="stroke:var(--cutout,#fff)"/>',
 search:'<circle cx="10.6" cy="10.6" r="7.1"/><path d="m15.7 15.7 4.5 4.5"/>',
 /* bookmark: reference measured 24x26px (w/h .92) — wide/short, deep notch, thicker stroke */
 bookmark:'<path stroke-width="1.9" d="M4.2 20.4V5.6A1.8 1.8 0 0 1 6 3.8h12a1.8 1.8 0 0 1 1.8 1.8v14.8L12 14.6Z"/>',
@@ -42,7 +42,7 @@ bookmarkF:'<path fill="currentColor" stroke="none" d="M4.2 20.4V5.6A1.8 1.8 0 0 
    above stays as previously measured. */
 bookmarkR:'<path stroke-width="1.75" d="M4.5 20.2V3.6q0-.8.8-.8h13.4q.8 0 .8.8v16.6L12 13.6Z"/>',
 bookmarkRF:'<path fill="currentColor" stroke="none" d="M4.5 20.2V3.6q0-.8.8-.8h13.4q.8 0 .8.8v16.6L12 13.6Z"/>',
-comment:'<path d="M17.9 16.7 20.2 20.8l-5.3-1.7A8.2 8.2 0 1 1 17.9 16.7Z"/>',
+comment:'<path d="M19 15.1 19.9 19.6l-4.7-.9A8.1 8.1 0 1 1 19 15.1Z"/>',
 /* Posts-page-only action glyphs (WA0019 pixel map, 1080px, scale .3611;
    Home like/comment/bookmark stay untouched, Ammar said they are correct).
    COMMENT: same bubble, ONLY the tail a little shorter - reference tail tip
@@ -55,10 +55,10 @@ comment:'<path d="M17.9 16.7 20.2 20.8l-5.3-1.7A8.2 8.2 0 1 1 17.9 16.7Z"/>',
 /* v33 (Ammar): tail a little smaller again (tip 19.5,19.8, bubble same);
    bookmark top corners FULLY straight/square - radius 0 + miter join, the
    round global join was still curving them. Stroke/notch/size unchanged. */
-commentP:'<path d="M17.9 16.7 19.5 19.8l-4.6-.7A8.2 8.2 0 1 1 17.9 16.7Z"/>',
+commentP:'<path d="M19 15.1 19.9 19.6l-4.7-.9A8.1 8.1 0 1 1 19 15.1Z"/>',
 bookmarkP:'<path stroke-width="2.08" stroke-linejoin="miter" d="M4.34 20.31V3.69h15.32v16.62L12 13.5Z"/>',
 bookmarkPF:'<path fill="currentColor" stroke="none" d="M4.34 20.31V3.69h15.32v16.62L12 13.5Z"/>',
-repost:'<path d="M4 14v-4a4.5 4.5 0 0 1 4.5-4.5H19"/><path d="m15.7 2.3 3.3 3.2-3.3 3.2"/><path d="M20 10v4a4.5 4.5 0 0 1-4.5 4.5H5"/><path d="m8.3 21.7-3.3-3.2 3.3-3.2"/>',
+repost:'<path d="M4.9 13.4v-3a4.5 4.5 0 0 1 4.5-4.5h6.4"/><path d="m12.3 2.7 3.7 3.2-3.7 3.3"/><path d="M19.1 10.6v3a4.5 4.5 0 0 1-4.5 4.5H8.2"/><path d="M11.7 21.3 8 18.1l3.7-3.3"/>',
 person:'<circle cx="12" cy="12" r="8.8"/><circle cx="12" cy="9.7" r="3"/><path d="M6.7 19.4c1-2.8 2.9-4.1 5.3-4.1s4.3 1.3 5.3 4.1"/>',
 personF:'<circle cx="12" cy="12" r="9" fill="currentColor" stroke="none"/><circle cx="12" cy="9.7" r="3" style="stroke:var(--cutout,#fff)"/><path d="M6.7 19.4c1-2.8 2.9-4.1 5.3-4.1s4.3 1.3 5.3 4.1" style="stroke:var(--cutout,#fff)"/>',
 eye:'<path d="M2.2 12S5.8 5.8 12 5.8 21.8 12 21.8 12 18.2 18.2 12 18.2 2.2 12 2.2 12Z"/><circle cx="12" cy="12" r="3.1"/>',
@@ -142,6 +142,8 @@ sparkSearch:'<path d="M15.9 8.2a6.7 6.7 0 1 0 .7 4.1"/><path d="m15.4 15.6 4.3 4
 repostP:'<path d="M4.6 13.4V8.7A3.5 3.5 0 0 1 8.1 5.2h8.6"/><path d="m13.2 2 3.8 3.2-3.8 3.2"/><path d="M19.4 10.6v4.7a3.5 3.5 0 0 1-3.5 3.5H7.3"/><path d="m10.8 22-3.8-3.2 3.8-3.2"/>',
 tagged:'<path d="M9.2 5.4c.8-1.9 1.7-3 2.8-3s2 1.1 2.8 3H18a3.2 3.2 0 0 1 3.2 3.2V18a3.2 3.2 0 0 1-3.2 3.2H6A3.2 3.2 0 0 1 2.8 18V8.6A3.2 3.2 0 0 1 6 5.4Z"/><circle cx="12" cy="10.6" r="3.1"/><path d="M5.7 21.2c1.2-3.4 3.5-5 6.3-5s5.1 1.6 6.3 5"/>',
 at:'<ellipse stroke-width="2.2" cx="10.9" cy="14.1" rx="3" ry="3.3"/><path stroke-width="2.2" d="M13.9 10.8v6.6"/><path stroke-width="2.2" d="M19 5.3C17.2 3.4 14.8 2.75 12 2.75 7.3 2.75 4.1 6.8 4.1 12s3.2 9.25 7.9 9.25c4.4 0 7.9-3.2 7.9-7.75 0-3-1.9-4.9-4.5-5.1"/>',
+/* v67: solid note beside the audio name (Reels, Posts) */
+musicF:'<path stroke-width="2.6" d="M9 18V5.4l11-2.2V16"/><path stroke-width="4" stroke-linecap="butt" d="M8 6.6 21 4"/><circle cx="6.4" cy="18.2" r="3" fill="currentColor"/><circle cx="17.4" cy="16" r="3" fill="currentColor"/>',
 music:'<path d="M9 18.5V6l11-2.2v12.4"/><circle cx="6.2" cy="18.5" r="2.9"/><circle cx="17.2" cy="16.2" r="2.9"/>',
 edits:'<rect x="3" y="3" width="18" height="18" rx="5"/><path d="m10 8.5 6 3.5-6 3.5Z"/>',
 play:'<path fill="currentColor" stroke="none" d="M7 4.8v14.4c0 .8.9 1.3 1.6.9l11-7.2c.6-.4.6-1.3 0-1.7l-11-7.2c-.7-.5-1.6 0-1.6.8Z"/>',

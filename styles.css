@@ -468,6 +468,7 @@ input,textarea{font-family:inherit;color:var(--text)}
 .auth-note{color:var(--sub);font-size:13.5px;line-height:1.55;margin:0 0 14px;text-align:center}
 .auth-switch{text-align:center;color:var(--sub);font-size:14.5px;margin-top:24px}
 .auth-link{color:var(--blue);font-weight:700;font-size:14.5px;padding:4px 2px}
+.auth-admin-h{font-size:26px;font-weight:700;letter-spacing:-.6px;text-align:center;margin-bottom:24px}
 .auth-foot{color:var(--muted);font-size:12px;line-height:1.55;text-align:center;margin-top:34px}
 .spinner{width:34px;height:34px;border-radius:50%;border:3px solid #dbdbdb;border-top-color:#262626;
   animation:spin .8s linear infinite;margin:0 auto}
@@ -1006,6 +1007,9 @@ input::placeholder,textarea::placeholder{color:#737373}
 .adm-badge{flex:none;font-size:10px;font-weight:700;letter-spacing:.2px;padding:3px 8px;border-radius:9px;margin-left:7px;color:#fff}
 .adm-badge.grad{background:linear-gradient(90deg,#e1306c,#c13584)}
 .adm-badge.red{background:#ed4956}
+.adm-key-new{margin:0 0 14px}
+.adm-key-text{font-family:ui-monospace,monospace;font-size:20px;font-weight:700;text-align:center;overflow-wrap:anywhere;background:#f2f2f5;border-radius:14px;padding:18px 12px;user-select:all;-webkit-user-select:all}
+.adm-key-err{color:#d63040;font-size:13.5px;margin-bottom:4px}
 .adm-seg{display:flex;background:#e9e9ee;border-radius:14px;padding:3px;margin-bottom:13px}
 .adm-seg button{flex:1;height:38px;border-radius:11px;font-size:13.5px;font-weight:700;color:#6d6d76}
 .adm-seg button.on{background:#fff;color:#14141a;box-shadow:0 1px 5px #00000014}

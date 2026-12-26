@@ -1139,3 +1139,63 @@ input::placeholder,textarea::placeholder{color:#737373}
 .ins-tick{display:flex;align-items:flex-start;gap:12px;margin:0 0 14px;padding:12px;background:#f0f0f0;border-radius:8px;font-size:14px;font-weight:600}
 .ins-tick input{width:22px;height:22px;flex:none;margin:0;accent-color:#0095f6}
 .ins-tick small{display:block;margin-top:3px;font-size:12px;font-weight:400;color:#737373;line-height:1.4}
+
+/* ---------- v67: line-by-line layout pass against the 2026-12-26 set ----------
+   716px references, scale .5447, status bar out. Only position, size and
+   weight change here; the light theme and its colours stay. */
+.ring,#page-home .post-head.ov .ring::before{background:conic-gradient(from 0deg,#e100a2,#cb00c0 30deg,#d00bbd 60deg,#d3139a 90deg,#d32061 120deg,#eb7a38 150deg,#f3ae1c 180deg,#ffd020 225deg,#ffac08 270deg,#f8600a 300deg,#ff1060 330deg,#e100a2)}
+#page-home .post-head.ov .ring{background:transparent}
+.story .ring.ring-off{background:none}
+.h-head .l{top:calc(9.5px + var(--sat))}
+.h-head .r{top:calc(11px + var(--sat))}
+.h-head .logo{top:calc(8.5px + var(--sat))}
+.stories{padding:10px 0 7px}
+#page-home .post-head.ov{padding-bottom:4px}
+.r-head{top:calc(13.5px + var(--sat));left:5.5px}
+.r-head .t{margin-left:70.5px}
+.rail{bottom:31px}
+.rail .a{height:62px}
+.rail .r-heart .ic svg{transform:none}
+.r-bottom{bottom:21.5px}
+.i-head{height:calc(51px + var(--sat));padding-left:14px}
+.i-head #i-insights{margin-left:12px!important}
+.i-head #i-more{right:56px!important}
+.i-search{padding-top:13px}
+.i-search .pill input::placeholder{color:#262626;opacity:1}
+.filter{position:relative;top:2.5px}
+.notes{padding:46.5px 12px 5px 16px}
+.note .bubble{top:-24.5px;left:2.5px}
+.note .ava{width:67px;height:67px}
+.note .globe{margin-top:.5px}
+.note .loc{line-height:9px;margin-top:-.5px}
+.tabs{padding-top:5px;padding-bottom:8.5px}
+.chat{height:70.3px;gap:17.5px;padding-left:17.5px}
+.chat img{width:48.5px;height:48.5px}
+.chat .m{color:#000}
+.views{left:6.6px;gap:3.6px;bottom:6.5px;font-weight:500}
+.views svg{width:11.5px;height:11.5px}
+.p-head{height:calc(51px + var(--sat))}
+.p-top{padding-top:30.5px}
+.p-ava .plusbadge{width:17px;height:17px;right:2px;bottom:2px}
+.p-ava .plusbadge svg path{stroke-width:2.6}
+.bio{line-height:16.6px}
+.banner{margin-top:11px}
+.banner .ic{color:#737373}
+.posts-head{padding-left:12px;gap:19px}
+.posts-title{font-size:19px;letter-spacing:-.2px}
+.posts-ava{width:28px;height:28px;border:0;margin:0 1px 0 2px}
+.posts-ov{padding:10.5px 5px 26px 11px}
+.posts-menu{padding:0;margin-top:-1px}
+.posts-user{font-size:13.5px;line-height:18px}
+.posts-audio{font-size:12px;line-height:18px;letter-spacing:-.2px}
+.posts-insights{padding:12px 15px 12px 0;margin:0 13px;padding-left:2px;padding-right:2px}
+.posts-views{gap:4.5px;font-size:13.5px;font-weight:500;letter-spacing:-.3px}
+.posts-boost{width:97px;height:29px;border-radius:7px;font-size:13.5px}
+.posts-item .actions{gap:12px}
+.posts-item .actions .cnt{font-size:13px;font-weight:500}
+.notes{padding-top:49px;padding-bottom:8.5px}
+.note .bubble{top:-27px}
+.tabs{padding-bottom:7px}
+.rail{bottom:34px}
+.posts-boost{font-weight:500}
+.posts-item .actions{gap:8.5px}

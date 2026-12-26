@@ -31,12 +31,12 @@ CG.pages.reels = function (el) {
           ? '<button class="a r-save" data-act="save" data-id="' + p.id + '" data-size="26" data-bm="r" data-rail="1">' +
               CG.icon(CG.isSaved(p.id) ? 'bookmarkRF' : 'bookmarkR', 26, 1.6) +
               '<p>' + (counts ? CG.countText(p.saves || 0) : '') + '</p></button>' : '') +
-        '<button class="a" style="height:30px;padding-top:1px" data-act="menu" data-id="' + p.id + '">' + CG.icon('lines', 26, 1.8) + '</button>' +
+        '<button class="a" style="height:30px;padding-top:1px" data-act="menu" data-id="' + p.id + '">' + CG.icon('linesH', 27, 1.8) + '</button>' +
       '</div>' +
       '<div class="r-bottom"><div class="r-user"><div class="ring" data-act="user" data-user="' + CG.esc(p.user) + '"><img src="' + CG.avatarOf(p.user) + '" alt=""></div>' +
         '<div class="r-who"><div class="u" data-act="user" data-user="' + CG.esc(p.user) + '"><span class="r-name">' + CG.esc(p.user) + '</span>' + CG.verified(p.user, 'white') + '</div>' +
         (CG.on('reels_show_audio_line')
-          ? '<div class="r-music">' + CG.icon('music', 12.5, 1.7) + '<span>' + CG.esc(p.audio || 'Original audio') + '</span></div>' : '') + '</div>' +
+          ? '<div class="r-music">' + CG.icon('musicF', 11, 1.4) + '<span>' + CG.esc(p.audio || 'Original audio') + '</span></div>' : '') + '</div>' +
         (CG.on('reels_show_follow_button') ? CG.followBtn(p.user) : '') + '</div>' +
         (p.caption && CG.on('reels_show_caption') ? '<div class="r-cap"><span class="r-cap-text">' + CG.esc(p.caption) + '</span>' +
           (p.caption.length > 72 ? '<button class="r-more" data-more>more</button>' : '') + '</div>' : '') + '</div>' +

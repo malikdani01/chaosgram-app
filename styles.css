@@ -1199,3 +1199,65 @@ input::placeholder,textarea::placeholder{color:#737373}
 .rail{bottom:34px}
 .posts-boost{font-weight:500}
 .posts-item .actions{gap:8.5px}
+/* ---------- v68: Reel insights against the 2026-12-26 set (WA0057-0063, WA0010) ----------
+   Same scale. Newer reference than the v41-v46 notes above, so it wins.
+   Only position, size and shape; light colours stay. */
+.ins-head{position:sticky;top:0;z-index:4;padding-left:13px}
+.ins-title{font-size:16.5px;font-weight:600;letter-spacing:-.1px;margin-left:13px}
+.ins-thumb{width:116px;height:206px;border-radius:7px;margin-top:12.5px}
+.ins-thumb.small{width:85px;height:151.5px;border-radius:7px;margin:0 auto}
+.ins-play{background:none;width:36px;height:36px}
+.ins-counts{padding:19.5px 22px 0}
+.ins-count{gap:4px;font-size:13px;font-weight:500}
+.ins-tabs{position:sticky;top:calc(52px + var(--sat));z-index:3;background:#fff;margin-top:8px}
+.ins-tabs button,.ins-tabs button.on{height:41px;font-size:13.5px;font-weight:500;color:#000;letter-spacing:-.1px}
+.ins-tabs button.on:after{left:50%;right:auto;width:78px;margin-left:-39px;border-radius:1px}
+.ins-sec{padding-left:15px;padding-right:15px}
+.ins-h{gap:8px}
+.ins-full .ins-sec .ins-h h2{font-size:15.5px;font-weight:600;letter-spacing:-.1px;line-height:20px}
+.ins-full .ins-sec .ins-h{height:20px}
+.ins-cards{gap:11px}
+.ins-card{height:73.5px;border-radius:10px;padding:13px 14.5px 16px}
+.ins-card span{font-size:11.8px;color:#262626;letter-spacing:0}
+.ins-card b{font-size:16.5px;font-weight:600;letter-spacing:0}
+.ins-sec-summary{padding-top:21.5px}
+.ins-sec-summary .ins-h{margin-bottom:13.5px}
+.ins-sec-views{padding-top:21.5px}
+.ins-sec-views .ins-h{margin-bottom:18px}
+.ins-sec-views .ins-pills{gap:8px;margin-bottom:0}
+.ins-sec-views .ins-pills button,.ins-sec-views .ins-pills button.on{height:35px;border-radius:18px;border:1px solid #dbdbdb;background:#fff;color:#000;font-size:11.8px;font-weight:500;letter-spacing:0;padding:0 14px}
+.ins-sec-views .ins-pills button.on{background:#efefef;border-color:#efefef}
+.ins-sub{font-size:11.6px;color:#262626;letter-spacing:-.05px;line-height:16px;margin:-10.5px 0 -1.5px}
+.ins-sec-views+.ins-sec-late{padding-top:36px}
+.ins-rate{height:66.5px;gap:11px}
+.ins-rate-ic{width:44px;height:44px}
+.ins-rate-name{font-size:13.3px;letter-spacing:0}
+.ins-rate b{font-size:14px;font-weight:600}
+.ins-rate-name,.ins-rate b{transform:none}
+.ins-sec-ret{padding-top:21px}
+.ins-sec-ret .ins-h{margin-bottom:13.5px}
+.ins-sec-src{padding-top:33px}
+.ins-sec-src .ins-h{margin-bottom:26px}
+.ins-bar-lab,.ins-who .ins-bar-lab,.ins-details .ins-bar-lab{font-size:13.3px;line-height:20px;letter-spacing:0;margin-bottom:2px}
+.ins-bar-line{height:15px;gap:8px}
+.ins-bar-line b,.ins-who .ins-bar-line b{font-size:12.3px;width:44px}
+.ins-track{height:7.5px;border-radius:2.5px}
+.ins-track i{border-radius:2.5px}
+.ins-bar-st,.ins-who .ins-bar-st:not(:last-child),.ins-details .ins-bar-st:not(:last-child){margin-bottom:9.5px}
+.ins-bar-st:last-child{margin-bottom:0}
+.ins-ad{padding-top:21.5px}
+.ins-ad .ins-h{margin-bottom:6px}
+.ins-boost{font-size:14px}
+.ins-who,.ins-sec-kv,.ins-sec-like{padding-top:21.5px}
+.ins-who .ins-h{margin-bottom:26.5px}
+.ins-details{padding-top:21.5px}
+.ins-sec-kv .ins-h{margin-bottom:6px}
+.ins-kv{height:38px;font-size:14.8px;letter-spacing:0}
+.ins-sec-kv+.ins-sec-kv{padding-top:21px}
+.ins-sec-kv+.ins-sec-like{padding-top:21px}
+.ins-ax{font-size:11px;fill:#262626}
+.ins-play{padding-left:0;filter:drop-shadow(0 0 2px rgba(0,0,0,.45))}
+.ins-unav{font-size:11px}
+.ins-editing .ins-card{height:auto;gap:4px}
+.ins-chart-edit{overflow:visible}
+.ins-editing .ins-list-ed,.ins-editing .ins-pts,.ins-editing .ins-pt-btns,.ins-editing .ins-labs,.ins-editing .ins-ed-hint{margin-left:0;margin-right:0}

@@ -38,7 +38,7 @@ function ceiling(n) {
   if (!(n > 0)) return 10;
   var p = Math.pow(10, Math.floor(Math.log10(n)));
   var m = n / p;
-  return (m <= 1 ? 1 : m <= 1.5 ? 1.5 : m <= 2 ? 2 : m <= 3 ? 3 : m <= 5 ? 5 : 10) * p;
+  return (m <= 1 ? 1 : m <= 1.5 ? 1.5 : m <= 2 ? 2 : m <= 3 ? 3 : m <= 4 ? 4 : m <= 5 ? 5 : 10) * p;
 }
 function axis(n) { return n >= 1000 ? CG.compact(n) : String(Math.round(n * 10) / 10).replace(/\.0$/, ''); }
 
@@ -260,14 +260,15 @@ CG.openInsights = function (id) {
     var L = V().labels || {};
     var vals = (V()['views_' + vFilter] || []).map(n0);
     return {max:ceiling(Math.max.apply(null, vals.concat([n0(V().views), 1]))),
-      t:37, plot:119, l:40, r:1, b:20, grid:'#e8e8e8', gridW:.8, xDy:16, stroke:2.4, yInside:true,
+      t:67.5, plot:110, l:24, r:1, b:20, grid:'#e8e8e8', gridW:.8, xDy:17.5, stroke:3, yLabelAlign:'start',
       xLabels:[L.views_x0 || '', L.views_x1 || '', L.views_x2 || '']};
   }
-  function retOpts() { return {max:100, fmt:function (n) { return Math.round(n) + '%'; }, t:67, plot:120, l:38, r:13, b:14, yLabelAlign:'start'}; }
+  function retOpts() { return {max:100, fmt:function (n) { return Math.round(n) + '%'; }, t:66.5, plot:69, l:40, r:1, b:20, xDy:18, grid:'#e8e8e8', gridW:.8, stroke:3, yLabelAlign:'start',
+    xLabels:D.duration_seconds ? ['0:00', '', clock(D.duration_seconds)] : []}; }
   function likeOpts() {
     var vals = (V().like_curve || []).map(n0), L = V().labels || {};
     return {max:Math.max(20, ceiling(Math.max.apply(null, vals.concat([0])))), fmt:function (n) { return Math.round(n) + '%'; },
-      xLabels:[L.like_x0 || '0:00', '', L.like_x2 || ''], t:58.7, plot:143.4, l:41, r:12, b:26.9,
+      xLabels:[L.like_x0 || '0:00', '', L.like_x2 || ''], t:34.5, plot:137, l:40, r:1, b:24, xDy:17.5,
       grid:'#dedede', stroke:2.9, yLabelAlign:'start', ax:'eng'};
   }
   function optsFor(key) {
@@ -305,10 +306,10 @@ CG.openInsights = function (id) {
     var u = thumbSrc();
     return '<div class="' + cls + (edit && !play ? ' ins-thumb-edit" data-ins-thumb' : '"') + '>' + (u ? '<img src="' + CG.esc(u) + '" alt="">' : '') +
       (edit && !play ? '<span class="ins-thumb-chg">Change</span>' : '') +
-      (play ? '<button class="ins-play" data-ins-play aria-label="Play">' + CG.icon('play', 15) + '</button>' : '') + '</div>';
+      (play ? '<button class="ins-play" data-ins-play aria-label="Play">' + '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"><path d="M5.5 4.6v14.8c0 1 1 1.500 1.900 1l12-7.400c.8-.5.8-1.500 0-2l-12-7.400c-.9-.5-1.900 0-1.900 1Z"/></svg>' + '</button>' : '') + '</div>';
   }
   function top() {
-    var rows = [['heart', 'likes', 25], ['commentP', 'comments', 29], ['repost', 'reposts', 24.5], ['send', 'shares', 27], ['bookmarkP', 'saves', 24]];
+    var rows = [['heart', 'likes', 22], ['commentP', 'comments', 24], ['repost', 'reposts', 22.5], ['send', 'shares', 23], ['bookmarkP', 'saves', 21]];
     return (edit ? '<div class="ins-ed-banner">Editor mode: sab kuch badal sakte ho. Kaam khatam ho to upar <b>Save</b> dabao.</div>' : '') +
       thumb('ins-thumb') +
       '<div class="ins-counts">' + rows.map(function (r) {
@@ -348,16 +349,16 @@ CG.openInsights = function (id) {
       '<p class="ins-sub">Rates are listed in order of importance to reach.</p>' +
       rates.map(function (r) {
         var ic = r[0] === 'clock'
-          ? '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="8.6" stroke-dasharray="2.2 2.6"/><path d="M12 7.5V12l3.2 2"/></svg>'
-          : CG.icon(r[0], r[0] === 'bookmarkP' ? 16 : r[0] === 'commentP' ? 21 : r[0] === 'send' ? 20.5 : 19, 1.7);
+          ? '<svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="8.6" stroke-dasharray="2.2 2.6"/><path d="M12 7.5V12l3.2 2"/></svg>'
+          : CG.icon(r[0], r[0] === 'bookmarkP' ? 21 : r[0] === 'commentP' ? 25 : r[0] === 'send' ? 24.5 : 23.5, 1.8);
         return '<div class="ins-rate"><span class="ins-rate-ic">' + ic + '</span><span class="ins-rate-name">' + r[1] + '</span><b>' + fPct(r[2]) + '</b></div>';
       }).join('') + '</div>' +
       (video ? '<div class="ins-sec ins-sec-ret">' + h2('How long people watched your ' + noun.toLowerCase()) +
         thumb('ins-thumb small', true) + lineChart('retention', retOpts()) + '</div>' : '') +
-      '<div class="ins-sec ins-sec-src">' + h2('Top sources of views') + listBlock('sources', PINK) + '</div>' +
+      '<div class="ins-sec ins-sec-src">' + h2('Top sources of views') + listBlock('sources', PINK, true) + '</div>' +
       (CG.feat('boost') && CG.on('insights_show_boost_row') && !edit ? '<div class="ins-sec ins-ad"><div class="ins-h"><h2>Ad</h2></div>' +
       '<button class="ins-boost" data-ins-boost>' + CG.icon('trend', 22, 1.8) +
-      '<span>Boost this ' + noun + '</span><span class="ins-chev"><svg width="3.5" height="7" viewBox="0 0 7 14" fill="none" stroke="#737373" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1.5 5.5 7 1 12.5"/></svg></span></button></div>' : '');
+      '<span>Boost this ' + noun.toLowerCase() + '</span><span class="ins-chev"><svg width="7" height="13" viewBox="0 0 7 14" fill="none" stroke="#737373" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1.5 5.5 7 1 12.5"/></svg></span></button></div>' : '');
   }
   function kvRow(label, k) {
     return '<div class="ins-kv"><span>' + label + '</span><b>' + fNum(k, CG.fmt(n0(V()[k]))) + '</b></div>';

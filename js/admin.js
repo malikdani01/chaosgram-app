@@ -223,7 +223,7 @@
     };
     document.getElementById('maint-admin').onclick = function () {
       CG._maintLogin = true;                 /* login screen tak raasta khula */
-      if (CG.hasSession()) CG.logout(); else CG.showAuth('login');
+      if (CG.hasSession()) CG.logout(); else CG.showAuth('admin');
     };
   };
   /* true = blocked (screen dikha di). Cache mein is_admin purana ho sakta
@@ -243,6 +243,7 @@
   };
 
   /* panel ke apne icons (own drawings, measured pages ke glyphs untouched) */
+  CG.PATHS.admKey = '<circle cx="8" cy="15.5" r="4.3"/><path d="m11.2 12.4 8.3-8.3M16 7.6l2.9 2.9M13.4 10.2l2 2"/>';
   CG.PATHS.admShield = '<path d="M12 3.2 19 5.6v5.6c0 4.7-3 7.9-7 9.6-4-1.7-7-4.9-7-9.6V5.6Z"/><path d="m8.8 11.8 2.2 2.2 4.2-4.4"/>';
   CG.PATHS.admChart = '<path d="M4 20.5h16.5"/><path d="M7 20.5v-6M11.5 20.5V9M16 20.5v-9.5M20.2 20.5V5.5"/>';
   CG.PATHS.admPalette = '<circle cx="12" cy="12" r="8.8"/><circle cx="8.2" cy="10" r="1.25" fill="currentColor" stroke="none"/><circle cx="12" cy="7.6" r="1.25" fill="currentColor" stroke="none"/><circle cx="15.8" cy="10" r="1.25" fill="currentColor" stroke="none"/><path d="M12 20.8c-1.6 0-2.4-1-2.4-2.1 0-1.4 1.2-1.8 2.6-1.8h2.3a3.3 3.3 0 0 0 3.3-3.3"/>';
@@ -280,9 +281,8 @@
       ['profile', 'Profile', 'person'], ['posts', 'Posts', 'image'],
       ['create', 'Create / Upload', 'plus'], ['comments', 'Comments', 'comment'],
       ['insights', 'Insights', 'eye'], ['yourdash', 'Your Dashboard', 'trend'],
-      ['stories', 'Stories', 'admStory'], ['notifications', 'Notifications', 'admBell'],
-      ['signup', 'Signup / Naya account', 'admUsers']]],
-    ['Manage', [['users', 'Users', 'admUsers'], ['content', 'Content', 'grid'],
+      ['stories', 'Stories', 'admStory'], ['notifications', 'Notifications', 'admBell']]],
+    ['Manage', [['keys', 'Keys (login)', 'admKey'], ['users', 'Users', 'admUsers'], ['content', 'Content', 'grid'],
       ['analytics', 'Analytics', 'admChart']]],
     ['', [['settings', 'Settings (General)', 'admSliders']]]
   ];
@@ -321,7 +321,7 @@
     if (!CG.user) {
       if (CG.hasSession()) return;           /* app load ho rahi hai, phir route hoga */
       CG._pendingAdmin = true;
-      CG.showAuth('login', 'Admin panel ke liye pehle apne account se login karo.');
+      CG.showAuth('admin');
       return;
     }
     if (CG.user.is_admin) { CG.openAdminPanel(); return; }
@@ -408,7 +408,8 @@
   /* setting ke naam se bhi page mil jata hai: "banner" likho to Home,
      "tick" likho to Settings — controls ke labels hi search hote hain */
   var PAGE_WORDS = {
-    dashboard:'numbers users aaj summary', branding:'app name naam icon splash logo symbol avatar login signup subtitle image',
+    dashboard:'numbers users aaj summary', branding:'app name naam icon splash logo symbol avatar login subtitle image',
+    keys:'key login create random own ban remove access password',
     users:'verified blue tick disable admin delete account followers',
     content:'hide show delete posts reels stories moderation',
     analytics:'chart views 14 days graph numbers'
@@ -453,13 +454,14 @@
     var t = document.getElementById('adm-page-title');
     if (t) t.textContent = PAGE_META[A.tab].title;
     paintSide(true);
-    var custom = {dashboard:tabDashboard, branding:tabBranding, users:tabUsers,
+    var custom = {dashboard:tabDashboard, branding:tabBranding, users:tabUsers, keys:tabKeys,
                   content:tabContent, analytics:tabAnalytics};
     el.innerHTML = custom[A.tab] ? custom[A.tab]() : configPage(A.tab);
     el.scrollTop = y;
     if (noLoad) return;                      /* load ke baad ki paint: dobara load nahi */
     if (A.tab === 'dashboard' || A.tab === 'analytics') loadDash();
     if (A.tab === 'users') loadUsers();
+    if (A.tab === 'keys') loadKeys();
     if (A.tab === 'content') loadContent(A.ctype);
   }
   function loading(text) { return '<div class="adm-state">' + esc(text || 'Loading…') + '</div>'; }
@@ -580,7 +582,7 @@
     var head = h1('Dashboard', 'Poori app ek nazar mein. Kisi page ka control chahiye to upar left wala teen-lines menu kholo — har page alag hai.');
     if (!A.dash) return head + (A.dashErr ? errState(A.dashErr, 'dashboard') : loading('Numbers load ho rahe hain…'));
     var d = A.dash, c = CG.brand;
-    var quick = [['home', 'Home'], ['reels', 'Reels'], ['branding', 'Branding'],
+    var quick = [['home', 'Home'], ['reels', 'Reels'], ['keys', 'Keys'],
                  ['users', 'Users'], ['analytics', 'Analytics'], ['settings', 'Settings']];
     return head +
       '<div class="adm-hero"><small>Total users</small><b>' + CG.fmt(d.users) + '</b>' +
@@ -588,9 +590,8 @@
       '<span><strong>+' + CG.fmt(d.new_7d) + '</strong> pichle 7 din</span></div></div>' +
       statCards(d) +
       '<section class="adm-card"><h2>App ki halat</h2>' +
-      '<div class="adm-row"><div class="adm-row-t"><b>Naye accounts</b><small>' +
-      (c.registration_open ? 'Khule hain — koi bhi account bana sakta hai' : 'Band hain — sirf purane accounts login karenge') +
-      '</small></div><span class="adm-pill' + (c.registration_open ? ' ok' : '') + '">' + (c.registration_open ? 'On' : 'Off') + '</span></div>' +
+      '<div class="adm-row"><div class="adm-row-t"><b>Login</b><small>Sirf tumhari banayi hui key se. Signup band hai.</small></div>' +
+      '<button class="adm-chip-btn solid" data-adm="page" data-k="keys">Keys</button></div>' +
       '<div class="adm-row"><div class="adm-row-t"><b>Maintenance</b><small>' +
       (c.maintenance ? 'ON hai — sirf admin andar aa sakta hai' : 'Off hai — app sab ke liye khuli hai') +
       '</small></div><span class="adm-pill' + (c.maintenance ? ' warn' : '') + '">' + (c.maintenance ? 'On' : 'Off') + '</span></div>' +
@@ -651,11 +652,9 @@
       IMAGE_ROWS.map(imageRow).join('') +
       imageRow(['default_avatar_url', 'Default avatar', 'Jis user ki profile photo na ho, use ye milegi. Square image best.', 'ava']) +
       '</section>' +
-      renderSection({h:'Login / Signup text', save:'Texts save karo', items:[
+      renderSection({h:'Login page text', save:'Texts save karo', items:[
         ['x', 'login_subtitle', 'Login page ki chhoti line', 'Khali = koi line nahi',
-          'Login page par naam ke neeche jo chhoti si line ayegi.'],
-        ['x', 'signup_subtitle', 'Signup page ki chhoti line', 'Khali = koi line nahi',
-          'Naya account banane wale page par wahi chhoti line.']]});
+          'Login page par naam ke neeche jo chhoti si line ayegi.']]});
   }
   function filePicked() {
     var input = this, file = input.files && input.files[0], k = A._uploadKey;
@@ -672,6 +671,128 @@
       return saveConfig(patch, null, 'Image lag gayi');
     }).then(function () { if (body()) paintTab(true); })
       .catch(function (e) { CG.toast(e.message || 'Upload nahi hua'); });
+  }
+
+  /* ---- Keys: the only way in for users ---- */
+  function loadKeys() {
+    Promise.all([CG.api('/admin/keys'), CG.api('/admin/users')]).then(function (j) {
+      A.keys = j[0].keys || []; A.keysErr = ''; A.keyUsers = j[1].users || [];
+    }).catch(function (e) { A.keysErr = e.message || 'Keys load nahi huin.'; }).finally(paintKeys);
+  }
+  function paintKeys() {
+    var el = document.getElementById('adm-keys-list');
+    if (el) el.innerHTML = keysList();
+  }
+  function keysList() {
+    if (!A.keys) return A.keysErr ? errState(A.keysErr, 'keys') : loading('Keys load ho rahi hain…');
+    if (!A.keys.length) return emptyState('Abhi koi key nahi', 'Upar “Create a key” dabao.');
+    return '<div class="adm-list">' + A.keys.map(function (x) {
+      return '<button class="adm-user" data-adm="key" data-id="' + esc(x.id) + '">' +
+        '<img src="' + esc(CG.avatarOf(x.username, x.avatar_url)) + '" alt="" loading="lazy">' +
+        '<span class="adm-user-t"><b>' + esc(x.name) + (x.is_banned ? '<span class="adm-badge red">Banned</span>' : '') + '</b>' +
+        '<small>@' + esc(x.username) + ' · key ' + esc(x.key_hint) + '</small>' +
+        '<small>' + (x.last_used_at ? 'Aakhri login ' + dateText(x.last_used_at) : 'Abhi use nahi hui') + '</small></span>' +
+        CG.icon('chevR', 18, 2) + '</button>';
+    }).join('') + '</div>';
+  }
+  function tabKeys() {
+    return h1('Keys', 'App sirf in keys se khulti hai. Key par tap karo — dekhna, ban ya remove wahan se hoga.') +
+      '<button class="adm-primary adm-key-new" data-adm="key-new">Create a key</button>' +
+      '<div id="adm-keys-list">' + keysList() + '</div>';
+  }
+  function findKey(id) { return (A.keys || []).filter(function (x) { return x.id === id; })[0]; }
+  function keyForm() {
+    A.keyMode = 'random';
+    sheet('<h2>Create a key</h2>' +
+      '<div class="adm-field"><label for="key-name">Name</label>' +
+      '<input class="adm-input" id="key-name" maxlength="60" autocomplete="off" placeholder="Jis ke liye key hai"></div>' +
+      '<div class="adm-field"><label for="key-user">Account</label><select class="adm-input" id="key-user">' +
+      '<option value="">Naya account banao</option>' + (A.keyUsers || []).map(function (u) {
+        return '<option value="' + esc(u.id) + '">@' + esc(u.username) + (u.is_admin ? ' (admin)' : '') + '</option>';
+      }).join('') + '</select></div>' +
+      '<div class="adm-seg"><button class="on" data-adm="key-mode" data-k="random">Random key</button>' +
+      '<button data-adm="key-mode" data-k="own">Your own key</button></div>' +
+      '<div class="adm-field" id="key-own-box" hidden><label for="key-own">Your own key</label>' +
+      '<input class="adm-input" id="key-own" maxlength="64" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Kam se kam 5 letters ya numbers"></div>' +
+      '<p class="adm-key-err" id="key-err" role="alert" hidden></p>' +
+      '<button class="adm-primary" data-adm="key-save">Save</button>' +
+      '<button class="adm-plain" data-adm="close-sheet">Cancel</button>');
+  }
+  function keyError(msg) {
+    var el = document.getElementById('key-err');
+    if (el) { el.textContent = msg; el.hidden = false; } else CG.toast(msg);
+  }
+  function saveKey(btn) {
+    var name = document.getElementById('key-name').value.trim(), own = document.getElementById('key-own').value.trim();
+    if (!name) return keyError('Name likho.');
+    if (A.keyMode === 'own' && !own) return keyError('Apni key likho.');
+    var body = {name:name}, uid = document.getElementById('key-user').value;
+    if (uid) body.user_id = uid;
+    if (A.keyMode === 'own') body.key = own;
+    btn.disabled = true; btn.textContent = 'Save ho rahi hai…';
+    CG.api('/admin/keys', {method:'POST', body:body}).then(function (j) {
+      A.keys = [j.item].concat(A.keys || []); paintKeys(); showKey(j.item, j.key, true);
+      loadKeys();
+    }).catch(function (e) { btn.disabled = false; btn.textContent = 'Save'; keyError(e.message || 'Key save nahi hui'); });
+  }
+  function showKey(x, key, fresh) {
+    A._keyText = key;
+    sheet('<h2>' + (fresh ? 'Key ban gayi' : 'Key') + '</h2><p class="adm-sheet-p">' + esc(x.name) + ' · @' + esc(x.username) + '</p>' +
+      '<div class="adm-key-text">' + esc(key) + '</div>' +
+      '<button class="adm-primary" data-adm="key-copy">Copy key</button>' +
+      '<button class="adm-plain" data-adm="close-sheet">Band karo</button>');
+  }
+  function keySheet(x) {
+    A._sheetKey = x.id;
+    sheet('<div class="adm-sheet-head"><img src="' + esc(CG.avatarOf(x.username, x.avatar_url)) + '" alt="">' +
+      '<div><b>' + esc(x.name) + (x.is_banned ? '<span class="adm-badge red">Banned</span>' : '') + '</b>' +
+      '<small>@' + esc(x.username) + ' · key ' + esc(x.key_hint) + '</small>' +
+      '<small>Bani ' + dateText(x.created_at) + '</small></div></div>' +
+      actionRow('key-reveal', 'admKey', 'Key dekho / copy karo', '') +
+      actionRow('key-ban', 'admBan', x.is_banned ? 'Ban hatao' : 'Key ban karo',
+        x.is_banned ? 'Ye key phir se chalegi' : 'Is key se khuli app foran band ho jayegi') +
+      actionRow('key-remove', 'trash', 'Key remove karo', 'Key hamesha ke liye khatam, account aur posts rehte hain', 'danger') +
+      '<button class="adm-plain" data-adm="close-sheet">Band karo</button>');
+  }
+  function banKey(x, on) {
+    CG.api('/admin/keys/' + encodeURIComponent(x.id), {method:'PATCH', body:{is_banned:on}}).then(function (j) {
+      A.keys = A.keys.map(function (y) { return y.id === x.id ? j.item : y; });
+      paintKeys(); CG.closeOverlay(); CG.toast(on ? 'Key ban ho gayi' : 'Ban hat gaya');
+    }).catch(function (e) { CG.closeOverlay(); CG.toast(e.message || 'Nahi hua'); });
+  }
+  function keyAction(act, b) {
+    if (act === 'key-new') { keyForm(); return; }
+    if (act === 'key') { var k = findKey(b.dataset.id); if (k) keySheet(k); return; }
+    if (act === 'key-save') { saveKey(b); return; }
+    if (act === 'key-mode') {
+      A.keyMode = b.dataset.k;
+      b.parentNode.querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === b); });
+      document.getElementById('key-own-box').hidden = A.keyMode !== 'own';
+      return;
+    }
+    if (act === 'key-copy') {
+      (navigator.clipboard ? navigator.clipboard.writeText(A._keyText) : Promise.reject())
+        .then(function () { CG.toast('Key copy ho gayi'); })
+        .catch(function () { CG.toast('Copy nahi hui — key ko daba kar select karo'); });
+      return;
+    }
+    var x = findKey(A._sheetKey); if (!x) return;
+    if (act === 'key-reveal')
+      CG.api('/admin/keys/' + encodeURIComponent(x.id) + '/reveal').then(function (j) { showKey(x, j.key); })
+        .catch(function (e) { CG.toast(e.message || 'Key nahi khuli'); });
+    else if (act === 'key-ban' && x.is_banned) banKey(x, false);
+    else if (act === 'key-ban')
+      confirmSheet('Key ban karo?', '<b>' + esc(x.name) + '</b> foran app se bahar ho jayega. Ban kabhi bhi hata sakte ho.',
+        'Ban karo', true, function () { banKey(x, true); });
+    else if (act === 'key-remove')
+      confirmSheet('Key remove karo?', '<b>' + esc(x.name) + '</b> ki key hamesha ke liye khatam. Account aur posts rehte hain.',
+        'Remove karo', true, function (btn) {
+          btn.disabled = true;
+          CG.api('/admin/keys/' + encodeURIComponent(x.id), {method:'DELETE'}).then(function () {
+            A.keys = A.keys.filter(function (y) { return y.id !== x.id; });
+            paintKeys(); CG.closeOverlay(); CG.toast('Key remove ho gayi');
+          }).catch(function (e) { CG.closeOverlay(); CG.toast(e.message || 'Remove nahi hui'); });
+        });
   }
 
   /* ---- Users ---- */
@@ -1061,16 +1182,6 @@
          'Notifications page ke upar jo naam likha aata hai.', {req:1}]]},
       {h:'Announcement bhejo', custom:'announce'}]},
 
-    signup: {sub:'Signup / naya account — naye accounts khule hain ya nahi, aur account banne ke foran baad kya poocha jaye. Login / signup ki chhoti lines Branding page par hain.',
-      sections:[
-      {h:'Naya account', items:[
-        ['t', 'registration_open', 'Naye accounts (registration)',
-         'On = koi bhi naya account bana sakta hai. Off = sirf purane accounts login karenge.'],
-        ['t', 'signup_show_bio', 'Bio poochna',
-         'Account banne ke foran baad bio wala box. Off = sirf photo poochi jayegi; bio baad mein Edit profile se likhi ja sakegi.'],
-        ['t', 'signup_show_optional_fields', 'Optional age / gender / country',
-         'Signup par wo optional sawal jo sirf majmooi insights ke liye hain. Off = signup par nahi pooche jayenge; Edit profile mein hamesha rehenge.']]}]},
-
     settings: {sub:'Sirf general cheezein yahan hain. Kisi page ka control chahiye to teen-lines menu se wo page kholo.',
       sections:[
       {h:'App', save:'Maintenance message save karo',
@@ -1128,6 +1239,7 @@
     else if (act === 'retry') {
       if (k === 'dashboard') { A.dashErr = ''; loadDash(); }
       else if (k === 'users') loadUsers();
+      else if (k === 'keys') loadKeys();
       else if (k === 'content') loadContent(A.ctype);
       if (!A.dash && k === 'dashboard' && body()) paintTab(true, true);
     }
@@ -1177,6 +1289,7 @@
             }).catch(function (err) { CG.closeOverlay(); CG.toast(err.message || 'Delete nahi hua'); });
           });
     }
+    else if (act === 'key' || act.indexOf('key-') === 0) keyAction(act, b);
     else if (act === 'ctype') { A.ctype = k; paintTab(); }
     else if (act === 'content-hide' || act === 'content-delete') {
       var type = A.ctype, id = b.dataset.id;

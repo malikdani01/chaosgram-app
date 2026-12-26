@@ -85,7 +85,7 @@
       }).catch(function () {
         CG.setTokens(null);
         if (CG.clearCache) CG.clearCache();   /* session over = saved data goes too */
-        if (CG.showAuth) CG.showAuth('login', 'Your session ended. Please log in again.');
+        if (CG.showAuth) CG.showAuth('login', 'You were logged out. Enter your key again.');
         throw {status:401, message:'Session expired'};
       });
     });

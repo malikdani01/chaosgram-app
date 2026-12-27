@@ -1261,3 +1261,36 @@ input::placeholder,textarea::placeholder{color:#737373}
 .ins-editing .ins-card{height:auto;gap:4px}
 .ins-chart-edit{overflow:visible}
 .ins-editing .ins-list-ed,.ins-editing .ins-pts,.ins-editing .ins-pt-btns,.ins-editing .ins-labs,.ins-editing .ins-ed-hint{margin-left:0;margin-right:0}
+
+/* ---------- Your dashboard: editor mode (2026-12-27) ---------- */
+.db-save{height:32px;padding:0 15px;margin-left:12px;border-radius:9px;background:#0095f6;color:#fff;font-size:14px;font-weight:600}
+.db-save[hidden],#db-info[hidden]{display:none}
+.db-save:disabled{opacity:.6}
+.db-in{width:100%;min-width:0;font:inherit;letter-spacing:inherit;color:inherit;background:#fff;border:1px solid #c9c9c9;border-radius:6px;padding:0 5px;height:24px;outline:none}
+.db-in:focus{border-color:#0095f6}
+.db-num .db-in{height:27px}
+.db-pct .db-in{height:21px}
+.db-editing .db-pct{overflow:visible}
+.db-editing .db-mcard{padding-top:9px;height:92px}
+.db-editing .db-views{height:auto;min-height:190px}
+.db-editing .db-right .db-card{height:92px;padding-bottom:8px}
+.db-dates .db-in,.db-xlabels .db-in{width:64px;height:21px;padding:0 3px;text-align:center}
+.db-editing .db-xlabels{gap:4px}
+.db-editing svg[data-drag]{touch-action:none;cursor:ns-resize;overflow:visible}
+.db-pts{display:flex;gap:7px;overflow-x:auto;padding:12px 18.5px 2px 14.5px;scrollbar-width:none}
+.db-pts::-webkit-scrollbar{display:none}
+.db-pts label{flex:none;width:58px;font-size:11px;line-height:13px;color:#444}
+.db-pts .db-in{margin-top:4px;height:30px;font-size:13px;color:#000}
+.db-bar-in{display:flex;gap:5px;flex:none;align-items:center}
+.db-bar-in .db-in{width:58px;height:30px;font-size:13px;text-align:right}
+.db-bar-ed .db-bar-lab{margin-bottom:3px}
+.db-in-l{height:30px;font-size:13px;max-width:210px}
+.db-del{width:30px;height:30px;display:flex;align-items:center;justify-content:center;color:#737373}
+.db-add{height:36px;font-size:13px;font-weight:600;color:#0095f6}
+.db-act b .db-in{width:84px;height:32px;text-align:right}
+.db-abar .db-in{height:28px;padding:0 1px;text-align:center;font-size:12px}
+.db-reset{display:block;margin:26px 14.5px 0;height:40px;color:#737373;font-size:13px;text-decoration:underline}
+.db-del{font-size:20px;line-height:1}
+/* room under a flat graph, so a finger on the line does not hit the dates */
+.db-editing .db-xlabels{margin-top:26px}
+.db-editing .db-chart{margin-bottom:24px}

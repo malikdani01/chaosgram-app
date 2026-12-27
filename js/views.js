@@ -383,10 +383,11 @@ CG.loadDashboard = function () {
 CG.openDashboard = function () {
   var days = 30, tab = 'home', data = null;
   var o = CG.openOverlay('<div class="full db-full">' +
-    '<div class="db-head"><button class="icon-btn" data-act="close" aria-label="Back">' + CG.icon('backD', 29, 1.45) + '</button>' +
+    '<div class="db-head"><button class="icon-btn" id="db-back" aria-label="Back">' + CG.icon('backD', 29, 1.45) + '</button>' +
       '<div class="db-title">' + CG.esc(CG.txt('profile_dashboard_text', 'Your dashboard')) + '</div><span class="sp"></span>' +
       '<button class="icon-btn" id="db-share" aria-label="Share">' + CG.icon('share', 26, 1.6) + '</button>' +
-      '<button class="icon-btn" id="db-info" aria-label="About these numbers">' + CG.icon('info', 24.5, 1.7) + '</button></div>' +
+      '<button class="icon-btn" id="db-info" aria-label="Edit dashboard">' + CG.icon('info', 24.5, 1.7) + '</button>' +
+      '<button class="db-save" id="db-save" hidden>Save</button></div>' +
     '<div class="db-tabs" id="db-tabs">' + [['home','Home'],['performance','Performance'],['content','Content'],['audience','Audience']]
       .filter(function (t) {
         return t[0] === 'home' ||
@@ -397,6 +398,36 @@ CG.openDashboard = function () {
         return '<button data-dbtab="' + t[0] + '"' + (t[0] === 'home' ? ' class="on"' : '') + '>' + t[1] + '</button>'; }).join('') + '</div>' +
     '<div class="scroll db-scroll" id="db-body"></div></div>');
   var body = o.querySelector('#db-body');
+  /* ---- Editor mode (2026-12-27) ----
+     Info opens it, Save takes its place. E holds only what was typed; a field
+     left alone keeps following the tracked number, an emptied one goes back
+     to it. Saved per period (7/30/90) by PUT /me/dashboard/custom. */
+  var edit = false, dirty = false, saving = false, E = {};
+  function has(k) { return E[k] !== undefined && E[k] !== null && E[k] !== ''; }
+  function parseNum(v) {   /* 5800, 5,800, 5.8K / 5.8T (thousand), 1.2M */
+    var m = String(v).trim().replace(/,/g, '').match(/^([+-]?\d*\.?\d+)\s*([KTMB])?$/i);
+    if (!m) return NaN;
+    return Math.round(+m[1] * ({K:1e3, T:1e3, M:1e6, B:1e9}[(m[2] || '').toUpperCase()] || 1) * 100) / 100;
+  }
+  function num(k, live) { if (!has(k)) return +live || 0; var n = parseNum(E[k]); return isNaN(n) ? 0 : n; }
+  function inp(attrs, value, label, cls) {
+    return '<input class="db-in ' + (cls || '') + '" ' + attrs + ' value="' + CG.esc(String(value == null ? '' : value)) +
+      '" aria-label="' + CG.esc(label) + '" autocomplete="off">';
+  }
+  function numF(k, live, label, fmt) {
+    return edit ? inp('data-k="' + k + '" data-num inputmode="text"', has(k) ? E[k] : (+live || 0), label) : CG.esc((fmt || CG.fmt)(num(k, live)));
+  }
+  function textF(k, live, label, cls) {
+    return edit ? inp('data-k="' + k + '" maxlength="40"', has(k) ? E[k] : live, label, cls) : CG.esc(has(k) ? E[k] : live);
+  }
+  function seriesOf(key, live) { return Array.isArray(E['s_' + key]) ? E['s_' + key] : (live || []).map(function (x) { return x[key] || 0; }); }
+  function editSeries(key) {
+    if (!Array.isArray(E['s_' + key])) {
+      var pp = (data && data.period) || {}, aud = /^(followers|net|follows|unfollows)$/.test(key);
+      E['s_' + key] = seriesOf(key, aud ? (pp.audience || {}).daily : pp.daily).slice();
+    }
+    return E['s_' + key];
+  }
   function dateText(iso) {
     if (!iso) return '';
     var d = new Date(iso + 'T00:00:00Z');
@@ -407,16 +438,23 @@ CG.openDashboard = function () {
     var v = (now - before) / before * 100;
     return (v > 0 ? '+' : '') + v.toFixed(1).replace(/\.0$/, '') + '% vs ' + dateText(vs);
   }
+  /* one scale for drawing and for dragging */
+  function scaleOf(vals, H, pad, narrow) {
+    var max = Math.max.apply(null, vals.concat([0])), min = Math.min.apply(null, vals.concat([max])), top = max || 1, bot = Math.min(0, min);
+    if (narrow && max > 0) { var p = Math.max(1, (max - min) * .7, max * .02); top = max + p; bot = Math.max(0, min - p); }
+    return {top:top, bot:bot, H:H, pad:pad};
+  }
+  function pointsOf(vals, W, S) {
+    return vals.map(function (v, i) {
+      return [vals.length > 1 ? i * (W - 2) / (vals.length - 1) + 1 : W / 2,
+              S.H - S.pad - (v - S.bot) / ((S.top - S.bot) || 1) * (S.H - S.pad - 4)];
+    });
+  }
+  function lineOf(pts) { return pts.map(function (p) { return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' '); }
   function chart(daily) {
-    var W = 166, H = 77, max = 0;
-    daily.forEach(function (x) { max = Math.max(max, x.views); });
-    var pts = daily.map(function (x, i) {
-      var px = daily.length > 1 ? i * (W - 2) / (daily.length - 1) + 1 : W / 2;
-      var py = max ? H - 3 - x.views / max * (H - 10) : H - 3;
-      return px.toFixed(1) + ',' + py.toFixed(1);
-    }).join(' ');
-    return '<svg class="db-chart" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true">' +
-      '<polyline points="' + pts + '" fill="none" stroke="#cc39cf" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>';
+    var W = 166, H = 77, vals = seriesOf('views', daily), S = scaleOf(vals, H, 3);
+    return '<svg class="db-chart"' + (edit ? ' data-drag="views"' : '') + ' viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true">' +
+      '<polyline points="' + lineOf(pointsOf(vals, W, S)) + '" fill="none" stroke="#cc39cf" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>';
   }
   var TOOLS = [
     ['status','Account Status','<span class="db-green">' + CG.icon('checkF', 17.5, 1.8) + '</span>'],
@@ -435,23 +473,26 @@ CG.openDashboard = function () {
      buckets. Every number comes from /me/dashboard; live videos, bio and
      business taps have no system yet and read 0, demographics under 3
      people read "Not enough data yet". */
-  var metric = 'views', inter = 'all', sort = 'latest', cFilter = 'all', loc = 'countries', audCard = 'followers', actDay = new Date().getDay();
+  var metric = 'views', inter = 'all', sort = 'latest', cDays = 0, cFilter = 'all', loc = 'countries', audCard = 'followers', actDay = new Date().getDay();
   function headRow(title, filter) {
     return '<div class="db-sum-head">' + (filter
       ? '<button class="db-hbtn" id="db-filter">' + title + ' ' + CG.icon('chevP', 13, 2.4) + '</button><span class="sp" style="flex:1"></span>'
       : '<h2>' + title + '</h2>') +
-      '<button id="db-days">' + days + ' days ' + CG.icon('chevP', 13, 2.4) + '</button></div>';
+      '<button id="db-days">' + (tab === 'content' ? (cDays ? cDays + ' days' : 'All time') : days + ' days') + ' ' + CG.icon('chevP', 13, 2.4) + '</button></div>';
   }
   function bindDays() {
     var el = body.querySelector('#db-days'); if (!el) return;
     el.onclick = function () {
-      var layer = CG.sheet('<h2>Time period</h2>' + [7, 30, 90].map(function (n) {
-        return '<button class="menu-row" data-dbdays="' + n + '"><span style="flex:1">Last ' + n + ' days</span>' +
-               (n === days ? CG.icon('check', 20, 2) : '') + '</button>'; }).join(''));
+      var content = tab === 'content', cur = content ? cDays : days;
+      if (!content && dirty) { CG.toast('Pehle Save karo, phir period badlo'); return; }
+      var layer = CG.sheet('<h2>Time period</h2>' + (content ? [0, 7, 30, 90] : [7, 30, 90]).map(function (n) {
+        return '<button class="menu-row" data-dbdays="' + n + '"><span style="flex:1">' + (n ? 'Last ' + n + ' days' : 'All time') + '</span>' +
+               (n === cur ? CG.icon('check', 20, 2) : '') + '</button>'; }).join(''));
       layer.addEventListener('click', function (e) {
         var b = e.target.closest('[data-dbdays]'); if (!b) return;
-        days = +b.dataset.dbdays; data = null;
         if (layer.classList.contains('sheet-layer')) layer.remove();
+        if (content) { cDays = +b.dataset.dbdays; paint(); return; }   /* the list is already here: no reload */
+        days = +b.dataset.dbdays; data = null; E = {};
         paint(); load();
       });
     };
@@ -462,7 +503,7 @@ CG.openDashboard = function () {
     body.querySelectorAll('[data-dbinfo]').forEach(function (b) {
       b.onclick = function () {
         CG.sheet('<h2>' + CG.esc(b.dataset.dbinfo) + '</h2><p class="sheet-note" style="margin-top:0;line-height:1.65">' +
-          'Ye tumhare asal Chaosgram numbers hain. View tracking 20 Dec 2026 se, story views, shares aur unfollows ki tracking 21 Dec 2026 se shuru hui, is liye us se pehle ka hissa khali hoga. Live videos, bio link aur business address ka system abhi nahi hai, wo 0 rahenge. Gender, age, city aur country sirf tab dikhte hain jab kam az kam 3 followers ne khud bataya ho.' + '</p>' +
+          (Object.keys(E).length ? 'Is period ke kuch numbers tumne khud edit kiye hain. Baqi asal Chaosgram numbers hain. View' : 'Ye tumhare asal Chaosgram numbers hain. View') + ' tracking 20 Dec 2026 se, story views, shares aur unfollows ki tracking 21 Dec 2026 se shuru hui, is liye us se pehle ka hissa khali hoga. Live videos, bio link aur business address ka system abhi nahi hai, wo 0 rahenge. Gender, age, city aur country sirf tab dikhte hain jab kam az kam 3 followers ne khud bataya ho.' + '</p>' +
           '<button class="ghost" data-act="close">Theek hai</button>');
       };
     });
@@ -470,70 +511,86 @@ CG.openDashboard = function () {
   function legend(a, b) {
     return '<div class="db-legend"><span><i class="m"></i>' + a + '</span><span><i class="l"></i>' + b + '</span></div>';
   }
+  /* rows: [label, magenta, light, text, fields]; fields = the inputs shown in editor mode */
   function stacked(rows, fmt, scale) { /* percent bars use scale 100, as in the reference */
     var max = scale || 0; if (!scale) rows.forEach(function (r) { max = Math.max(max, r[1] + r[2]); });
     return rows.map(function (r) {
-      var w = function (v) { return max ? (v / max * 100).toFixed(2) : 0; };
-      return '<div class="db-bar"><span class="db-bar-lab">' + CG.esc(r[0]) + '</span>' +
+      var w = function (v) { return max ? Math.min(100, v / max * 100).toFixed(2) : 0; };
+      return '<div class="db-bar' + (edit && r[4] ? ' db-bar-ed' : '') + '"><span class="db-bar-lab">' + (edit && r[5] ? r[5] : CG.esc(r[0])) + '</span>' +
         '<div class="db-bar-line"><div class="db-track">' +
           (r[1] ? '<i class="m" style="width:' + w(r[1]) + '%"></i>' : '') +
           (r[2] ? '<i class="l" style="width:' + w(r[2]) + '%"></i>' : '') +
-        '</div><b>' + CG.esc(r[3] != null ? r[3] : fmt(r[1] + r[2])) + '</b></div></div>';
+        '</div>' + (edit && r[4] ? '<span class="db-bar-in">' + r[4] + '</span>' : '<b>' + CG.esc(r[3] != null ? r[3] : fmt(r[1] + r[2])) + '</b>') + '</div></div>';
     }).join('');
   }
   function bigChart(daily, key, p, narrow) {
-    var vals = daily.map(function (x) { return x[key] || 0; });
-    var max = Math.max.apply(null, vals.concat([0])), min = Math.min.apply(null, vals.concat([max]));
-    var top, bot;
-    if (narrow && max > 0) { var pad = Math.max(1, (max - min) * .7, max * .02); top = max + pad; bot = Math.max(0, min - pad); }
-    else { top = max || 1; bot = Math.min(0, min); }
-    var W = 318, H = 119;
-    var pts = vals.map(function (v, i) {
-      var x = vals.length > 1 ? i * (W - 2) / (vals.length - 1) + 1 : W / 2;
-      var y = H - 2 - (v - bot) / ((top - bot) || 1) * (H - 6);
-      return x.toFixed(1) + ',' + y.toFixed(1);
-    }).join(' ');
+    var vals = seriesOf(key, daily), W = 318, H = 119, S = scaleOf(vals, H, 2, narrow);
+    var top = S.top, bot = S.bot, pts = pointsOf(vals, W, S);
     var mid = daily[Math.floor(daily.length / 2)];
     return '<div class="db-bigchart"><div class="db-ylabels"><span>' + CG.compact(Math.round(top)) + '</span>' +
       (narrow ? '' : '<span>' + CG.compact(Math.round((top + bot) / 2)) + '</span>') +
       '<span>' + CG.compact(Math.round(bot)) + '</span></div>' +
-      '<div class="db-plot"><svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true">' +
+      '<div class="db-plot"><svg' + (edit ? ' data-drag="' + key + '"' + (narrow ? ' data-narrow="1"' : '') : '') + ' viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true">' +
       '<line x1="0" y1="2" x2="' + W + '" y2="2" stroke="#e6e6e6"/>' + (narrow ? '' : '<line x1="0" y1="' + (H / 2) + '" x2="' + W + '" y2="' + (H / 2) + '" stroke="#eeeeee"/>') +
       '<line x1="0" y1="' + (H - 2) + '" x2="' + W + '" y2="' + (H - 2) + '" stroke="#e6e6e6"/>' +
-      '<polyline points="' + pts + '" fill="none" stroke="#cc39cf" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>' +
-      '<div class="db-xlabels"><span>' + dateText(p.start_date) + '</span><span>' + (mid ? dateText(mid.date) : '') + '</span><span>' + dateText(p.end_date) + '</span></div></div></div>';
+      '<polyline points="' + lineOf(pts) + '" fill="none" stroke="#cc39cf" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>' +
+      (edit && vals.length <= 31 ? pts.map(function (q) { return '<circle cx="' + q[0].toFixed(1) + '" cy="' + q[1].toFixed(1) + '" r="3" fill="#fff" stroke="#cc39cf" stroke-width="1.6"/>'; }).join('') : '') + '</svg>' +
+      '<div class="db-xlabels"><span>' + textF('date_start', dateText(p.start_date), 'Start date') + '</span><span>' + textF('date_mid', mid ? dateText(mid.date) : '', 'Middle date') +
+      '</span><span>' + textF('date_end', dateText(p.end_date), 'End date') + '</span></div></div></div>' +
+      (edit ? '<div class="db-pts">' + vals.map(function (v, i) {
+        var lab = daily[i] ? dateText(daily[i].date) : String(i + 1);
+        return '<label><span>' + lab + '</span>' + inp('data-s="' + key + '" data-i="' + i + '" inputmode="text"', v, 'Graph ' + lab) + '</label>'; }).join('') + '</div>' : '');
   }
-  function metricCards(cards, selected, attr) {
+  function metricCards(cards, selected, attr) {   /* div in editor mode: inputs cannot live inside a button */
+    var T = edit ? 'div' : 'button';
     return '<div class="db-mcards">' + cards.map(function (c) {
-      return '<button class="db-card db-mcard' + (c[0] === selected ? ' on' : '') + '" data-' + attr + '="' + c[0] + '">' +
+      return '<' + T + ' class="db-card db-mcard' + (c[0] === selected ? ' on' : '') + '" data-' + attr + '="' + c[0] + '">' +
         '<span class="db-lab">' + c[1] + '</span><b class="db-num">' + c[2] + '</b>' +
-        (c[3] ? '<span class="db-pct">' + CG.esc(c[3]) + '</span>' : '') + '</button>';
+        (c[3] ? '<span class="db-pct">' + c[3] + '</span>' : '') + '</' + T + '>';
     }).join('') + '</div>';
   }
+  /* picking a card swaps only the chart, so typing and scroll stay put */
+  function bindCards(attr, pick, draw) {
+    body.querySelectorAll('[data-' + attr + ']').forEach(function (b) {
+      b.onclick = function () {
+        var k = b.getAttribute('data-' + attr); if (b.classList.contains('on')) return;
+        pick(k);
+        body.querySelectorAll('[data-' + attr + ']').forEach(function (x) { x.classList.toggle('on', x === b); });
+        body.querySelector('#db-chartbox').innerHTML = draw();
+      };
+    });
+  }
+  function drawChart() {
+    var p = data.period || {}, a = p.audience || {};
+    return tab === 'audience' ? bigChart(a.daily || [], audCard, p, audCard === 'followers') : bigChart(p.daily || [], metric, p);
+  }
+  function resetRow() { return edit ? '<button class="db-reset" id="db-reset">Is period ko asal numbers par wapas lao</button>' : ''; }
   function paintPerformance(p) {
     var m = p.metrics || {};
     var cards = [['views','Views'],['viewers','Viewers'],['follower_views','Follower views'],['non_follower_views','Non-follower views']]
-      .map(function (c) { return [c[0], c[1], CG.fmt(m[c[0]] || 0), pct(m[c[0]] || 0, m[c[0] + '_prev'] || 0, p.vs_date)]; });
+      .map(function (c) { return [c[0], c[1], numF(c[0], m[c[0]], c[1]),
+        textF('pct_' + c[0], pct(num(c[0], m[c[0]]), m[c[0] + '_prev'] || 0, p.vs_date), c[1] + ' change')]; });
     var types = [['Stories','story'],['Posts','post'],['Reels','reel'],['Live videos','live']];
-    var barRows = function (obj) { return types.map(function (t) { var x = (obj || {})[t[1]] || {};
-      return [t[0], x.followers || 0, x.non_followers || 0]; }); };
+    var barRows = function (obj, pre) { return types.map(function (t) { var x = (obj || {})[t[1]] || {}, k = pre + '_' + t[1];
+      return [t[0], num(k + '_f', x.followers), num(k + '_n', x.non_followers), null,
+        edit ? numF(k + '_f', x.followers, t[0] + ' followers') + numF(k + '_n', x.non_followers, t[0] + ' non-followers') : '']; }); };
     var pills = [['all','All',''],['likes','Likes','heart'],['comments','Comments','comment'],['reposts','Reposts','repost'],['shares','Shares','send'],['saves','Saves','bookmark']];
     var act = p.profile_activity || {};
     body.innerHTML = headRow('All content') + metricCards(cards, metric, 'metric') +
-      bigChart(p.daily || [], metric, p) + '<div class="db-band"></div>' +
+      '<div id="db-chartbox">' + drawChart() + '</div><div class="db-band"></div>' +
       '<div class="db-sec">' + secH('Views by content type') + legend('Followers', 'Non-followers') +
-        stacked(barRows(p.views_by_type), CG.compact) + '</div>' +
+        stacked(barRows(p.views_by_type, 'vt'), CG.compact) + '</div>' +
       '<div class="db-sec">' + secH('Interactions by content type') +
         '<div class="db-pills db-pills-perf">' + pills.map(function (x) {
           return '<button data-inter="' + x[0] + '"' + (x[0] === inter ? ' class="on"' : '') + '>' +
                  (x[2] ? CG.icon(x[2], 16, 1.7) : '') + x[1] + '</button>'; }).join('') + '</div>' +
-        legend('Followers', 'Non-followers') + stacked(barRows((p.interactions || {})[inter]), CG.compact) + '</div>' +
+        legend('Followers', 'Non-followers') + stacked(barRows((p.interactions || {})[inter], 'in_' + inter), CG.compact) + '</div>' +
       '<div class="db-sec">' + secH('Profile activity') +
-        [['person','Profile visits',act.profile_visits],['extLink','Bio link taps',act.bio_link_taps],['shop','Business address taps',act.business_address_taps]]
-        .map(function (r) { return '<div class="db-act"><span class="db-act-ic">' + CG.icon(r[0], 26, 1.6) + '</span><span>' + r[1] + '</span><b>' + CG.fmt(r[2] || 0) + '</b></div>'; }).join('') +
-      '</div><div class="db-end"></div>';
+        [['person','Profile visits',act.profile_visits,'profile_visits'],['extLink','Bio link taps',act.bio_link_taps,'bio_link_taps'],['shop','Business address taps',act.business_address_taps,'business_address_taps']]
+        .map(function (r) { return '<div class="db-act"><span class="db-act-ic">' + CG.icon(r[0], 26, 1.6) + '</span><span>' + r[1] + '</span><b>' + numF(r[3], r[2], r[1]) + '</b></div>'; }).join('') +
+      '</div>' + resetRow() + '<div class="db-end"></div>';
     bindDays(); bindInfo();
-    body.querySelectorAll('[data-metric]').forEach(function (b) { b.onclick = function () { metric = b.dataset.metric; paint(); }; });
+    bindCards('metric', function (k) { metric = k; }, drawChart);
     body.querySelectorAll('[data-inter]').forEach(function (b) { b.onclick = function () { inter = b.dataset.inter; paint(); }; });
   }
   function paintContent(p) {
@@ -541,7 +598,8 @@ CG.openDashboard = function () {
                  ['comments','Comments'],['reposts','Reposts'],['shares','Shares'],['saves','Saves']];
     var label = sort === 'latest' ? 'Views' : (sorts.filter(function (x) { return x[0] === sort; })[0] || [])[1];
     var key = sort === 'latest' ? 'views' : sort;
-    var items = (data.content || []).filter(function (x) { return cFilter === 'all' || x.kind === cFilter; }).slice();
+    var items = (data.content || []).filter(function (x) { return (cFilter === 'all' || x.kind === cFilter) &&
+      (!cDays || Date.now() - new Date(x.created_at).getTime() < cDays * 864e5); });
     if (sort !== 'latest') items.sort(function (a, b) { return (b[key] || 0) - (a[key] || 0); });
     var title = cFilter === 'all' ? 'All content' : cFilter === 'post' ? 'Posts' : 'Reels';
     body.innerHTML = headRow(title, true) +
@@ -551,7 +609,7 @@ CG.openDashboard = function () {
           var src = CG.mediaURL(x.media_url);
           if (!CG.items[x.id]) CG.items[x.id] = {id:x.id, kind:x.kind, mediaType:x.media_type, src:src, user:CG.ME,
             caption:x.caption || '', likes:x.likes, comments:x.comments, reposts:x.reposts, shares:x.shares, created_at:x.created_at};
-          var thumb = CG.thumbURL(src, x.media_type === 'video');
+          var thumb = x.thumbnail_url ? CG.thumbURL(CG.mediaURL(x.thumbnail_url), false) : CG.thumbURL(src, x.media_type === 'video');
           return '<button class="db-crow" data-crow="' + x.id + '">' +
             '<span class="db-thumb">' + (thumb ? '<img src="' + CG.esc(thumb) + '" alt="" loading="lazy">' : '') +
               (x.kind === 'reel' ? '<span class="db-thumb-ic" aria-hidden="true"></span>' : '') + '</span>' +
@@ -561,7 +619,7 @@ CG.openDashboard = function () {
               '<i></i>' + CG.icon('send', 16, 1.6) + CG.compact(x.shares || 0) + '</span></span>' +
             '<span class="db-cright"><b>' + CG.compact(x[key] || 0) + '</b><span>' + label + '</span></span></button>';
         }).join('')
-        : CG.empty('No content in this period', 'Is period mein koi post ya reel share nahi hui.')) +
+        : CG.empty('No content in this period', cDays ? 'Is period mein koi post ya reel share nahi hui.' : 'Account clone karo ya post karo, videos yahan khud aa jayengi.')) +
       '<div class="db-end"></div>';
     bindDays();
     body.querySelector('#db-filter').onclick = function () {
@@ -578,29 +636,55 @@ CG.openDashboard = function () {
     body.querySelectorAll('[data-sort]').forEach(function (b) { b.onclick = function () { sort = b.dataset.sort; paint(); }; });
     body.querySelectorAll('[data-crow]').forEach(function (b) { b.onclick = function () { CG.openInsights(b.dataset.crow); }; });
   }
+  /* the rows a list shows now: typed ones, else the tracked ones */
+  function listOf(key) {
+    if (Array.isArray(E[key])) return E[key];
+    var a = ((data && data.period) || {}).audience || {}, r1 = function (n) { return Math.round((n || 0) * 10) / 10; };
+    if (key === 'gender') { var g = a.gender || {}, ok = g.sample >= 3;
+      return [{label:'Women', value:ok ? r1(g.women) : ''}, {label:'Men', value:ok ? r1(g.men) : ''}]; }
+    if (key === 'age') { var it = (a.age || {}).items || [];
+      return it.length ? it.map(function (x) { return {label:x.label, women:r1(x.women), men:r1(x.men)}; })
+        : ['13-17','18-24','25-34','35-44','45-54','55-64','65+'].map(function (l) { return {label:l, women:'', men:''}; }); }
+    return ((a[key] || {}).items || []).map(function (x) { return {label:key === 'languages' ? langName(x.name) : x.name, value:r1(x.percent)}; });
+  }
+  function langName(t) {
+    try { return new Intl.DisplayNames(['en'], {type:'language'}).of(String(t).split('-')[0]) || t; } catch (e) { return t; }
+  }
   function paintAudience(p) {
     var a = p.audience || {};
     var signed = function (n) { return (n > 0 ? '+' : n < 0 ? '-' : '') + CG.fmt(Math.abs(n || 0)); };
     var cards = [
-      ['followers','Followers', CG.fmt(p.followers || 0), pct(p.followers || 0, p.followers_at_start || 0, p.vs_date)],
-      ['net','Net followers', signed(a.net || 0), ''],
-      ['follows','Follows', signed(a.follows || 0), ''],
-      ['unfollows','Unfollows', a.unfollows ? '-' + CG.fmt(a.unfollows) : '0', '']];
+      ['followers','Followers', numF('followers', p.followers, 'Followers'), textF('pct_followers', pct(num('followers', p.followers), p.followers_at_start || 0, p.vs_date), 'Followers change')],
+      ['net','Net followers', numF('net', a.net, 'Net followers', signed), ''],
+      ['follows','Follows', numF('follows', a.follows, 'Follows', signed), ''],
+      ['unfollows','Unfollows', numF('unfollows', a.unfollows, 'Unfollows', function (n) { return n ? '-' + CG.fmt(n) : '0'; }), '']];
     var nodata = '<p class="db-nodata">Not enough data yet</p>';
-    /* fixed labels, blank values, until there is real data */
-    var blank = function (l) { return stacked(l.map(function (x) { return [x, 0, 0, '--']; }), CG.compact, 100); };
     var pctText = function (v) { return v.toFixed(1) + '%'; };
-    var g = a.gender || {}, age = a.age || {};
-    var langName = function (t) {
-      try { return new Intl.DisplayNames(['en'], {type:'language'}).of(String(t).split('-')[0]) || t; } catch (e) { return t; }
+    var pn = function (v) { return v === '' || v == null ? null : +String(v).replace('%', '') || 0; };
+    var cell = function (list, i, f, v, label) { return inp('data-list="' + list + '" data-i="' + i + '" data-f="' + f + '" inputmode="decimal" placeholder="%"', v, label); };
+    /* fixed labels, blank values, until there is a real or a typed number */
+    var genderSec = function () {
+      return stacked(listOf('gender').map(function (x, i) { var v = pn(x.value);
+        return [x.label, i ? 0 : v || 0, i ? v || 0 : 0, v == null ? '--' : pctText(v), edit ? cell('gender', i, 'value', x.value, x.label + ' percent') : '']; }), CG.compact, 100);
     };
-    var topSec = function (obj, nameFn) {
-      if (!obj || !obj.items || !obj.items.length) return nodata;
-      return stacked(obj.items.map(function (x) { return [nameFn ? nameFn(x.name) : x.name, x.percent, 0, pctText(x.percent)]; }), CG.compact, 100);
+    var ageSec = function () {
+      var rows = listOf('age'), any = rows.some(function (x) { return pn(x.women) != null || pn(x.men) != null; });
+      return (any || edit ? legend('Women', 'Men') : '') + stacked(rows.map(function (x, i) { var w = pn(x.women), m = pn(x.men);
+        return [x.label, w || 0, m || 0, w == null && m == null ? '--' : pctText((w || 0) + (m || 0)),
+          edit ? cell('age', i, 'women', x.women, x.label + ' women percent') + cell('age', i, 'men', x.men, x.label + ' men percent') : '']; }), CG.compact, 100);
+    };
+    var topSec = function (key) {
+      var rows = listOf(key);
+      if (!edit && !rows.length) return nodata;
+      return stacked(rows.map(function (x, i) { var v = pn(x.value);
+        return [x.label, v || 0, 0, v == null ? '--' : pctText(v),
+          edit ? cell(key, i, 'value', x.value, 'Percent') + '<button class="db-del" data-delrow="' + key + '" data-i="' + i + '" aria-label="Remove row">' + '&times;</button>' : '',
+          edit ? inp('data-list="' + key + '" data-i="' + i + '" data-f="label" maxlength="60" placeholder="Name"', x.label, 'Name', 'db-in-l') : '']; }), CG.compact, 100) +
+        (edit ? '<button class="db-add" data-addrow="' + key + '">+ Add row</button>' : '');
     };
     var dayNames = ['Su','M','Tu','W','Th','F','Sa'], full = ['Sundays','Mondays','Tuesdays','Wednesdays','Thursdays','Fridays','Saturdays'];
     var hours = ['12a','3a','6a','9a','12p','3p','6p','9p'];
-    var active = a.active || [], today = active[actDay] || [];
+    var active = E.active || a.active || [], today = active[actDay] || [];
     var amax = Math.max.apply(null, today.concat([0]));
     var best = null;
     active.forEach(function (row, d) { (row || []).forEach(function (n, i) { if (n && (!best || n > best.n)) best = {d:d, i:i, n:n}; }); });
@@ -610,60 +694,55 @@ CG.openDashboard = function () {
     try { tzName = (new Intl.DateTimeFormat('en', {timeZoneName:'short'}).formatToParts(new Date())
       .filter(function (x) { return x.type === 'timeZoneName'; })[0] || {}).value || ''; } catch (e) {}
     body.innerHTML = headRow('All content') + metricCards(cards, audCard, 'audcard') +
-      bigChart(a.daily || [], audCard, p, audCard === 'followers') + '<div class="db-band"></div>' +
+      '<div id="db-chartbox">' + drawChart() + '</div><div class="db-band"></div>' +
       '<div class="db-sec">' + secH('Gender') +
-        (g.sample >= 3 ? stacked([['Women', g.women, 0, pctText(g.women)], ['Men', 0, g.men, pctText(g.men)]], CG.compact, 100) : blank(['Women', 'Men'])) + '</div>' +
-      '<div class="db-sec">' + secH('Age range') + (age.items && age.items.length
-        ? legend('Women', 'Men') + stacked(age.items.map(function (x) { return [x.label, x.women, x.men, pctText(x.percent)]; }), CG.compact, 100) : blank(['13-17','18-24','25-34','35-44','45-54','55-64','65+'])) + '</div>' +
+        genderSec() + '</div>' +
+      '<div class="db-sec">' + secH('Age range') + ageSec() + '</div>' +
       '<div class="db-sec">' + secH('Top locations') +
         '<div class="db-pills">' + [['countries','Countries'],['cities','Cities']].map(function (x) {
           return '<button data-loc="' + x[0] + '"' + (x[0] === loc ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join('') + '</div>' +
-        topSec(a[loc]) + '</div>' +
-      '<div class="db-sec">' + secH('Top languages') + topSec(a.languages, langName) + '</div>' +
+        topSec(loc) + '</div>' +
+      '<div class="db-sec">' + secH('Top languages') + topSec('languages') + '</div>' +
       '<div class="db-sec">' + secH('Follower active times') +
         '<p class="db-tz">Based on your current time zone' + (tzName ? ' (' + CG.esc(tzName) + ')' : '') + '</p>' +
         '<div class="db-days">' + dayNames.map(function (n, i) {
           return '<button data-actday="' + i + '"' + (i === actDay ? ' class="on"' : '') + '>' + n + '</button>'; }).join('') + '</div>' +
         '<div class="db-active">' + hours.map(function (h, i) {
           var v = today[i] || 0;
-          return '<div class="db-abar"><i style="height:' + (amax ? Math.max(2, v / amax * 100) : 2) + '%"></i><span>' + h + '</span></div>';
+          return '<div class="db-abar"><i style="height:' + (amax ? Math.max(2, v / amax * 100) : 2) + '%"></i><span>' + h + '</span>' + (edit ? inp('data-act-i="' + i + '" inputmode="numeric"', v, full[actDay] + ' ' + h) : '') + '</div>';
         }).join('') + '</div>' +
         '<div class="db-most"><b>When followers are most active</b>' +
           (best ? '<span>' + full[best.d] + '</span><span>' + range(best.i) + '</span>'
                 : '<span class="db-nodata" style="padding:4px 0 0">Not enough data yet</span>') + '</div>' +
-      '</div><div class="db-end"></div>';
+      '</div>' + resetRow() + '<div class="db-end"></div>';
     bindDays(); bindInfo();
-    body.querySelectorAll('[data-audcard]').forEach(function (b) { b.onclick = function () { audCard = b.dataset.audcard; paint(); }; });
+    bindCards('audcard', function (k) { audCard = k; }, drawChart);
     body.querySelectorAll('[data-loc]').forEach(function (b) { b.onclick = function () { loc = b.dataset.loc; paint(); }; });
     body.querySelectorAll('[data-actday]').forEach(function (b) { b.onclick = function () { actDay = +b.dataset.actday; paint(); }; });
   }
   function paint() {
+    paintHead();
     if (tab !== 'home' && data) { var pp = data.period || {};
       if (tab === 'performance') return paintPerformance(pp);
       if (tab === 'content') return paintContent(pp);
       if (tab === 'audience') return paintAudience(pp); }
     if (tab !== 'home' && !data) { body.innerHTML = '<div class="empty" style="padding:44px"><div class="spinner small"></div></div>'; return; }
-    if (false) {
-      body.innerHTML = '<div class="db-soon"><b>' + tab.charAt(0).toUpperCase() + tab.slice(1) + '</b>' +
-        '<p>Ye page jald aa raha hai. Jab is ki screenshot bhejoge, bilkul waisa hi bana dunga.</p></div>';
-      return;
-    }
     if (!data) { body.innerHTML = '<div class="empty" style="padding:44px"><div class="spinner small"></div></div>'; return; }
     var p = data.period || {};
     body.innerHTML =
       '<div class="db-sum-head db-home-head"><h2>Summary</h2><button id="db-days">' + days + ' days ' + CG.icon('chevP', 13, 2.4) + '</button></div>' +
       '<div class="db-cards">' +
         '<div class="db-card db-views"><span class="db-lab">Views</span>' +
-          '<b class="db-num">' + CG.fmt(p.views || 0) + '</b>' +
-          '<span class="db-pct">' + CG.esc(pct(p.views || 0, p.views_prev || 0, p.vs_date)) + '</span>' +
+          '<b class="db-num">' + numF('views', p.views, 'Views') + '</b>' +
+          '<span class="db-pct">' + textF('pct_views', pct(num('views', p.views), p.views_prev || 0, p.vs_date), 'Views change') + '</span>' +
           chart(p.daily || []) +
-          '<div class="db-dates"><span>' + dateText(p.start_date) + '</span><span>' + dateText(p.end_date) + '</span></div></div>' +
+          '<div class="db-dates"><span>' + textF('date_start', dateText(p.start_date), 'Start date') + '</span><span>' + textF('date_end', dateText(p.end_date), 'End date') + '</span></div></div>' +
         '<div class="db-right">' +
           '<div class="db-card"><span class="db-lab">Followers</span>' +
-            '<b class="db-num">' + CG.fmt(p.followers || 0) + '</b>' +
-            '<span class="db-pct">' + CG.esc(pct(p.followers || 0, p.followers_at_start || 0, p.vs_date)) + '</span></div>' +
+            '<b class="db-num">' + numF('followers', p.followers, 'Followers') + '</b>' +
+            '<span class="db-pct">' + textF('pct_followers', pct(num('followers', p.followers), p.followers_at_start || 0, p.vs_date), 'Followers change') + '</span></div>' +
           '<div class="db-card"><span class="db-lab">Net followers</span>' +
-            '<b class="db-num">' + (((p.audience ? p.audience.net : p.new_followers) || 0) > 0 ? '+' : '') + CG.fmt((p.audience ? p.audience.net : p.new_followers) || 0) + '</b></div>' +
+            '<b class="db-num">' + numF('net', p.audience ? p.audience.net : p.new_followers, 'Net followers', function (n) { return (n > 0 ? '+' : '') + CG.fmt(n); }) + '</b></div>' +
         '</div></div>' +
       (CG.on('yourdash_show_tools')
         ? '<div class="db-band"></div>' +
@@ -671,19 +750,9 @@ CG.openDashboard = function () {
           '<div class="db-tools">' + TOOLS.map(function (t) {
               return '<button class="db-tool" data-dbtool="' + t[0] + '"><span class="db-tool-name">' + t[1] + '</span>' +
                      '<span class="db-tool-ic">' + t[2] + '</span></button>'; }).join('') + '</div>'
-        : '') +
+        : '') + resetRow() +
       '<div class="db-end"></div>';
-    body.querySelector('#db-days').onclick = function () {
-      var layer = CG.sheet('<h2>Time period</h2>' + [7, 30, 90].map(function (n) {
-        return '<button class="menu-row" data-dbdays="' + n + '"><span style="flex:1">Last ' + n + ' days</span>' +
-               (n === days ? CG.icon('check', 20, 2) : '') + '</button>'; }).join(''));
-      layer.addEventListener('click', function (e) {
-        var b = e.target.closest('[data-dbdays]'); if (!b) return;
-        days = +b.dataset.dbdays; data = null;
-        if (layer.classList.contains('sheet-layer')) layer.remove();
-        paint(); load();
-      });
-    };
+    bindDays();
     var toolsAll = body.querySelector('#db-tools-all');
     if (toolsAll) toolsAll.onclick = function () {
       var layer = CG.sheet('<h2>Tools</h2>' + TOOLS.map(function (t) {
@@ -715,10 +784,126 @@ CG.openDashboard = function () {
       '<p class="sheet-note" style="margin-top:0">' + CG.esc(name) + ' jald aa raha hai. Abhi Chaosgram mein ye system nahi hai, is liye koi fake number ya payment nahi dikhayi jayegi. Jab is page ki screenshot bhejoge, bilkul waisa hi bana dunga.</p>' +
       '<button class="ghost" data-act="close">Theek hai</button>');
   }
+  /* ---- editor: open, type, drag, save ---- */
+  function adopt(custom) { E = JSON.parse(JSON.stringify((custom && custom.data) || {})); dirty = false; }
+  function paintHead() { o.querySelector('#db-info').hidden = edit; o.querySelector('#db-save').hidden = !edit; o.querySelector('.db-full').classList.toggle('db-editing', edit); }
+  function repaint() { var y = body.scrollTop, m = body.querySelector('.db-mcards'), x = m ? m.scrollLeft : 0; paint(); body.scrollTop = y;
+    m = body.querySelector('.db-mcards'); if (m) m.scrollLeft = x; }
+  function payload() {   /* typed text -> numbers; throws the first thing that is not one */
+    var out = {}, bad = function (v, what) { throw {message:'"' + v + '" theek number nahi (' + what + ')'}; };
+    var toNum = function (v, what, neg) { var n = parseNum(v); if (isNaN(n) || (n < 0 && !neg)) bad(v, what); return n; };
+    Object.keys(E).forEach(function (k) {
+      var v = E[k];
+      if (/^(pct|date)_/.test(k)) { if (String(v).trim()) out[k] = String(v).trim(); }
+      else if (/^s_/.test(k)) out[k] = v.map(function (x) { return toNum(x === '' ? 0 : x, 'graph', k === 's_net'); });
+      else if (k === 'active') out[k] = v.map(function (r) { return r.map(function (x) { return toNum(x === '' ? 0 : x, 'active times'); }); });
+      else if (Array.isArray(v)) {
+        var per = function (x, what) { if (x === '' || x == null) return null; var n = toNum(String(x).replace('%', ''), what); if (n > 100) throw {message:what + ': 100% se zyada nahi ho sakta'}; return n; };
+        out[k] = v.filter(function (r) { return String(r.label).trim(); }).map(function (r) { var l = String(r.label).trim();
+          return k === 'age' ? {label:l, women:per(r.women, l), men:per(r.men, l)} : {label:l, value:per(r.value, l)}; });
+        if (k !== 'age' && k !== 'gender' && !out[k].length) delete out[k];
+      }
+      else if (String(v).trim() !== '') out[k] = toNum(v, k.replace(/_/g, ' '), k === 'net');
+    });
+    return out;
+  }
+  function save(after) {
+    if (saving) return;
+    var send; try { send = payload(); } catch (x) { CG.toast(x.message); return; }
+    if (!dirty) { edit = false; repaint(); if (after) after(); return; }
+    var btn = o.querySelector('#db-save'); saving = true; btn.disabled = true; btn.textContent = 'Saving';
+    CG.api('/me/dashboard/custom', {method:'PUT', body:{days:days, data:send}}).then(function (j) {
+      data.period.custom = j.custom; adopt(j.custom); edit = false; CG.toast('Dashboard save ho gaya');
+      repaint(); if (after) after();
+    }).catch(function (x) { CG.toast((x && x.message) || 'Save nahi hua, dobara try karo'); })
+      .then(function () { saving = false; btn.disabled = false; btn.textContent = 'Save'; });
+  }
+  body.addEventListener('input', function (e) {
+    var el = e.target, d = el.dataset; if (!edit || !el.classList.contains('db-in')) return;
+    dirty = true;
+    if (d.k) E[d.k] = el.value;
+    else if (d.s) { editSeries(d.s)[+d.i] = el.value; var n = parseNum(el.value); if (!isNaN(n)) redraw(d.s); }
+    else if (d.list) { if (!Array.isArray(E[d.list])) E[d.list] = listOf(d.list); E[d.list][+d.i][d.f] = el.value; }
+    else if (d.actI) {
+      if (!E.active) E.active = (((data.period || {}).audience || {}).active || []).map(function (r) { return r.slice(); });
+      E.active[actDay][+d.actI] = el.value;
+      var row = E.active[actDay].map(function (x) { return parseNum(x) || 0; }), mx = Math.max.apply(null, row);
+      body.querySelectorAll('.db-abar i').forEach(function (b, i) { b.style.height = (mx ? Math.max(2, row[i] / mx * 100) : 2) + '%'; });
+    }
+  });
+  body.addEventListener('change', function (e) {   /* bars follow the typed number once the field is left */
+    if (!edit || !e.target.closest('.db-bar')) return;
+    var next = document.activeElement;
+    setTimeout(function () { if (!edit || (document.activeElement !== next && body.contains(document.activeElement) && document.activeElement.tagName === 'INPUT')) return; repaint(); }, 0);
+  });
+  body.addEventListener('click', function (e) {
+    if (!edit) return;
+    var ad = e.target.closest('[data-addrow]'), dl = e.target.closest('[data-delrow]');
+    if (ad || dl) { var k = ad ? ad.dataset.addrow : dl.dataset.delrow; if (!Array.isArray(E[k])) E[k] = listOf(k);
+      if (ad) { if (E[k].length >= 20) return; E[k].push({label:'', value:''}); } else E[k].splice(+dl.dataset.i, 1);
+      dirty = true; repaint(); return; }
+    if (e.target.closest('#db-reset')) {
+      var layer = CG.sheet('<h2>Asal numbers wapas lao?</h2><p class="sheet-note" style="margin-top:0">Last ' + days + ' days ke tumhare edit kiye hue dashboard numbers hat jayenge.</p>' +
+        '<button class="primary" data-dbreset>Wapas lao</button><button class="ghost" data-act="close">Cancel</button>');
+      layer.querySelector('[data-dbreset]').onclick = function () {
+        CG.api('/me/dashboard/custom?days=' + days, {method:'DELETE'}).then(function () {
+          layer.remove(); data.period.custom = null; adopt(null); edit = false; repaint(); CG.toast('Asal numbers wapas aa gaye');
+        }).catch(function () { CG.toast('Reset nahi hua, dobara try karo'); });
+      };
+    }
+  });
+  /* graph drag: finger near the line grabs that day; sliding draws across days.
+     Above the top the number keeps growing. The page scrolls everywhere else. */
+  var drag = null;
+  function numsOf(key) { return editSeries(key).map(function (v) { return parseNum(v) || 0; }); }
+  function redraw(key, S) {
+    body.querySelectorAll('svg[data-drag="' + key + '"]').forEach(function (svg) {
+      var vb = svg.viewBox.baseVal, vals = numsOf(key), sc = S || scaleOf(vals, vb.height, vb.width < 200 ? 3 : 2, svg.dataset.narrow);
+      var pts = pointsOf(vals, vb.width, sc), cut = function (y) { return Math.max(-8, Math.min(vb.height + 8, y)); };
+      pts.forEach(function (q) { q[1] = cut(q[1]); });
+      svg.querySelector('polyline').setAttribute('points', lineOf(pts));
+      svg.querySelectorAll('circle').forEach(function (c, i) { if (pts[i]) c.setAttribute('cy', pts[i][1].toFixed(1)); });
+      var yl = body.querySelectorAll('.db-ylabels span');
+      if (yl.length && !S) { yl[0].textContent = CG.compact(Math.round(sc.top)); yl[yl.length - 1].textContent = CG.compact(Math.round(sc.bot));
+        if (yl.length === 3) yl[1].textContent = CG.compact(Math.round((sc.top + sc.bot) / 2)); }
+    });
+  }
+  function at(svg, e) { var r = svg.getBoundingClientRect(), vb = svg.viewBox.baseVal;
+    return {x:(e.clientX - r.left) / r.width * vb.width, y:(e.clientY - r.top) / r.height * vb.height}; }
+  body.addEventListener('pointerdown', function (e) {
+    var svg = edit && e.target.closest && e.target.closest('svg[data-drag]'); if (!svg) return;
+    var key = svg.dataset.drag, vb = svg.viewBox.baseVal, vals = numsOf(key), S = scaleOf(vals, vb.height, vb.width < 200 ? 3 : 2, svg.dataset.narrow);
+    var P = at(svg, e), i = Math.max(0, Math.min(vals.length - 1, Math.round((P.x - 1) / (vb.width - 2) * (vals.length - 1))));
+    if (Math.abs(pointsOf(vals, vb.width, S)[i][1] - P.y) > 34) return;
+    e.preventDefault(); drag = {svg:svg, key:key, S:S, W:vb.width, i:i, y0:P.y, moved:false};
+    try { svg.setPointerCapture(e.pointerId); } catch (x) {}
+  });
+  body.addEventListener('pointermove', function (e) {
+    if (!drag) return; e.preventDefault();
+    var P = at(drag.svg, e), S = drag.S, s = editSeries(drag.key), n = s.length;
+    if (!drag.moved && Math.abs(P.y - drag.y0) < 2) return;
+    var v = S.bot + (S.H - S.pad - P.y) / (S.H - S.pad - 4) * (S.top - S.bot);
+    if (P.y < 0) v = S.top * (1 + -P.y / 30);
+    v = Math.round(drag.key === 'net' ? v : Math.max(0, v));
+    var i = Math.max(0, Math.min(n - 1, Math.round((P.x - 1) / (drag.W - 2) * (n - 1)))), from = drag.moved ? drag.i : i;
+    for (var k = Math.min(from, i); k <= Math.max(from, i); k++) { if (k !== from || k === i) { s[k] = v;
+      var box = body.querySelector('input[data-s="' + drag.key + '"][data-i="' + k + '"]'); if (box) box.value = v; } }
+    drag.i = i; drag.moved = true; dirty = true; redraw(drag.key, S);
+  });
+  body.addEventListener('touchmove', function (e) { if (drag) e.preventDefault(); }, {passive:false});
+  function dropPoint() { if (!drag) return; var k = drag.key, m = drag.moved; drag = null; if (m) redraw(k); }
+  body.addEventListener('pointerup', dropPoint); body.addEventListener('pointercancel', dropPoint);
+  o.querySelector('#db-back').onclick = function () {
+    if (!edit || !dirty) { CG.closeOverlay(); return; }
+    var layer = CG.sheet('<h2>Save karna hai?</h2><p class="sheet-note" style="margin-top:0">Tumhari dashboard ki tabdeeli abhi save nahi hui.</p>' +
+      '<button class="primary" data-dbkeep>Save</button><button class="ghost" data-dbdrop>Save kiye baghair band karo</button>');
+    layer.querySelector('[data-dbkeep]').onclick = function () { layer.remove(); save(CG.closeOverlay); };
+    layer.querySelector('[data-dbdrop]').onclick = function () { layer.remove(); CG.closeOverlay(); };
+  };
   function load() {
     CG.api('/me/dashboard?days=' + days + '&tz=' + new Date().getTimezoneOffset()).then(function (j) {
       data = j.dashboard || null;
-      if (data) { CG._dashboard = data;
+      if (data) { CG._dashboard = data; adopt((data.period || {}).custom);
         var v = document.getElementById('dash-views');
         var me = CG.user || {};
         if (v && !me.profile_display_dashboard_text && me.profile_display_dashboard_views == null) v.textContent = CG.compactT(data.views_30d || 0) + ' views in the last 30 days.'; }
@@ -735,12 +920,10 @@ CG.openDashboard = function () {
   });
   o.querySelector('#db-share').onclick = function () { CG.share('@' + CG.ME + ' on Chaosgram'); };
   o.querySelector('#db-info').onclick = function () {
-    CG.sheet('<h2>About these numbers</h2>' +
-      '<p class="sheet-note" style="margin-top:0;line-height:1.65">Sab asal numbers hain, tumhare apne account ke.<br><br>' +
-      '<b>Views</b> tumhari posts aur reels par counted views hain (ek banda, ek post, ghante mein ek dafa). Daily chart ki tracking 20 Dec 2026 se shuru hui, us se pehle ke din 0 dikhenge.<br><br>' +
-      '<b>Net followers</b> is period ke naye followers hain. Unfollow abhi track nahi hota, is liye ye number negative nahi ho sakta aur purana follower count bhi un logon ko nahi gin sakta jo chhor gaye.</p>' +
-      '<button class="ghost" data-act="close">Theek hai</button>');
+    if (!data) { CG.toast('Dashboard load ho raha hai'); return; }
+    edit = true; dirty = false; repaint();
   };
+  o.querySelector('#db-save').onclick = function () { save(); };
   paint(); load();
 };
 CG._hlKey = function (user) { return 'cg-highlights-' + user; };

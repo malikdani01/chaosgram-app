@@ -38,7 +38,7 @@
   <div id="auth"><img class="brand-splash" src="assets/Splash.png" alt=""></div>
   <!-- launch screen: at least one second on every open, then fades to the app -->
   <div id="launch"><img class="brand-splash" src="assets/Splash.png" alt=""></div>
-  <script>(function(){var l=document.getElementById("launch");var apk=/[?&]apk=1/.test(location.search)||(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());window.__launchAt=Date.now();if(apk)document.documentElement.classList.add("apk");setTimeout(function(){if(l)l.remove();},2000);})();</script>
+  <script>(function(){var l=document.getElementById("launch");var apk=/[?&]apk=1/.test(location.search)||(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());window.__launchAt=Date.now();if(apk)document.documentElement.classList.add("apk");setTimeout(function(){try{var sp=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.SplashScreen;if(sp&&sp.hide)sp.hide({fadeOutDuration:150});}catch(e){}if(l)l.remove();},2000);})();</script>
   <div id="toast" hidden></div>
   <input type="file" id="media-input" accept="image/*,video/*" hidden>
   <input type="file" id="avatar-input" accept="image/*" hidden>

@@ -9,16 +9,20 @@
         <item name="colorAccent">@color/colorAccent</item>
     </style>
 
+    <!-- Splash ke baad wala theme: window background bhi full splash hi hai,
+         taake system splash khatam hote hi kala pal na aye, seedha splash dikhe. -->
     <style name="AppTheme.NoActionBar" parent="Theme.AppCompat.DayNight.NoActionBar">
         <item name="windowActionBar">false</item>
         <item name="windowNoTitle">true</item>
-        <item name="android:background">@null</item>
+        <item name="android:windowBackground">@drawable/splash_full</item>
+        <item name="android:background">@drawable/splash_full</item>
     </style>
 
-
+    <!-- Launch theme: pehla frame hi full Splash.png (windowBackground),
+         koi kala pal nahi. System splash icon khaali hai. -->
     <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
-        <item name="android:background">@drawable/splash</item>
-        <!-- System splash icon band: sirf kala rang, phir full Splash.png -->
+        <item name="android:windowBackground">@drawable/splash_full</item>
+        <item name="android:background">@drawable/splash_full</item>
         <item name="windowSplashScreenBackground">#010005</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_empty</item>
         <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>

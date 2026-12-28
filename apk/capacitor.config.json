@@ -7,7 +7,7 @@
   "appName": "Chaosgram",
   "plugins": {
     "SplashScreen": {
-      "androidScaleType": "CENTER_CROP",
+      "androidScaleType": "FIT_XY",
       "androidSplashResourceName": "splash",
       "backgroundColor": "#010005",
       "launchAutoHide": true,

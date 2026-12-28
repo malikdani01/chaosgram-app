@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Pehla frame hi full splash: window background mein poori Splash.png.
+     @drawable/splash density/orientation ke hisaab se prepare-android.mjs
+     assets/Splash.png se banata hai, gravity="fill" poori screen bharta hai. -->
+<bitmap xmlns:android="http://schemas.android.com/apk/res/android"
+    android:src="@drawable/splash"
+    android:gravity="fill" />

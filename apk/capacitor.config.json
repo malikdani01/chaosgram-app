@@ -11,8 +11,8 @@
       "androidSplashResourceName": "splash",
       "backgroundColor": "#010005",
       "launchAutoHide": true,
-      "launchFadeOutDuration": 300,
-      "launchShowDuration": 2500,
+      "launchFadeOutDuration": 150,
+      "launchShowDuration": 1000,
       "showSpinner": false,
       "splashFullScreen": true,
       "splashImmersive": true

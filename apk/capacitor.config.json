@@ -12,7 +12,7 @@
       "backgroundColor": "#1a1a1a",
       "launchAutoHide": true,
       "launchFadeOutDuration": 150,
-      "launchShowDuration": 1000,
+      "launchShowDuration": 2000,
       "showSpinner": false,
       "splashFullScreen": true,
       "splashImmersive": true

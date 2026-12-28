@@ -1285,7 +1285,7 @@ input::placeholder,textarea::placeholder{color:#a8a8a8}
 .db-editing .db-chart{margin-bottom:24px}
 
 /* ---------- Launch screen (2026-12-28) ---------- */
-#launch{position:absolute;inset:0;z-index:400;background:#010005}
+#launch{position:absolute;inset:0;z-index:400;background:#1a1a1a}
 #launch.bye{opacity:0;pointer-events:none}
 .cg-splash{position:absolute;inset:0;background:#0c0f14;display:flex;align-items:center;justify-content:center}
 .cg-mark{width:104px;height:104px;display:block}

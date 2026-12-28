@@ -150,6 +150,7 @@
   /* splash: the full image set in Branding, else the app mark, centre. The first
      uploaded splash (p2elrx...) is retired; any new upload is used. */
   CG.splashHTML = function () {
+    return '<img class="brand-splash" src="assets/Splash.png" alt="">';
     var u = CG.brandURL('splash_url');
     if (u && u.indexOf('p2elrx0cdgeadpdognrp') < 0) return '<img class="brand-splash" src="' + esc(u) + '" alt="' + esc(CG.appName()) + '">';
     return '<div class="cg-splash"><svg class="cg-mark" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="116" fill="#1F3DFF"/><g transform="translate(256 256) scale(1.12) translate(-262 -256)"><path d="M343 176 A118 118 0 1 0 343 336" fill="none" stroke="#fff" stroke-width="58" stroke-linecap="round"/><circle cx="366" cy="256" r="33" fill="#FFD23F"/></g></svg></div>';

@@ -266,11 +266,11 @@ CG.postCard = function (p) {
      strip hai (media ke upar transparent overlay nahi), audio line ke sath.
      Strip media se pehle apni jagah par hai, rang #0c0f14 sampled. */
   var audio = p.mediaType === 'video'
-    ? '<div class="sub">\u266a ' + CG.esc(p.user) + ' \u00b7 Original audio</div>' : '';
+    ? '<div class="sub">' + CG.icon('note1', 13, 1.4) + '<span>' + CG.esc(p.user) + ' \u00b7 Original audio</span></div>' : '';
   var head = '<div class="post-head ov"><div class="ring" data-act="user" data-user="' + CG.esc(p.user) + '"><img src="' + CG.avatarOf(p.user) + '" alt=""></div>' +
       '<div class="uwrap" data-act="user" data-user="' + CG.esc(p.user) + '"><div class="u">' + CG.esc(p.user) + CG.verified(p.user) + '</div>' + audio + '</div>' +
       follow +
-      '<button class="icon-btn" data-act="menu" data-id="' + p.id + '" aria-label="More options">' + CG.icon('linesH', 30, 1.8) + '</button></div>';
+      '<button class="icon-btn" data-act="menu" data-id="' + p.id + '" aria-label="More options">' + CG.icon('linesHome', 24, 1.5) + '</button></div>';
   var media = CG.mediaBox(p, 'post-media', 'data-dbl="' + p.id + '"');
   return '<article class="post" data-post="' + p.id + '">' + head +
     '<div class="post-media-wrap">' + media + '</div>' +

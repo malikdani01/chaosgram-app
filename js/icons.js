@@ -91,6 +91,10 @@ lines:'<path stroke-width="2.1" d="M5.05 9h13.9M5.05 15h9"/>',
      (button x354 at 390): 18.0/12.5, stroke 1.75, pitch 7.1, left 360.6.
      Other pages keep 'lines' above, untouched. */
 linesH:'<path stroke-width="1.4" d="M5.98 9.16h13M5.98 14.84h8.6"/>',
+/* Home header strip menu, ref 2026-12-28 1080w scale2.748: top 18.6, bottom 12.7, stroke1.5, pitch7.6, left-aligned, right margin12. Drawn true-size in 24 box. */
+linesHome:'<path stroke-width="1.5" d="M3.6 8.2h17.1M3.6 15.8h11.2"/>',
+/* single music note ref: glyph ~9x10.2 */
+note1:'<ellipse cx="10.3" cy="17.6" rx="4.1" ry="3" transform="rotate(-18 10.3 17.6)" fill="currentColor" stroke="none"/><rect x="13.7" y="3.4" width="2.1" height="14.2" fill="currentColor" stroke="none"/><path d="M15.8 3.4c2.6.4 4.2 2 4.4 4.7-1.5-1.9-2.9-2.6-4.4-2.8Z" fill="currentColor" stroke="none"/>',
 /* Bottom-nav Reels, re-measured 2026-12-20 from WA0053 pixel map (716px,
    scale .5447) after Ammar flagged a big difference: it is NOT a square.
    Outer 33x40 img = 18.0x21.8 CSS (ours was a 20.9 square), stroke ~4 img,

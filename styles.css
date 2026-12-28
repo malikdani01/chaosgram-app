@@ -1315,3 +1315,11 @@ input::placeholder,textarea::placeholder{color:#a8a8a8}
 input,textarea,select{color:#fff}
 ::placeholder{color:#8e8e8e}
 .cg-splash{background:#0c0f14}
+
+/* v78 header strip fixes: Follow rounded-rect r9 (ref 75.3x30.6, corner curve ~19px/2.748), music icon, menu position */
+#page-home .post-head.ov{padding-right:10px}
+#page-home .post-head.ov .sub{display:flex;align-items:center;gap:5px}
+#page-home .post-head.ov .sub svg{flex:none}
+#page-home .post-head.ov .sub span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#page-home .post-head.ov .post-follow,#page-home .post-head.ov .post-follow.following{min-width:75.5px;width:75.5px;height:30.6px;border-radius:9px;background:#2b3036}
+#page-home .post-head.ov .icon-btn{width:24px;height:24px;display:flex;align-items:center;justify-content:center}

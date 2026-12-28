@@ -38,7 +38,7 @@
   <div id="auth"><img class="brand-splash" src="assets/Splash.png" alt=""></div>
   <!-- launch screen: at least one second on every open, then fades to the app -->
   <div id="launch"><img class="brand-splash" src="assets/Splash.png" alt=""></div>
-  <script>window.__launchAt=Date.now();setTimeout(function(){var l=document.getElementById("launch");if(l)l.remove();},1250);</script>
+  <script>(function(){var l=document.getElementById("launch");var apk=/[?&]apk=1/.test(location.search)||(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());window.__launchAt=Date.now();if(apk){if(l)l.remove();return;}setTimeout(function(){if(l)l.remove();},1250);})();</script>
   <div id="toast" hidden></div>
   <input type="file" id="media-input" accept="image/*,video/*" hidden>
   <input type="file" id="avatar-input" accept="image/*" hidden>

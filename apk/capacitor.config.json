@@ -11,8 +11,8 @@
       "androidSplashResourceName": "splash",
       "backgroundColor": "#010005",
       "launchAutoHide": true,
-      "launchFadeOutDuration": 0,
-      "launchShowDuration": 1250,
+      "launchFadeOutDuration": 300,
+      "launchShowDuration": 2500,
       "showSpinner": false,
       "splashFullScreen": true,
       "splashImmersive": true
@@ -21,7 +21,7 @@
   "server": {
     "androidScheme": "https",
     "cleartext": false,
-    "url": "https://chaosgram.onrender.com"
+    "url": "https://chaosgram.onrender.com/?apk=1"
   },
   "webDir": "www"
 }

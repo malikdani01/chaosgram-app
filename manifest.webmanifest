@@ -1,6 +1,6 @@
 {
-  "name": "Chaosgram",
-  "short_name": "Chaosgram",
+  "name": "Instagram",
+  "short_name": "Instagram",
   "description": "Personal photo and reels app.",
   "id": "./",
   "start_url": "./#/home",

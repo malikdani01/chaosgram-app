@@ -1,7 +1,7 @@
 {
   "android": {
     "allowMixedContent": false,
-    "backgroundColor": "#010005"
+    "backgroundColor": "#0a0a0a"
   },
   "appId": "com.chaosgram.app",
   "appName": "Chaosgram",
@@ -9,7 +9,7 @@
     "SplashScreen": {
       "androidScaleType": "CENTER_CROP",
       "androidSplashResourceName": "splash",
-      "backgroundColor": "#010005",
+      "backgroundColor": "#0a0a0a",
       "launchAutoHide": true,
       "launchFadeOutDuration": 150,
       "launchShowDuration": 1000,

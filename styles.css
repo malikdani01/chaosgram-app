@@ -1323,3 +1323,9 @@ input,textarea,select{color:#fff}
 #page-home .post-head.ov .sub span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #page-home .post-head.ov .post-follow,#page-home .post-head.ov .post-follow.following{min-width:75.5px;width:75.5px;height:30.6px;border-radius:9px;background:#2b3036}
 #page-home .post-head.ov .icon-btn{width:24px;height:24px;display:flex;align-items:center;justify-content:center}
+
+/* v80 header strip exact (Ammar: music/lines/text): ref 1080 scale2.748.
+   Music double-note filled 9.5x10.2 white; menu top19.3 bottom13.5
+   thickness~2.6 pitch7.3; text sampled near-white #f5f5f5 both lines. */
+#page-home .post-head.ov .u{color:#f5f5f5;font-weight:600}
+#page-home .post-head.ov .sub{color:#f5f5f5;font-size:13.5px}

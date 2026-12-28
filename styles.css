@@ -1329,3 +1329,9 @@ input,textarea,select{color:#fff}
    thickness~2.6 pitch7.3; text sampled near-white #f5f5f5 both lines. */
 #page-home .post-head.ov .u{color:#f5f5f5;font-weight:600}
 #page-home .post-head.ov .sub{color:#f5f5f5;font-size:13.5px}
+
+/* APK: poori screen, kata/zoom nahi */
+html.apk body{background:var(--bg)}
+html.apk #phone{max-width:none;width:100%;border:0;box-shadow:none}
+html.apk #auth{width:100%}
+html.apk .auth-wrap{max-width:430px}

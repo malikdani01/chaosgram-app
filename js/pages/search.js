@@ -1,52 +1,6 @@
-/* MAIN PAGE 4 — Search (WA0020: pill 335x40.3 capsule, sparkle-search, 3 cols, gap 2.2, no play badge, eye+views on every tile, post or reel, 0 included)
-   Data: GET /explore, and GET /search?q= while typing (users + posts).
-   MOSAIC (Ammar 2026-12-21, his two Explore screenshots): ek size grid
-   nahi — kuch tiles bare 2x2, lambi reels 1x2 tall, baqi chhote square,
-   ratio ke hisab se. Blocks hamesha poore pack hote hain, koi khali jagah
-   nahi: big-right, ek saadi row, tall-left, saadi row, big-left, saadi
-   row, tall-right, saadi row, phir wahi cycle. Featured jagah ke liye
-   agle 12 items mein se woh media chuna jata hai jis ka asal ratio us
-   jagah ke sab se qareeb ho (tall = 9:16 reel/video pehle, big = square/
-   wide pehle, video ko halki tarjeeh) — baqi sab server ki tartib mein,
-   koi item ghayab ya dobara nahi. Admin search_mosaic off = purani
-   uniform 128.5x172 grid. */
-CG.mosaicPlan = function (items) {
-  var rest = (items || []).slice(), plan = [];
-  function ratio(i) {
-    if (i.mediaWidth > 0 && i.mediaHeight > 0) return i.mediaWidth / i.mediaHeight;
-    return i.kind === 'reel' || i.mediaType === 'video' ? 9 / 16 : 0.8;
-  }
-  /* featured slot: best ratio fit in the next 12, videos slightly favoured
-     (a reel in a tall slot is the whole point of the screenshots) */
-  function pick(slotRatio) {
-    var best = 0, bestScore = 1e9;
-    rest.slice(0, 12).forEach(function (i, n) {
-      var s = Math.abs(Math.log(ratio(i) / slotRatio)) + n * 0.012
-            - (i.mediaType === 'video' || i.kind === 'reel' ? 0.14 : 0);
-      if (s < bestScore) { bestScore = s; best = n; }
-    });
-    return rest.splice(best, 1)[0];
-  }
-  function small() { plan.push({item:rest.shift(), cls:'', thumb:'w_360,h_360,c_fill,f_auto,q_auto'}); }
-  function row() { for (var n = 0; n < 3 && rest.length; n++) small(); }
-  function big() { plan.push({item:pick(1), cls:'t-big', thumb:'w_720,h_720,c_fill,f_auto,q_auto'}); }
-  function tall() { plan.push({item:pick(0.5), cls:'t-tall', thumb:'w_360,h_720,c_fill,f_auto,q_auto'}); }
-  /* each block lists tiles in DOM order; grid-auto-flow:dense packs them
-     into full 3-column rows (checked: no holes, no overlap) */
-  var blocks = [
-    function () { small(); big(); small(); },                    /* big right */
-    function () { tall(); small(); small(); small(); small(); }, /* tall left */
-    function () { big(); small(); small(); },                    /* big left */
-    function () { small(); small(); tall(); small(); small(); }  /* tall right */
-  ], need = [3, 5, 3, 5], b = 0;
-  while (rest.length) {
-    if (rest.length < need[b % 4]) { while (rest.length) small(); break; }
-    blocks[b % 4](); b++;
-    if (rest.length >= 3) row();       /* saadi row do featured blocks ke beech */
-    else while (rest.length) small();
-  }
-  return plan;
-};
+/* Search (Ammar 2026-12-28 screenshot): uniform 3-column tall tiles
+   (128.5x172), mosaic/ratio auto system KHATAM. Add interests bar dark,
+   eye+views har tile par, 0 bhi. */
 CG.pages.search = function (el) {
   el.innerHTML =
     '<div class="s-head"><div class="pill">' + CG.icon('sparkSearch', 18.5, 2.1) +
@@ -88,16 +42,16 @@ CG.pages.search = function (el) {
                                       : {reelNav:true, hideViews:true};
   }
   function gridHTML(items) {
-    if (!CG.on('search_mosaic'))
-      return '<div class="grid">' + items.map(function (i) { return CG.tile(i, tileOpts()); }).join('') + '</div>';
-    return '<div class="grid mosaic">' + CG.mosaicPlan(items).map(function (t) {
-      var o = tileOpts(); o.cls = t.cls; o.thumb = t.thumb; return CG.tile(t.item, o);
-    }).join('') + '</div>';
+    var o = tileOpts(); o.thumb = 'w_360,h_482,c_fill,f_auto,q_auto';
+    return '<div class="grid">' + items.map(function (i) { return CG.tile(i, o); }).join('') + '</div>';
   }
+  var interestsBar = '<button class="add-interests" id="add-interests">' +
+    '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><path d="M15.2 4.6c.5-.7 1.7-.7 2.1.1.4.7-.1 1.5-2.1 2.8-2-1.3-2.5-2.1-2.1-2.8.4-.8 1.6-.8 2.1-.1Z"/><path d="M9.2 14.6c.5-.7 1.7-.7 2.1.1.4.7-.1 1.5-2.1 2.8-2-1.3-2.5-2.1-2.1-2.8.4-.8 1.6-.8 2.1-.1Z"/></svg>' +
+    '<span>Add interests</span></button>';
   function explore() {
     var items = tidy(kinds(CG.D.explore)).slice(0, CG.num('explore_limit', 200));
     body.innerHTML = items.length
-      ? gridHTML(items)
+      ? interestsBar + gridHTML(items)
       : '<div class="empty"><b>Nothing here yet</b>When people share photos and reels, they will show up here.' +
         (CG.on('feature_create_posts') ? '<div class="empty-btns"><button class="primary" data-act="create">Share the first one</button></div>' : '') + '</div>';
   }

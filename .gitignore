@@ -8,3 +8,9 @@ __pycache__/
 .idea/
 
 screenshots/
+apk/node_modules/
+apk/android/.gradle/
+apk/android/app/build/
+apk/android/build/
+apk/android/capacitor-cordova-android-plugins/build/
+*.apk

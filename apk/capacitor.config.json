@@ -1,0 +1,27 @@
+{
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#010005"
+  },
+  "appId": "com.chaosgram.app",
+  "appName": "Chaosgram",
+  "plugins": {
+    "SplashScreen": {
+      "androidScaleType": "CENTER_CROP",
+      "androidSplashResourceName": "splash",
+      "backgroundColor": "#010005",
+      "launchAutoHide": true,
+      "launchFadeOutDuration": 0,
+      "launchShowDuration": 1250,
+      "showSpinner": false,
+      "splashFullScreen": true,
+      "splashImmersive": true
+    }
+  },
+  "server": {
+    "androidScheme": "https",
+    "cleartext": false,
+    "url": "https://chaosgram.onrender.com"
+  },
+  "webDir": "www"
+}

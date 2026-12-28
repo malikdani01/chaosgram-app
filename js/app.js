@@ -25,7 +25,7 @@ CG.renderNav = function () {
            '</button>';
   }).join('');
   var m = document.querySelector('meta[name="theme-color"]');
-  if (m) m.setAttribute('content', CG.current === 'reels' ? '#000000' : '#ffffff');
+  if (m) m.setAttribute('content', CG.current === 'reels' ? '#000000' : '#0c0f14');
 };
 
 CG.renderAll = function (keepScroll) {

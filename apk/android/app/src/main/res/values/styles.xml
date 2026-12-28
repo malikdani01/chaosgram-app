@@ -7,6 +7,10 @@
         <item name="colorPrimary">@color/colorPrimary</item>
         <item name="colorPrimaryDark">@color/colorPrimaryDark</item>
         <item name="colorAccent">@color/colorAccent</item>
+        <item name="android:statusBarColor">#0c0f14</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:navigationBarColor">#0c0f14</item>
+        <item name="android:windowLightNavigationBar">false</item>
     </style>
 
     <!-- Splash ke baad wala theme: window background bhi full splash hi hai,
@@ -16,6 +20,10 @@
         <item name="windowNoTitle">true</item>
         <item name="android:windowBackground">@drawable/splash_full</item>
         <item name="android:background">@drawable/splash_full</item>
+        <item name="android:statusBarColor">#0c0f14</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:navigationBarColor">#0c0f14</item>
+        <item name="android:windowLightNavigationBar">false</item>
     </style>
 
     <!-- Launch theme: pehla frame hi full Splash.png (windowBackground),
@@ -26,5 +34,9 @@
         <item name="windowSplashScreenBackground">#1a1a1a</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_empty</item>
         <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
+        <item name="android:statusBarColor">#0c0f14</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:navigationBarColor">#0c0f14</item>
+        <item name="android:windowLightNavigationBar">false</item>
     </style>
 </resources>

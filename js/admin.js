@@ -147,11 +147,12 @@
     return u ? '<img class="auth-logo-img" src="' + esc(u) + '" alt="' + esc(CG.appName()) + '">'
              : '<div class="auth-logo">' + esc(CG.appName()) + '</div>';
   };
-  /* splash: full image if Ammar set one, else logo / script name, centre */
+  /* splash: the full image set in Branding, else the app mark, centre. The first
+     uploaded splash (p2elrx...) is retired; any new upload is used. */
   CG.splashHTML = function () {
     var u = CG.brandURL('splash_url');
-    if (u) return '<img class="brand-splash" src="' + esc(u) + '" alt="' + esc(CG.appName()) + '">';
-    return '<div class="auth-wrap auth-center" style="background:#fff">' + CG.authLogoHTML() + '</div>';
+    if (u && u.indexOf('p2elrx0cdgeadpdognrp') < 0) return '<img class="brand-splash" src="' + esc(u) + '" alt="' + esc(CG.appName()) + '">';
+    return '<div class="cg-splash"><svg class="cg-mark" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="116" fill="#1F3DFF"/><g transform="translate(256 256) scale(1.12) translate(-262 -256)"><path d="M343 176 A118 118 0 1 0 343 336" fill="none" stroke="#fff" stroke-width="58" stroke-linecap="round"/><circle cx="366" cy="256" r="33" fill="#FFD23F"/></g></svg></div>';
   };
   /* profile @ jagah: Ammar ka symbol, bilkul usi 24px box mein, koi bg nahi */
   CG.symbolHTML = function () {
@@ -262,7 +263,9 @@
   /* pehli paint ka splash bhi cached branding mein (index.html ka naam
      sirf tab, jab kuch cache na ho) */
   var authBox = document.getElementById('auth');
-  if (authBox && authBox.querySelector('.auth-logo')) authBox.innerHTML = CG.splashHTML();
+  if (authBox && authBox.querySelector('.cg-splash')) authBox.innerHTML = CG.splashHTML();
+  var launch = document.getElementById('launch');
+  if (launch) launch.innerHTML = CG.splashHTML();
   CG.loadBrand();
 
   /* ================= ADMIN PANEL ================= */
@@ -620,7 +623,7 @@
 
   /* ---- Branding ---- */
   var IMAGE_ROWS = [
-    ['icon_url', 'App icon', 'Square image, 512×512 best. Browser tab mein foran; phone par installed app ka icon dobara install karne par update hoga.', 'sq'],
+    ['icon_url', 'App icon', 'Square image, 512×512 best. Browser tab mein foran; phone par installed app ka icon yahan se nahi badalta.', 'sq'],
     ['splash_url', 'Splash screen', 'App khulte waqt poori screen par. Lambi image (9:16) best hai.', 'tall'],
     ['symbol_url', 'Profile logo (@ ki jagah)', 'Profile ke upar @ ki jagah, usi chhote size mein, bina background ke. PNG (transparent) best.', 'sym'],
     ['logo_url', 'Header logo image (optional)', 'Ye lagao to Home aur login par naam ki jagah ye image ayegi. Lambi (wide) transparent PNG best.', 'wide']
@@ -630,7 +633,7 @@
     var prev = u ? '<img src="' + esc(u) + '" alt="">'
       : r[0] === 'symbol_url' ? CG.icon('at', 30, 2)
       : r[0] === 'default_avatar_url' ? CG.icon('person', 34, 1.6)
-      : r[0] === 'icon_url' ? '<img src="icons/icon-192.png" alt="">'
+      : r[0] === 'icon_url' ? '<img src="icons/app-192.png" alt="">'
       : '<span class="adm-prev-word">' + esc(CG.appName()) + '</span>';
     return '<div class="adm-img-row"><div class="adm-prev ' + r[3] + (u ? '' : ' is-empty') + '">' + prev + '</div>' +
       '<div class="adm-img-t"><b>' + esc(r[1]) + '</b><small>' + esc(r[2]) + '</small>' +

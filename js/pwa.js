@@ -50,7 +50,7 @@
     var b = document.createElement('div');
     b.id = 'install-banner';
     b.innerHTML =
-      '<img src="icons/icon-192.png" alt="">' +
+      '<img src="icons/app-192.png" alt="">' +
       '<div class="ib-text"><b>Install Chaosgram</b>' +
       '<span>On your home screen, full screen — no browser bar</span></div>' +
       '<button class="ib-go" id="ib-go">Install</button>' +

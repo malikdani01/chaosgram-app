@@ -1294,3 +1294,9 @@ input::placeholder,textarea::placeholder{color:#737373}
 /* room under a flat graph, so a finger on the line does not hit the dates */
 .db-editing .db-xlabels{margin-top:26px}
 .db-editing .db-chart{margin-bottom:24px}
+
+/* ---------- Launch screen (2026-12-28) ---------- */
+#launch{position:absolute;inset:0;z-index:400;background:#fff;transition:opacity .26s ease}
+#launch.bye{opacity:0;pointer-events:none}
+.cg-splash{position:absolute;inset:0;background:#fff;display:flex;align-items:center;justify-content:center}
+.cg-mark{width:104px;height:104px;display:block}

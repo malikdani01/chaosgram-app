@@ -20,7 +20,7 @@
  * and his login tokens in localStorage — the service worker touches
  * neither, so updates cannot wipe his data or log him out. */
 'use strict';
-var VERSION = 'chaosgram-v69-dashboard-editor';
+var VERSION = 'chaosgram-v70-install-splash';
 var CODE_DEADLINE_MS = 1500;
 var SHELL = [
   './', 'index.html', 'styles.css', 'manifest.webmanifest',
@@ -28,8 +28,8 @@ var SHELL = [
   'js/admin.js', 'js/views.js', 'js/insights.js', 'js/clone.js', 'js/auth.js',
   'js/pages/home.js', 'js/pages/reels.js', 'js/pages/inbox.js',
   'js/pages/search.js', 'js/pages/profile.js', 'js/app.js', 'js/pwa.js',
-  'icons/icon-144.png', 'icons/icon-192.png', 'icons/icon-512.png',
-  'icons/icon-maskable-512.png', 'icons/favicon-64.png',
+  'icons/app-144.png', 'icons/app-192.png', 'icons/app-512.png',
+  'icons/app-maskable-512.png', 'icons/app-64.png',
   'assets/font0.ttf', 'assets/font1.ttf', 'assets/font2.ttf',
   'assets/font3.ttf', 'assets/font4.ttf'
 ];

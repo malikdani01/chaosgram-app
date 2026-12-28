@@ -1300,3 +1300,16 @@ input::placeholder,textarea::placeholder{color:#737373}
 #launch.bye{opacity:0;pointer-events:none}
 .cg-splash{position:absolute;inset:0;background:#fff;display:flex;align-items:center;justify-content:center}
 .cg-mark{width:104px;height:104px;display:block}
+
+/* ---------- v75 Home post dark header strip (Ammar 2026-12-28) ----------
+   Reference 1080w, scale 2.748 to 393 CSS: strip h~49 (y110-245),
+   bg sampled #0c0f14, ring O~36 x10, name x~55 14/600, audio 12.5,
+   Follow pill 76x31 r15 bg #2b3036, menu white right. Media strip ke
+   neeche se shuru hoti hai - transparent overlay khatam. */
+#page-home .post-head.ov{position:static;height:50px;padding:0 8px 0 10px;background:#0c0f14;color:#fff;pointer-events:auto}
+#page-home .post-head.ov::before{display:none}
+#page-home .post-head.ov .ring{width:36px;height:36px;flex:none}
+#page-home .post-head.ov .uwrap{flex:1;min-width:0;cursor:pointer}
+#page-home .post-head.ov .u{font-size:14px;font-weight:600;line-height:1.25}
+#page-home .post-head.ov .sub{font-size:12.5px;line-height:1.3;color:#e8e8e8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#page-home .post-head.ov .post-follow,#page-home .post-head.ov .post-follow.following{min-width:76px;height:31px;border-radius:15px;background:#2b3036;color:#fff;border:0;font-size:14px}

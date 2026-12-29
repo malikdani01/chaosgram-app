@@ -155,6 +155,7 @@ CG.mapItem = function (p) {
   var keepLocal = (CG._loadingSince && it._localAt >= CG._loadingSince)
     ? {liked:it.liked, likes:it.likes, saved:it.saved, saves:it.saves,
        reposted:it.reposted, reposts:it.reposts} : null;
+  if (p.source !== undefined) it.daily = p.source === 'daily_feed';
   it.id = p.id; it.kind = p.kind; it.user = p.username; it.own = p.username === CG.ME;
   var src = CG.mediaURL(p.media_url);
   if (it.src && it.src !== src) { it.mediaWidth = 0; it.mediaHeight = 0; }  /* media replaced */
@@ -294,7 +295,7 @@ CG.setMe = function (u) {
     USER_FIELDS.forEach(function (f) { if (CG.user[f] !== undefined) user[f] = CG.user[f]; });
     var data = {
       v:1, savedAt:Date.now(), user:user, items:items,
-      feed:ids(CG.D.feed, lim.feed), feedFallback:!!CG.D.feedFallback,
+      feed:ids(CG.D.feed, lim.feed), daily:ids(CG.D.daily, 30), feedFallback:!!CG.D.feedFallback,
       reels:ids(CG.D.reels, lim.reels), explore:ids(CG.D.explore, lim.explore),
       profileItems:ids(CG.D.profileItems, lim.profileItems),
       stories:stories, conversations:conversations,
@@ -364,7 +365,7 @@ CG.setMe = function (u) {
       }
       var dayAgo = Date.now() - ((CG.brand && CG.brand.story_hours) || 24) * 36e5;
       CG.D = {
-        feed:list(data.feed), feedFallback:!!data.feedFallback,
+        feed:list(data.feed), daily:list(data.daily), feedFallback:!!data.feedFallback,
         stories:(data.stories || []).filter(function (s) {
           var t = s.created_at ? new Date(s.created_at).getTime() : 0;
           return !t || t > dayAgo;             /* expired stories stay expired */
@@ -373,6 +374,7 @@ CG.setMe = function (u) {
         conversations:data.conversations || [], profileItems:list(data.profileItems),
         notifications:data.notifications || [], unread:data.unread || 0
       };
+      CG.orderDaily();
       return true;
     } catch (e) { return false; }
   };
@@ -385,6 +387,73 @@ CG.setMe = function (u) {
     });
     window.addEventListener('pagehide', function () { if (CG.user) CG.saveCache(); });
   } catch (e) {}
+})();
+
+/* ---- Daily feed order (2026-12-29) --------------------------------------
+   The server brings one batch of real posts and reels a day (src/feed.js).
+   Every open of the app shuffles it: another post, another reel and another
+   first reel on the Reels page each time, until all have had their turn.
+   Inside one open the order never moves, so the fresh load that follows the
+   saved paint does not swap what is being watched. */
+(function () {
+  var KEY = 'cg-daily-tops', seed = Math.random(), tops = {};
+  CG.newOpen = function () { seed = Math.random(); tops = {}; };
+  function rank(id) {
+    var h = Math.floor(seed * 4294967296) | 0, s = String(id);
+    for (var i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
+    h = Math.imul(h ^ (h >>> 15), 2246822507); h ^= h >>> 13;
+    return h >>> 0;
+  }
+  function shuffled(list) { return list.slice().sort(function (a, b) { return rank(a.id) - rank(b.id); }); }
+  /* the first item: the one that has waited longest to be first */
+  function lead(slot, list, not) {
+    list = shuffled(list);
+    if (list.length < 2) return list;
+    var top = list.filter(function (x) { return x.id === tops[slot]; })[0];
+    if (!top) {
+      var past = {};
+      try { past = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) {}
+      var used = past[slot] || [];
+      top = list.filter(function (x) { return x.id !== not; }).sort(function (a, b) {
+        return used.lastIndexOf(a.id) - used.lastIndexOf(b.id);
+      })[0];
+      tops[slot] = top.id;
+      past[slot] = used.filter(function (id) { return id !== top.id; }).concat(top.id).slice(-40);
+      try { localStorage.setItem(KEY, JSON.stringify(past)); } catch (e) {}
+    }
+    return [top].concat(list.filter(function (x) { return x !== top; }));
+  }
+  CG.orderDaily = function () {
+    var feed = CG.D.feed || [], daily = CG.D.daily || [];   /* the whole batch; Home shows 10 + 10 of it */
+    if (daily.length) {
+      var of = function (k) { return daily.filter(function (x) { return x.kind === k; }); };
+      var posts = lead('post', of('post')).slice(0, 10), reels = lead('reel', of('reel')).slice(0, 10);
+      var pair = seed < 0.5 ? [posts, reels] : [reels, posts], mix = [];
+      for (var i = 0; i < 10; i++) pair.forEach(function (l) { if (l[i]) mix.push(l[i]); });
+      var rest = feed.filter(function (x) { return !x.daily; });
+      var isNew = function (x) { return x.own && Date.now() - new Date(x.created_at).getTime() < 6e5; };
+      /* something you shared just now stays on top */
+      CG.D.feed = rest.filter(isNew).concat(mix, rest.filter(function (x) { return !isNew(x); }));
+    }
+    var r = CG.D.reels || [];
+    if (r.some(function (x) { return x.daily; }))
+      CG.D.reels = lead('reels', r.filter(function (x) { return x.daily; }), tops.reel);
+    var ex = CG.D.explore || [];
+    CG.D.explore = shuffled(ex.filter(function (x) { return x.daily; })).concat(ex.filter(function (x) { return !x.daily; }));
+  };
+  /* Android keeps an installed app alive in the background: coming back after
+     ten minutes counts as opening it again (never while something is open or
+     being edited). */
+  var away = 0;
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) { away = Date.now(); return; }
+    var ov = document.getElementById('overlay'), adm = document.getElementById('admin');
+    if (!away || Date.now() - away < 6e5 || !CG.user || !CG._appLoaded || CG.profileEditorMode ||
+        !ov.hidden || !adm.hidden || (CG.current !== 'home' && CG.current !== 'reels')) return;
+    CG.newOpen(); CG.orderDaily(); CG.renderAll(); CG.route();
+    ['page-home', 'reel-scroll'].forEach(function (id) { var el = document.getElementById(id); if (el) el.scrollTop = 0; });
+    CG.loadAll().then(function () { if (ov.hidden && adm.hidden) { CG.renderAll(true); CG.route(); } }).catch(function () {});
+  });
 })();
 
 /* One load for the whole app. Individual failures leave that page empty
@@ -408,7 +477,7 @@ CG.loadAll = function () {
     soft('profileItems', CG.api('/users/' + encodeURIComponent(CG.ME) + '/posts?limit=100'), {posts:[]}),
     soft('notifications', CG.api('/notifications'), {notifications:[], unread_count:0})
   ]).then(function (r) {
-    CG.D.feed = CG.mapItems(r[0].posts); CG.D.feedFallback = !!r[0].fallback;
+    CG.D.feed = CG.mapItems(r[0].posts); CG.D.daily = CG.mapItems(r[0].daily); CG.D.feedFallback = !!r[0].fallback;
     if (!failed.stories) CG.D.stories = (r[1].stories || []).map(function (s) {
       CG.avatars[s.username] = s.avatar_url ? CG.mediaURL(s.avatar_url) : (CG.avatars[s.username] || null);
       return {id:s.id, user:s.username, img:CG.mediaURL(s.media_url), mediaType:s.media_type, created_at:s.created_at};
@@ -423,6 +492,7 @@ CG.loadAll = function () {
     }
     if (!failed.profileItems) CG.D.profileItems = CG.mapItems(r[5].posts);
     if (!failed.notifications) { CG.D.notifications = r[6].notifications || []; CG.D.unread = r[6].unread_count || 0; }
+    CG.orderDaily();
     CG.saveCache();                /* next open paints this instantly */
   }).finally(function () { CG._loadingSince = 0; });
 };

@@ -286,7 +286,7 @@
       ['create', 'Create / Upload', 'plus'], ['comments', 'Comments', 'comment'],
       ['insights', 'Insights', 'eye'], ['yourdash', 'Your Dashboard', 'trend'],
       ['stories', 'Stories', 'admStory'], ['notifications', 'Notifications', 'admBell']]],
-    ['Manage', [['keys', 'Keys (login)', 'admKey'], ['users', 'Users', 'admUsers'], ['content', 'Content', 'grid'],
+    ['Manage', [['daily', 'Daily feed', 'refresh'], ['keys', 'Keys (login)', 'admKey'], ['users', 'Users', 'admUsers'], ['content', 'Content', 'grid'],
       ['analytics', 'Analytics', 'admChart']]],
     ['', [['settings', 'Settings (General)', 'admSliders']]]
   ];
@@ -413,6 +413,7 @@
      "tick" likho to Settings — controls ke labels hi search hote hain */
   var PAGE_WORDS = {
     dashboard:'numbers users aaj summary', branding:'app name naam icon splash logo symbol avatar login subtitle image',
+    daily:'daily feed roz subah auto apify scraper accounts reels posts schedule home search',
     keys:'key login create random own ban remove access password',
     users:'verified blue tick disable admin delete account followers',
     content:'hide show delete posts reels stories moderation',
@@ -458,7 +459,7 @@
     var t = document.getElementById('adm-page-title');
     if (t) t.textContent = PAGE_META[A.tab].title;
     paintSide(true);
-    var custom = {dashboard:tabDashboard, branding:tabBranding, users:tabUsers, keys:tabKeys,
+    var custom = {dashboard:tabDashboard, branding:tabBranding, users:tabUsers, keys:tabKeys, daily:tabDaily,
                   content:tabContent, analytics:tabAnalytics};
     el.innerHTML = custom[A.tab] ? custom[A.tab]() : configPage(A.tab);
     el.scrollTop = y;
@@ -466,6 +467,7 @@
     if (A.tab === 'dashboard' || A.tab === 'analytics') loadDash();
     if (A.tab === 'users') loadUsers();
     if (A.tab === 'keys') loadKeys();
+    if (A.tab === 'daily') loadDaily();
     if (A.tab === 'content') loadContent(A.ctype);
   }
   function loading(text) { return '<div class="adm-state">' + esc(text || 'Loading…') + '</div>'; }
@@ -675,6 +677,53 @@
       return saveConfig(patch, null, 'Image lag gayi');
     }).then(function () { if (body()) paintTab(true); })
       .catch(function (e) { CG.toast(e.message || 'Upload nahi hua'); });
+  }
+
+  /* ---- Daily feed: roz subah nayi posts + reels (server src/feed.js) ---- */
+  function loadDaily() {
+    clearTimeout(A._dailyT);
+    CG.api('/admin/daily-feed').then(function (j) { A.daily = j; A.dailyErr = ''; })
+      .catch(function (e) { A.dailyErr = e.message || 'Load nahi hua.'; }).finally(paintDaily);
+  }
+  function paintDaily() {
+    var el = document.getElementById('adm-daily'); if (!el || A.tab !== 'daily') return;
+    var box = document.getElementById('daily-accounts');
+    if (box && box.value !== box.defaultValue) A.dailyDraft = box.value;
+    else A.dailyDraft = null;
+    el.innerHTML = dailyBody();
+    if (A.dailyDraft != null) document.getElementById('daily-accounts').value = A.dailyDraft;
+    if (A.daily && A.daily.status === 'running') A._dailyT = setTimeout(loadDaily, 5000);
+  }
+  function dailyBody() {
+    var d = A.daily;
+    if (!d) return A.dailyErr ? errState(A.dailyErr, 'daily') : loading();
+    var run = d.status === 'running';
+    var note = !d.has_key ? 'Apify API key nahi mili. Profile → teen lines → Connect Instagram mein key save karo.'
+      : run ? esc(d.stage || 'Feed aa rahi hai') + '…'
+      : d.ready ? 'Aaj ki feed aa gayi: ' + d.posts + ' posts aur ' + d.reels + ' reels.'
+      : d.status === 'error' ? 'Aaj nahi aayi: ' + esc(d.error || '') + (d.live_batch ? ' Tab tak purani feed chal rahi hai.' : '')
+      : 'Aaj ki feed abhi nahi aayi.';
+    return '<div class="adm-card"><h2>Roz subah 6 se 10</h2>' +
+        '<div class="adm-row"><div class="adm-row-t"><b>Daily feed</b><small>15 posts aur 15 reels tak, Home, Reels aur Search par</small></div>' +
+        '<button class="adm-switch' + (d.enabled ? ' on' : '') + '" role="switch" aria-label="Daily feed" aria-checked="' + !!d.enabled + '" data-adm="daily-toggle"><i></i></button></div>' +
+        '<p class="adm-note" role="status">' + note + '</p>' +
+        (d.enabled && d.has_key && !d.ready ? '<button class="adm-primary" data-adm="daily-run"' + (run ? ' disabled' : '') + '>' + (run ? 'Aa rahi hai…' : 'Abhi lao') + '</button>' : '') + '</div>' +
+      '<div class="adm-card"><h2>Accounts</h2><p class="adm-note">Har line mein ek public Instagram username. Roz in mein se 24 random chune jate hain.</p>' +
+        '<div class="adm-field"><label for="daily-accounts">' + d.accounts.length + ' accounts</label>' +
+        '<textarea class="adm-input" id="daily-accounts" rows="12" autocapitalize="none" autocomplete="off" spellcheck="false">' + esc(d.accounts.join('\n')) + '</textarea></div>' +
+        '<button class="adm-primary" data-adm="daily-save">Save</button></div>';
+  }
+  function tabDaily() { return '<div id="adm-daily">' + dailyBody() + '</div>'; }
+  function dailyAction(act, b) {
+    var draft = document.getElementById('daily-accounts').value, save = act === 'daily-save';
+    b.disabled = true;
+    var p = act === 'daily-run' ? CG.api('/admin/daily-feed/run', {method:'POST', body:{}})
+      : CG.api('/admin/daily-feed', {method:'PUT', body:save ? {accounts:draft.split(/[\s,]+/).filter(Boolean)} : {enabled:!A.daily.enabled}});
+    p.then(function (j) {
+      A.daily = j; clearTimeout(A._dailyT);
+      if (save) { var box = document.getElementById('daily-accounts'); if (box) box.value = box.defaultValue; CG.toast('Accounts save ho gaye'); }
+      paintDaily();
+    }).catch(function (e) { b.disabled = false; CG.toast(e.message || 'Nahi hua'); });
   }
 
   /* ---- Keys: the only way in for users ---- */
@@ -1244,6 +1293,7 @@
       if (k === 'dashboard') { A.dashErr = ''; loadDash(); }
       else if (k === 'users') loadUsers();
       else if (k === 'keys') loadKeys();
+      else if (k === 'daily') loadDaily();
       else if (k === 'content') loadContent(A.ctype);
       if (!A.dash && k === 'dashboard' && body()) paintTab(true, true);
     }
@@ -1294,6 +1344,7 @@
           });
     }
     else if (act === 'key' || act.indexOf('key-') === 0) keyAction(act, b);
+    else if (act.indexOf('daily-') === 0) dailyAction(act, b);
     else if (act === 'ctype') { A.ctype = k; paintTab(); }
     else if (act === 'content-hide' || act === 'content-delete') {
       var type = A.ctype, id = b.dataset.id;
